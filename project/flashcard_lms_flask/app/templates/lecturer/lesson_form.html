@@ -1,94 +1,278 @@
+
 {% extends "base.html" %}
 
-{% block title %}Chỉnh sửa bài học | {{ course.course_name }}{% endblock %}
 
-{% block head %}
-    {{ super() }}
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/lecturer-lessons.css') }}">
+{% block title %}
+    Chỉnh sửa bài học | {{ course.course_name }}
 {% endblock %}
 
+
+{% block head %}
+
+    {{ super() }}
+
+    <link rel="stylesheet"
+          href="{{ url_for(
+              'static',
+              filename='css/lecturer/lecturer-lessons.css'
+          ) }}">
+
+{% endblock %}
+
+
 {% block content %}
+
 <div class="lesson-page">
+
+
+    <!-- =========================================
+         PAGE HEADING
+    ========================================== -->
+
     <div class="lesson-page-heading">
+
         <div>
-            <div class="lesson-eyebrow">LESSON CONTENT</div>
-            <h1>Chỉnh sửa bài học</h1>
-            <p>Hoàn thiện nội dung lý thuyết cho bài học trong khóa học.</p>
+
+            <div class="lesson-eyebrow">
+                LESSON CONTENT
+            </div>
+
+            <h1>
+                Chỉnh sửa bài học
+            </h1>
+
+            <p>
+                Hoàn thiện nội dung lý thuyết cho bài học
+                trong khóa học.
+            </p>
+
         </div>
+
+
+        <!-- BACK TO LESSON MANAGEMENT -->
+
         <a class="lesson-secondary-button"
-           href="{{ url_for('lecturer.course_lessons', course_id=course.course_id) }}">
+           href="{{ url_for(
+               'lecturer.course_lessons',
+               course_id=course.course_id
+           ) }}">
+
             ← Quản lý bài học
+
         </a>
+
     </div>
 
+
+    <!-- =========================================
+         COURSE INFORMATION
+    ========================================== -->
+
     <section class="lesson-course-info">
+
         <div class="lesson-course-info-main">
-            <h2>{{ course.course_name }}</h2>
+
+            <h2>
+                {{ course.course_name }}
+            </h2>
+
+
+            <!-- COURSE TAGS -->
+
             <div class="lesson-course-tags">
-                <span class="lesson-tag">{{ course.language_name }}</span>
-                <span class="lesson-tag lesson-tag-topic">{{ course.topic_name or 'Chưa phân chủ đề' }}</span>
-                <span class="lesson-tag">{{ 'Bản nháp' if lesson.status == 'DRAFT' else ('Đã xuất bản' if lesson.status == 'PUBLISHED' else 'Đã ẩn') }}</span>
+
+                <span class="lesson-tag">
+                    {{ course.language_name }}
+                </span>
+
+                <span class="lesson-tag lesson-tag-topic">
+                    {{ course.topic_name or 'Chưa phân chủ đề' }}
+                </span>
+
+                <span class="lesson-tag">
+
+                    {{
+                        'Bản nháp'
+                        if lesson.status == 'DRAFT'
+                        else (
+                            'Đã xuất bản'
+                            if lesson.status == 'PUBLISHED'
+                            else 'Đã ẩn'
+                        )
+                    }}
+
+                </span>
+
             </div>
+
+
+            <!-- LESSON INFORMATION -->
+
             <p class="lesson-course-description">
-                Bài {{ lesson.lesson_order }} · {{ lesson.lesson_name }}
+
+                Bài {{ lesson.lesson_order }}
+                ·
+                {{ lesson.lesson_name }}
+
             </p>
+
         </div>
+
     </section>
+
+
+    <!-- =========================================
+         LESSON INFORMATION AND THEORY CONTENT
+    ========================================== -->
 
     <section class="panel lesson-edit-panel">
+
+
+        <!-- PANEL HEADING -->
+
         <div class="panel-heading">
+
             <div>
-                <h2>Thông tin và lý thuyết</h2>
-                <p class="muted">Lý thuyết có thể để trống nếu bài học có ít nhất một bộ Flashcard hợp lệ.</p>
+
+                <h2>
+                    Thông tin và lý thuyết
+                </h2>
+
+                <p class="muted">
+                    Lý thuyết có thể để trống nếu bài học
+                    có ít nhất một bộ Flashcard hợp lệ.
+                </p>
+
             </div>
+
         </div>
 
-        <form method="POST" class="lesson-dialog-form">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- EDIT LESSON FORM -->
+
+        <form method="POST"
+              class="lesson-dialog-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+
+            <!-- LESSON NAME -->
 
             <label>
+
                 Tên bài học <span>*</span>
-                <input type="text" name="lesson_name" maxlength="200"
-                       value="{{ lesson.lesson_name }}" required>
+
+                <input type="text"
+                       name="lesson_name"
+                       maxlength="200"
+                       value="{{ lesson.lesson_name }}"
+                       required>
+
             </label>
 
+
+            <!-- LESSON DESCRIPTION -->
+
             <label>
+
                 Mô tả ngắn
-                <input type="text" name="description"
+
+                <input type="text"
+                       name="description"
                        value="{{ lesson.description or '' }}"
                        placeholder="Mục tiêu hoặc nội dung chính của bài học">
+
             </label>
+
+
+            <!-- THEORY CONTENT -->
 
             <label>
+
                 Nội dung lý thuyết
-                <textarea name="theory_content" rows="12"
+
+                <textarea name="theory_content"
+                          rows="12"
                           placeholder="Nhập nội dung lý thuyết...">{{ lesson.theory_content or '' }}</textarea>
+
             </label>
 
+
+            <!-- FORM ACTIONS -->
+
             <div class="lesson-dialog-actions">
+
+
+                <!-- CANCEL -->
+
                 <a class="lesson-secondary-button"
-                   href="{{ url_for('lecturer.course_lessons', course_id=course.course_id) }}">
+                   href="{{ url_for(
+                       'lecturer.course_lessons',
+                       course_id=course.course_id
+                   ) }}">
+
                     Hủy
+
                 </a>
-                <button type="submit" class="lesson-primary-button">
+
+
+                <!-- SAVE CHANGES -->
+
+                <button type="submit"
+                        class="lesson-primary-button">
+
                     Lưu thay đổi
+
                 </button>
+
             </div>
+
         </form>
+
     </section>
 
+
+    <!-- =========================================
+         FLASHCARD MANAGEMENT
+    ========================================== -->
+
     <section class="lesson-publication-check">
+
         <div class="lesson-publication-check-heading">
+
             <div>
-                <strong>Quản lý Flashcard của bài học</strong>
-                <p>Quay lại danh sách bài học để gắn bộ Flashcard có sẵn hoặc tạo bộ mới.</p>
+
+                <strong>
+                    Quản lý Flashcard của bài học
+                </strong>
+
+                <p>
+                    Quay lại danh sách bài học để gắn bộ
+                    Flashcard có sẵn hoặc tạo bộ mới.
+                </p>
+
             </div>
+
+
+            <!-- OPEN FLASHCARD MANAGEMENT -->
+
             <a class="lesson-primary-button"
-               href="{{ url_for('lecturer.course_lessons', course_id=course.course_id) }}">
+               href="{{ url_for(
+                   'lecturer.course_lessons',
+                   course_id=course.course_id
+               ) }}">
+
                 Mở quản lý Flashcard
+
             </a>
+
         </div>
+
     </section>
+
+
 </div>
+
 {% endblock %}

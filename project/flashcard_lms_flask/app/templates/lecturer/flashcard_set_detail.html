@@ -9,19 +9,23 @@
     {{ super() }}
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/lecturer-lessons.css') }}"
+        href="{{ url_for('static', filename='css/lecturer/lecturer-lessons.css') }}"
     >
     <link
         rel="stylesheet"
-        href="{{ url_for('static', filename='css/lecturer-flashcards.css') }}"
+        href="{{ url_for('static', filename='css/lecturer/lecturer-flashcards.css') }}"
     >
 {% endblock %}
 
 {% block breadcrumb %}
     <a href="{{ url_for('lecturer.courses') }}">Khóa học</a>
-    <span>›</span>
+    <span>
+        ›
+    </span>
     Quản lý Flashcard
-    <span>›</span>
+    <span>
+        ›
+    </span>
     {{ flashcard_set.set_name }}
 {% endblock %}
 
@@ -34,9 +38,13 @@
     <div class="flashcard-detail-heading">
 
         <div>
-            <div class="lesson-eyebrow">FLASHCARD MANAGEMENT</div>
+            <div class="lesson-eyebrow">
+                FLASHCARD MANAGEMENT
+            </div>
 
-            <h1>{{ flashcard_set.set_name }}</h1>
+            <h1>
+                {{ flashcard_set.set_name }}
+            </h1>
 
             <p>
                 Xem và quản lý nội dung từ vựng trong bộ Flashcard.
@@ -59,7 +67,9 @@
 
         <div class="flashcard-detail-info-main">
 
-            <h2>{{ flashcard_set.set_name }}</h2>
+            <h2>
+                {{ flashcard_set.set_name }}
+            </h2>
 
             <div class="lesson-course-tags">
 
@@ -119,11 +129,17 @@
             </div>
 
             <div>
-                <span>TỔNG SỐ TỪ VỰNG</span>
+                <span>
+                    TỔNG SỐ TỪ VỰNG
+                </span>
 
-                <strong>{{ flashcard_set.total_items }}</strong>
+                <strong>
+                    {{ flashcard_set.total_items }}
+                </strong>
 
-                <small>từ</small>
+                <small>
+                    từ
+                </small>
             </div>
 
         </article>
@@ -136,11 +152,17 @@
             </div>
 
             <div>
-                <span>TỪ ĐANG HOẠT ĐỘNG</span>
+                <span>
+                    TỪ ĐANG HOẠT ĐỘNG
+                </span>
 
-                <strong>{{ flashcard_set.active_items }}</strong>
+                <strong>
+                    {{ flashcard_set.active_items }}
+                </strong>
 
-                <small>từ</small>
+                <small>
+                    từ
+                </small>
             </div>
 
         </article>
@@ -153,11 +175,17 @@
             </div>
 
             <div>
-                <span>BÀI HỌC ĐANG SỬ DỤNG</span>
+                <span>
+                    BÀI HỌC ĐANG SỬ DỤNG
+                </span>
 
-                <strong>{{ flashcard_set.linked_lessons_count }}</strong>
+                <strong>
+                    {{ flashcard_set.linked_lessons_count }}
+                </strong>
 
-                <small>bài học</small>
+                <small>
+                    bài học
+                </small>
             </div>
 
         </article>
@@ -172,7 +200,9 @@
         <div class="flashcard-items-heading">
 
             <div>
-                <h2>Danh sách từ vựng</h2>
+                <h2>
+                    Danh sách từ
+                </h2>
 
                 <p>
                     Nội dung các từ được lưu trong bộ Flashcard.

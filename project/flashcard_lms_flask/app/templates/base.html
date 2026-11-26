@@ -17,7 +17,7 @@
   {% if current_user.is_authenticated %}
   <link
       rel="stylesheet"
-      href="{{ url_for('static', filename='css/lecturer.css') }}"
+      href="{{ url_for('static', filename='css/lecturer/lecturer.css') }}"
   >
   {% endif %}
   {% block head %}{% endblock %}
@@ -42,10 +42,8 @@
 
         </a>
 
-
         <!-- MAIN NAVIGATION -->
         <nav class="nav-menu lecturer-nav">
-
             <a class="nav-link {% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}"
                href="{{ url_for('lecturer.dashboard') }}">
                 <span class="nav-icon">▦</span>
@@ -75,7 +73,6 @@
                 <span class="nav-icon">♙</span>
                 <span>Danh sách học viên</span>
             </a>
-
 
             <!-- Các chức năng sẽ triển khai ở những bước sau -->
             <span class="nav-link nav-link-disabled"
@@ -109,20 +106,16 @@
                 <span>Thông tin cá nhân</span>
                 <small class="nav-coming">Sau</small>
             </span>
-
         </nav>
-
 
         <!-- SIDEBAR BOTTOM -->
         <div class="lecturer-sidebar-bottom">
-
             <div class="sidebar-support">
                 <span>ⓘ</span>
                 Hỗ trợ giảng viên
             </div>
 
             <div class="sidebar-user">
-
                 <div class="avatar">
                     {{ current_user.full_name[:1]|upper }}
                 </div>
@@ -148,22 +141,15 @@
                     >
                         ↪
                     </button>
-
                 </form>
-
             </div>
-
         </div>
-
     </aside>
-
 
     <!-- MAIN AREA -->
     <main class="main-area lecturer-main-area">
-
         <!-- TOPBAR -->
         <header class="topbar lecturer-topbar">
-
             <button
                 class="menu-toggle"
                 id="menuToggle"
@@ -172,7 +158,6 @@
             >
                 ☰
             </button>
-
 
             <!-- Search -->
             <form
@@ -189,7 +174,6 @@
                     aria-label="Tìm kiếm khóa học"
                 >
             </form>
-
 
             <!-- Account information -->
             <div class="topbar-right">
@@ -213,7 +197,6 @@
 
         </header>
 
-
         <!-- PAGE CONTENT -->
         <section class="page-content">
 
@@ -232,7 +215,6 @@
             {% block content %}{% endblock %}
 
         </section>
-
 
         <!-- FOOTER -->
         <footer class="footer">

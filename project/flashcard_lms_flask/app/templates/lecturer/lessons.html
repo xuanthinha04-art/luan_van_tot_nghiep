@@ -7,10 +7,10 @@
     {{ super() }}
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/lecturer-lessons.css') }}">
+          href="{{ url_for('static', filename='css/lecturer/lecturer-lessons.css') }}">
 
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/lecturer-flashcards.css') }}">
+          href="{{ url_for('static', filename='css/lecturer/lecturer-flashcards.css') }}">
 {% endblock %}
 
 {% block breadcrumb %}
@@ -182,38 +182,69 @@
 
 
     <!-- PUBLISHING REQUIREMENTS -->
+
     <section class="lesson-publication-check">
+
         <div class="lesson-publication-check-heading">
+
             <div>
+
                 <strong>Điều kiện xuất bản khóa học</strong>
+
                 <p>Hệ thống kiểm tra trực tiếp dữ liệu hợp lệ trong cơ sở dữ liệu.</p>
+
             </div>
+
             <span class="lesson-publication-note">Không cần Admin duyệt</span>
+
         </div>
 
         <div class="lesson-publication-metrics">
+
             <div class="lesson-publication-metric">
+
                 <span>Bài học hợp lệ</span>
+
                 <strong>{{ summary.valid_lesson_count or 0 }} <small>/ 3</small></strong>
-                <div class="lesson-publication-track">
-                    <i style="width: {{ [((summary.valid_lesson_count or 0) / 3 * 100), 100]|min }}%"></i>
+
+                <div class="lesson-publication-track"
+                    data-progress="{{ [((summary.valid_lesson_count or 0) / 3 * 100), 100]|min }}">
+
+                    <i></i>
+
                 </div>
+
             </div>
+
             <div class="lesson-publication-metric">
+
                 <span>Từ vựng hợp lệ, không trùng</span>
+
                 <strong>{{ summary.valid_vocabulary_count or 0 }} <small>/ 30</small></strong>
-                <div class="lesson-publication-track">
-                    <i style="width: {{ [((summary.valid_vocabulary_count or 0) / 30 * 100), 100]|min }}%"></i>
+
+                <div class="lesson-publication-track"
+                    data-progress="{{ [((summary.valid_vocabulary_count or 0) / 30 * 100), 100]|min }}">
+
+                    <i></i>
+
                 </div>
+
             </div>
+
         </div>
 
         <p class="lesson-publication-hint">
+
             Một bài học hợp lệ cần có nội dung lý thuyết không rỗng
+
             <strong>hoặc</strong> ít nhất một bộ Flashcard LECTURER đang hoạt động,
+
             đúng ngôn ngữ khóa học và có từ cùng nghĩa hợp lệ.
+
             Một từ được tính một lần dù bộ Flashcard được gắn ở nhiều bài học.
+
         </p>
+
     </section>
 
 
@@ -974,366 +1005,12 @@
 
 {% block scripts %}
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  // =====================================
-  // INSERT TAB CHARACTER IN VOCABULARY TEXTAREA
-  // =====================================
-
-  const vocabularyTextarea = document.querySelector(
-      'textarea[name="vocabulary_entries"]'
-  );
-
-  if (vocabularyTextarea) {
-
-      vocabularyTextarea.addEventListener("keydown", function(event) {
-
-          // Chỉ xử lý phím Tab thông thường
-          if (
-              event.key === "Tab" &&
-              !event.shiftKey &&
-              !event.ctrlKey &&
-              !event.altKey &&
-              !event.metaKey
-          ) {
-
-              // Ngăn trình duyệt chuyển focus sang phần tử khác
-              event.preventDefault();
-
-              const start = this.selectionStart;
-              const end = this.selectionEnd;
-
-              // Chèn ký tự Tab tại vị trí con trỏ
-              this.setRangeText(
-                  "\t",
-                  start,
-                  end,
-                  "end"
-              );
-
-              // Thông báo nội dung đã thay đổi
-              this.dispatchEvent(
-                  new Event("input", { bubbles: true })
-              );
-          }
-
-      });
-
-  }
-
-    // =====================================
-    // 1. OPEN / CLOSE DIALOG
-    // =====================================
-
-    document.querySelectorAll("[data-open-dialog]").forEach(button => {
-
-        button.addEventListener("click", function () {
-
-            const dialogId = this.dataset.openDialog;
-            const dialog = document.getElementById(dialogId);
-
-            if (dialog) {
-                dialog.showModal();
-            }
-
-        });
-
-    });
-
-
-    document.querySelectorAll("[data-close-dialog]").forEach(button => {
-
-        button.addEventListener("click", function () {
-
-            const dialog = this.closest("dialog");
-
-            if (dialog) {
-                dialog.close();
-            }
-
-        });
-
-    });
-
-
-    // =====================================
-    // 2. ATTACH FLASHCARD TO LESSON
-    // =====================================
-
-    const attachForm = document.getElementById("attachLessonForm");
-    const attachDialog = document.getElementById("attachLessonDialog");
-
-    if (attachForm && attachDialog) {
-
-        document.querySelectorAll("[data-attach-lesson]").forEach(button => {
-
-            button.addEventListener("click", function () {
-
-                if (this.disabled) {
-                    return;
-                }
-
-                const lessonId = this.dataset.attachLesson;
-
-                const urlTemplate = attachForm.dataset.urlTemplate;
-
-                attachForm.action = urlTemplate.replace(
-                    "/0/attach-set",
-                    "/" + lessonId + "/attach-set"
-                );
-
-                attachDialog.showModal();
-
-            });
-
-        });
-
-    }
-
-    // =====================================
-    // CREATE FLASHCARD SET FOR A LESSON
-    // =====================================
-
-    const createSetDialog = document.getElementById(
-        "createFlashcardSetDialog"
-    );
-
-    const createSetForm = document.getElementById(
-        "createFlashcardSetForm"
-    );
-
-    if (createSetDialog && createSetForm) {
-
-        const createSetUrlTemplate =
-            createSetForm.dataset.urlTemplate;
-
-        document.querySelectorAll("[data-create-set-lesson]")
-            .forEach(button => {
-
-                button.addEventListener("click", function () {
-
-                    const lessonId = this.dataset.createSetLesson;
-
-                    // Cập nhật URL theo bài học được chọn
-                    createSetForm.action =
-                        createSetUrlTemplate.replace(
-                            "/lessons/0/flashcard-sets/create",
-                            "/lessons/" + lessonId + "/flashcard-sets/create"
-                        );
-
-                    createSetDialog.showModal();
-
-                });
-
-            });
-
-    }
-
-    // =====================================
-    // 3. SEARCH / FILTER / SORT / PAGINATION
-    // =====================================
-
-    const tableBody = document.getElementById("lessonTableBody");
-
-    if (!tableBody) {
-        return;
-    }
-
-    const allRows = Array.from(
-        tableBody.querySelectorAll(".lesson-data-row")
-    );
-
-    const searchInput = document.getElementById("lessonSearch");
-    const sortSelect = document.getElementById("lessonSort");
-
-    const filterButtons = document.querySelectorAll(
-        ".lesson-filter-button"
-    );
-
-    const noResult = document.getElementById("lessonNoResult");
-
-    const resultCount = document.getElementById("lessonResultCount");
-
-    const prevButton = document.getElementById("lessonPrev");
-    const nextButton = document.getElementById("lessonNext");
-
-    const pageNumber = document.getElementById("lessonPageNumber");
-
-    const PAGE_SIZE = 6;
-
-    let activeFilter = "all";
-    let currentPage = 1;
-
-
-    // Đếm dữ liệu theo nhóm
-    const withFlashcards = allRows.filter(
-        row => row.dataset.hasFlashcards === "1"
-    ).length;
-
-    const withoutFlashcards = allRows.length - withFlashcards;
-
-    document.getElementById("allCount").textContent = allRows.length;
-    document.getElementById("withCount").textContent = withFlashcards;
-    document.getElementById("withoutCount").textContent = withoutFlashcards;
-
-
-    function updateLessonTable() {
-
-        const keyword = searchInput.value
-            .trim()
-            .toLocaleLowerCase("vi");
-
-        let filteredRows = allRows.filter(row => {
-
-            const name = row.dataset.lessonName;
-
-            const hasFlashcards = row.dataset.hasFlashcards === "1";
-
-            const matchesSearch = name.includes(keyword);
-
-            let matchesFilter = true;
-
-            if (activeFilter === "with") {
-                matchesFilter = hasFlashcards;
-            }
-
-            if (activeFilter === "without") {
-                matchesFilter = !hasFlashcards;
-            }
-
-            return matchesSearch && matchesFilter;
-
-        });
-
-
-        // Sắp xếp
-        const sortType = sortSelect.value;
-
-        filteredRows.sort((a, b) => {
-
-            const orderA = Number(a.dataset.lessonOrder);
-            const orderB = Number(b.dataset.lessonOrder);
-
-            const nameA = a.dataset.lessonName;
-            const nameB = b.dataset.lessonName;
-
-            if (sortType === "order_desc") {
-                return orderB - orderA;
-            }
-
-            if (sortType === "name_asc") {
-                return nameA.localeCompare(nameB, "vi");
-            }
-
-            if (sortType === "name_desc") {
-                return nameB.localeCompare(nameA, "vi");
-            }
-
-            return orderA - orderB;
-
-        });
-
-
-        // Phân trang
-        const totalPages = Math.max(
-            1,
-            Math.ceil(filteredRows.length / PAGE_SIZE)
-        );
-
-        currentPage = Math.min(currentPage, totalPages);
-
-        const start = (currentPage - 1) * PAGE_SIZE;
-        const end = start + PAGE_SIZE;
-
-        const visibleRows = filteredRows.slice(start, end);
-
-        allRows.forEach(row => {
-            row.hidden = true;
-        });
-
-        visibleRows.forEach(row => {
-            row.hidden = false;
-            tableBody.appendChild(row);
-        });
-
-
-        noResult.hidden = filteredRows.length > 0;
-
-        resultCount.textContent =
-            `Hiển thị ${visibleRows.length} trong tổng số ${filteredRows.length} bài học`;
-
-
-        pageNumber.textContent = currentPage;
-
-        prevButton.disabled = currentPage <= 1;
-
-        nextButton.disabled = currentPage >= totalPages;
-
-    }
-
-
-    // Thay đổi bộ lọc
-    filterButtons.forEach(button => {
-
-        button.addEventListener("click", function () {
-
-            filterButtons.forEach(item => {
-                item.classList.remove("active");
-            });
-
-            this.classList.add("active");
-
-            activeFilter = this.dataset.filter;
-
-            currentPage = 1;
-
-            updateLessonTable();
-
-        });
-
-    });
-
-
-    searchInput.addEventListener("input", function () {
-
-        currentPage = 1;
-
-        updateLessonTable();
-
-    });
-
-
-    sortSelect.addEventListener("change", function () {
-
-        currentPage = 1;
-
-        updateLessonTable();
-
-    });
-
-
-    prevButton.addEventListener("click", function () {
-
-        if (currentPage > 1) {
-            currentPage--;
-            updateLessonTable();
-        }
-
-    });
-
-
-    nextButton.addEventListener("click", function () {
-
-        currentPage++;
-
-        updateLessonTable();
-
-    });
-
-
-    updateLessonTable();
-
-});
-</script>
+<script
+    src="{{ url_for(
+        'static',
+        filename='js/lecturer/lecturer-lessons.js'
+    ) }}"
+    defer
+></script>
 
 {% endblock %}
