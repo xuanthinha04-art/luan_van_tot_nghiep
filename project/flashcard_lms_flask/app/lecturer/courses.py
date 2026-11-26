@@ -21,6 +21,7 @@ from .common import (
     get_course,
     get_languages,
     get_topics,
+    get_course_publication_stats,
 )
 
 
@@ -114,8 +115,12 @@ def courses():
                 JOIN vocabulary_items vi
                     ON vi.set_id = vs.set_id
                 WHERE le2.course_id = c.course_id
+                  AND vs.set_type = 'LECTURER'
                   AND vs.status = 'ACTIVE'
+                  AND vs.language_id = c.language_id
                   AND vi.status = 'ACTIVE'
+                  AND TRIM(vi.term) <> ''
+                  AND TRIM(vi.meaning) <> ''
             ) AS flashcards_count,
 
             CASE
@@ -268,7 +273,7 @@ def create_course():
         if error:
             flash(error, "danger")
         else:
-            db.session.execute(
+            result = db.session.execute(
                 text(
                     """
                     INSERT INTO courses
@@ -281,9 +286,10 @@ def create_course():
                 ),
                 {**data, "user_id": current_user.user_id},
             )
+            course_id = result.lastrowid
             db.session.commit()
-            flash("Đã tạo khóa học ở trạng thái Nháp.", "success")
-            return redirect(url_for("lecturer.courses"))
+            flash("Đã tạo khóa học ở trạng thái Nháp. Hãy bổ sung bài học và Flashcard.", "success")
+            return redirect(url_for("lecturer.course_lessons", course_id=course_id))
 
     selected_language = request.form.get("language_id", "")
     return render_template(
@@ -336,37 +342,52 @@ def edit_course(course_id):
 def publish_course(course_id):
     course = get_course(course_id, require_edit=True)
 
-    valid_lessons = db.session.execute(
-        text(
-            """
-            SELECT COUNT(*)
-            FROM lessons le
-            WHERE le.course_id = :course_id
-              AND (
-                    (le.theory_content IS NOT NULL AND TRIM(le.theory_content) <> '')
-                    OR EXISTS (
-                        SELECT 1
-                        FROM lesson_vocabulary_sets lvs
-                        JOIN vocabulary_sets vs ON vs.set_id = lvs.set_id
-                        WHERE lvs.lesson_id = le.lesson_id
-                          AND vs.status = 'ACTIVE'
-                    )
-              )
-            """
-        ),
-        {"course_id": course_id},
-    ).scalar()
+    stats = get_course_publication_stats(
+        course_id,
+        course["language_id"],
+    )
+    valid_lessons = stats["valid_lesson_count"]
+    valid_vocabulary = stats["valid_vocabulary_count"]
 
-    if not valid_lessons:
-        flash("Chưa thể xuất bản: khóa học cần ít nhất một bài học có lý thuyết hoặc Flashcard hợp lệ.", "warning")
+    missing = []
+    if valid_lessons < 3:
+        missing.append(f"cần thêm {3 - valid_lessons} bài học hợp lệ")
+    if valid_vocabulary < 30:
+        missing.append(f"cần thêm {30 - valid_vocabulary} từ vựng hợp lệ")
+
+    if missing:
+        flash(
+            "Chưa thể xuất bản khóa học: "
+            + "; ".join(missing)
+            + f". Hiện có {valid_lessons}/3 bài học hợp lệ "
+              f"và {valid_vocabulary}/30 từ vựng hợp lệ.",
+            "warning",
+        )
         return redirect(url_for("lecturer.course_lessons", course_id=course_id))
 
-    db.session.execute(
-        text("UPDATE courses SET status='PUBLISHED' WHERE course_id=:course_id"),
-        {"course_id": course_id},
+    try:
+        db.session.execute(
+            text(
+                """
+                UPDATE courses
+                SET status = 'PUBLISHED'
+                WHERE course_id = :course_id
+                """
+            ),
+            {"course_id": course_id},
+        )
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        flash("Không thể xuất bản khóa học do lỗi cơ sở dữ liệu.", "danger")
+        return redirect(url_for("lecturer.course_lessons", course_id=course_id))
+
+    flash(
+        "Khóa học đã được xuất bản. "
+        f"Đã đạt {valid_lessons} bài học hợp lệ và "
+        f"{valid_vocabulary} từ vựng hợp lệ.",
+        "success",
     )
-    db.session.commit()
-    flash("Khóa học đã được xuất bản.", "success")
     return redirect(url_for("lecturer.courses"))
 
 

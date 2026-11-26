@@ -1,5 +1,6 @@
 # Quản lý bài học và gắn bộ Flashcard
 from flask import (
+    abort,
     flash,
     redirect,
     render_template,
@@ -17,6 +18,8 @@ from .blueprint import lecturer_bp
 from .common import (
     lecturer_required,
     get_course,
+    get_course_publication_stats,
+    is_valid_course_lesson,
 )
 @lecturer_bp.get("/courses/<int:course_id>/lessons")
 @lecturer_required
@@ -81,8 +84,16 @@ def course_lessons(course_id):
                     JOIN vocabulary_items vi
                         ON vi.set_id = vs.set_id
                     WHERE lvs.lesson_id = le.lesson_id
+                      AND vs.set_type = 'LECTURER'
                       AND vs.status = 'ACTIVE'
+                      AND vs.language_id = (
+                          SELECT c.language_id
+                          FROM courses c
+                          WHERE c.course_id = le.course_id
+                      )
                       AND vi.status = 'ACTIVE'
+                      AND TRIM(vi.term) <> ''
+                      AND TRIM(vi.meaning) <> ''
                 ) AS vocabulary_count
 
             FROM lessons le
@@ -120,6 +131,8 @@ def course_lessons(course_id):
                     FROM vocabulary_items vi
                     WHERE vi.set_id = vs.set_id
                       AND vi.status = 'ACTIVE'
+                      AND TRIM(vi.term) <> ''
+                      AND TRIM(vi.meaning) <> ''
                 ) AS vocabulary_count
 
             FROM lesson_vocabulary_sets lvs
@@ -181,8 +194,16 @@ def course_lessons(course_id):
 
                 COUNT(
                     DISTINCT CASE
-                        WHEN vs.status = 'ACTIVE'
+                        WHEN vs.set_type = 'LECTURER'
+                         AND vs.status = 'ACTIVE'
+                         AND vs.language_id = (
+                             SELECT c.language_id
+                             FROM courses c
+                             WHERE c.course_id = le.course_id
+                         )
                          AND vi.status = 'ACTIVE'
+                         AND TRIM(vi.term) <> ''
+                         AND TRIM(vi.meaning) <> ''
                         THEN vi.item_id
                     END
                 ) AS total_vocabulary
@@ -205,6 +226,11 @@ def course_lessons(course_id):
     ).mappings().first()
 
     summary = dict(summary_row or {})
+    publication_stats = get_course_publication_stats(
+        course_id,
+        course["language_id"],
+    )
+    summary.update(publication_stats)
 
 # ========================================
 # 5. LẤY CÁC BỘ FLASHCARD CÓ THỂ GẮN
@@ -220,10 +246,10 @@ def course_lessons(course_id):
             FROM vocabulary_sets
 
             WHERE language_id = :language_id
+              AND set_type = 'LECTURER'
               AND status = 'ACTIVE'
               AND (
-                    set_type = 'COMMON'
-                    OR owner_user_id = :user_id
+                    owner_user_id = :user_id
                     OR created_by_user_id = :user_id
               )
 
@@ -272,7 +298,7 @@ def create_lesson(course_id):
         {"course_id": course_id},
     ).scalar()
 
-    db.session.execute(
+    result = db.session.execute(
         text(
             """
             INSERT INTO lessons
@@ -289,6 +315,215 @@ def create_lesson(course_id):
             "lesson_order": next_order,
         },
     )
+    lesson_id = result.lastrowid
     db.session.commit()
-    flash("Đã thêm bài học.", "success")
-    return redirect(url_for("lecturer.course_lessons", course_id=course_id))
+    flash("Đã thêm bài học ở trạng thái Bản nháp. Tiếp tục hoàn thiện nội dung.", "success")
+    return redirect(url_for("lecturer.edit_lesson", lesson_id=lesson_id))
+
+
+# ========================================
+# CHỈNH SỬA CHI TIẾT BÀI HỌC
+# ========================================
+@lecturer_bp.route("/lessons/<int:lesson_id>/edit", methods=["GET", "POST"])
+@lecturer_required
+def edit_lesson(lesson_id):
+    lesson_row = db.session.execute(
+        text(
+            """
+            SELECT lesson_id, course_id, lesson_name, description,
+                   theory_content, lesson_order, status
+            FROM lessons
+            WHERE lesson_id = :lesson_id
+            LIMIT 1
+            """
+        ),
+        {"lesson_id": lesson_id},
+    ).mappings().first()
+
+    if not lesson_row:
+        abort(404)
+
+    course = get_course(lesson_row["course_id"], require_edit=True)
+    lesson = dict(lesson_row)
+
+    if request.method == "POST":
+        lesson_name = request.form.get("lesson_name", "").strip()
+        description = request.form.get("description", "").strip() or None
+        theory_content = request.form.get("theory_content", "").strip() or None
+
+        if not lesson_name or len(lesson_name) > 200:
+            lesson.update({
+                "lesson_name": lesson_name,
+                "description": description,
+                "theory_content": theory_content,
+            })
+            flash("Tên bài học là bắt buộc và không vượt quá 200 ký tự.", "danger")
+            return render_template(
+                "lecturer/lesson_form.html",
+                course=course,
+                lesson=lesson,
+            )
+
+        try:
+            db.session.execute(
+                text(
+                    """
+                    UPDATE lessons
+                    SET lesson_name = :lesson_name,
+                        description = :description,
+                        theory_content = :theory_content
+                    WHERE lesson_id = :lesson_id
+                    """
+                ),
+                {
+                    "lesson_name": lesson_name,
+                    "description": description,
+                    "theory_content": theory_content,
+                    "lesson_id": lesson_id,
+                },
+            )
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            flash("Không thể cập nhật bài học. Vui lòng thử lại.", "danger")
+            return render_template(
+                "lecturer/lesson_form.html",
+                course=course,
+                lesson=lesson,
+            )
+
+        flash("Đã cập nhật nội dung bài học.", "success")
+        return redirect(
+            url_for("lecturer.course_lessons", course_id=course["course_id"])
+        )
+
+    return render_template(
+        "lecturer/lesson_form.html",
+        course=course,
+        lesson=lesson,
+    )
+
+
+# ========================================
+# XUẤT BẢN BÀI HỌC
+# ========================================
+@lecturer_bp.post("/lessons/<int:lesson_id>/publish")
+@lecturer_required
+def publish_lesson(lesson_id):
+    lesson = db.session.execute(
+        text(
+            """
+            SELECT lesson_id, course_id, status
+            FROM lessons
+            WHERE lesson_id = :lesson_id
+            LIMIT 1
+            """
+        ),
+        {"lesson_id": lesson_id},
+    ).mappings().first()
+
+    if not lesson:
+        abort(404)
+
+    course = get_course(lesson["course_id"], require_edit=True)
+
+    if course["status"] != "PUBLISHED":
+        flash(
+            "Chỉ có thể xuất bản bài học sau khi khóa học đã được xuất bản.",
+            "warning",
+        )
+        return redirect(
+            url_for("lecturer.course_lessons", course_id=lesson["course_id"])
+        )
+
+    if not is_valid_course_lesson(lesson_id, course["language_id"]):
+        flash(
+            "Bài học chưa hợp lệ. Hãy nhập nội dung lý thuyết hoặc gắn ít nhất "
+            "một bộ Flashcard LECTURER có từ và nghĩa hợp lệ.",
+            "warning",
+        )
+        return redirect(
+            url_for("lecturer.course_lessons", course_id=lesson["course_id"])
+        )
+
+    if lesson["status"] == "PUBLISHED":
+        flash("Bài học này đã được xuất bản.", "info")
+        return redirect(
+            url_for("lecturer.course_lessons", course_id=lesson["course_id"])
+        )
+
+    try:
+        db.session.execute(
+            text(
+                """
+                UPDATE lessons
+                SET status = 'PUBLISHED'
+                WHERE lesson_id = :lesson_id
+                """
+            ),
+            {"lesson_id": lesson_id},
+        )
+        db.session.commit()
+        flash("Bài học đã được xuất bản.", "success")
+    except Exception:
+        db.session.rollback()
+        flash("Không thể xuất bản bài học do lỗi cơ sở dữ liệu.", "danger")
+
+    return redirect(
+        url_for("lecturer.course_lessons", course_id=lesson["course_id"])
+    )
+
+
+# ========================================
+# ẨN BÀI HỌC
+# ========================================
+@lecturer_bp.post("/lessons/<int:lesson_id>/hide")
+@lecturer_required
+def hide_lesson(lesson_id):
+    lesson = db.session.execute(
+        text(
+            """
+            SELECT lesson_id, course_id, status
+            FROM lessons
+            WHERE lesson_id = :lesson_id
+            LIMIT 1
+            """
+        ),
+        {"lesson_id": lesson_id},
+    ).mappings().first()
+
+    if not lesson:
+        abort(404)
+
+    get_course(lesson["course_id"], require_edit=True)
+
+    if lesson["status"] != "PUBLISHED":
+        flash("Chỉ có thể ẩn bài học đang được xuất bản.", "warning")
+        return redirect(
+            url_for("lecturer.course_lessons", course_id=lesson["course_id"])
+        )
+
+    try:
+        db.session.execute(
+            text(
+                """
+                UPDATE lessons
+                SET status = 'HIDDEN'
+                WHERE lesson_id = :lesson_id
+                  AND status = 'PUBLISHED'
+                """
+            ),
+            {"lesson_id": lesson_id},
+        )
+        db.session.commit()
+        flash(
+            "Đã ẩn bài học. Nội dung và tiến độ học tập cũ vẫn được giữ lại.",
+            "success",
+        )
+    except Exception:
+        db.session.rollback()
+        flash("Không thể ẩn bài học do lỗi cơ sở dữ liệu.", "danger")
+
+    return redirect(
+        url_for("lecturer.course_lessons", course_id=lesson["course_id"])
+    )

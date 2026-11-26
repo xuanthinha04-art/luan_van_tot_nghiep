@@ -55,10 +55,10 @@ def attach_vocabulary_set(lesson_id):
             FROM vocabulary_sets
             WHERE set_id=:set_id
               AND language_id=:language_id
+              AND set_type='LECTURER'
               AND status='ACTIVE'
               AND (
-                    set_type='COMMON'
-                    OR owner_user_id=:user_id
+                    owner_user_id=:user_id
                     OR created_by_user_id=:user_id
               )
             """

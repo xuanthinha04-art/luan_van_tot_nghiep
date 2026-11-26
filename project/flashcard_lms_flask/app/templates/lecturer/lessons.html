@@ -181,6 +181,42 @@
     </section>
 
 
+    <!-- PUBLISHING REQUIREMENTS -->
+    <section class="lesson-publication-check">
+        <div class="lesson-publication-check-heading">
+            <div>
+                <strong>Điều kiện xuất bản khóa học</strong>
+                <p>Hệ thống kiểm tra trực tiếp dữ liệu hợp lệ trong cơ sở dữ liệu.</p>
+            </div>
+            <span class="lesson-publication-note">Không cần Admin duyệt</span>
+        </div>
+
+        <div class="lesson-publication-metrics">
+            <div class="lesson-publication-metric">
+                <span>Bài học hợp lệ</span>
+                <strong>{{ summary.valid_lesson_count or 0 }} <small>/ 3</small></strong>
+                <div class="lesson-publication-track">
+                    <i style="width: {{ [((summary.valid_lesson_count or 0) / 3 * 100), 100]|min }}%"></i>
+                </div>
+            </div>
+            <div class="lesson-publication-metric">
+                <span>Từ vựng hợp lệ, không trùng</span>
+                <strong>{{ summary.valid_vocabulary_count or 0 }} <small>/ 30</small></strong>
+                <div class="lesson-publication-track">
+                    <i style="width: {{ [((summary.valid_vocabulary_count or 0) / 30 * 100), 100]|min }}%"></i>
+                </div>
+            </div>
+        </div>
+
+        <p class="lesson-publication-hint">
+            Một bài học hợp lệ cần có nội dung lý thuyết không rỗng
+            <strong>hoặc</strong> ít nhất một bộ Flashcard LECTURER đang hoạt động,
+            đúng ngôn ngữ khóa học và có từ cùng nghĩa hợp lệ.
+            Một từ được tính một lần dù bộ Flashcard được gắn ở nhiều bài học.
+        </p>
+    </section>
+
+
     <!-- =====================================
          4. LESSON LIST
     ====================================== -->
@@ -405,7 +441,13 @@
                             {% elif lesson.status == 'PUBLISHED' %}
 
                                 <span class="lesson-status-badge completed">
-                                    Đã hoàn thành
+                                    Đã xuất bản
+                                </span>
+
+                            {% elif lesson.status == 'HIDDEN' %}
+
+                                <span class="lesson-status-badge">
+                                    Đã ẩn
                                 </span>
 
                             {% else %}
@@ -446,6 +488,27 @@
                                   >
                                       ＋ Tạo bộ mới
                                   </button>
+
+                                  <a
+                                      href="{{ url_for('lecturer.edit_lesson', lesson_id=lesson.lesson_id) }}"
+                                      class="lesson-row-action-link"
+                                  >
+                                      Chỉnh sửa
+                                  </a>
+
+                                  {% if course.status == 'PUBLISHED' and lesson.status != 'PUBLISHED' %}
+                                  <form method="POST" action="{{ url_for('lecturer.publish_lesson', lesson_id=lesson.lesson_id) }}">
+                                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                      <button type="submit" class="lesson-row-action-button publish">Xuất bản bài học</button>
+                                  </form>
+                                  {% elif lesson.status == 'PUBLISHED' %}
+                                  <form method="POST" action="{{ url_for('lecturer.hide_lesson', lesson_id=lesson.lesson_id) }}" onsubmit="return confirm('Bạn muốn ẩn bài học này? Nội dung và tiến độ đã lưu vẫn được giữ lại.');">
+                                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                      <button type="submit" class="lesson-row-action-button hide">Ẩn bài học</button>
+                                  </form>
+                                  {% else %}
+                                  <small class="lesson-row-waiting">Chờ xuất bản khóa học</small>
+                                  {% endif %}
 
                               </div>
 
@@ -570,13 +633,20 @@
             <strong>Xuất bản khóa học</strong>
 
             <small>
-                Cần tối thiểu một bài học có nội dung lý thuyết
-                hoặc Flashcard hợp lệ.
+                Cần tối thiểu 3 bài học hợp lệ và 30 từ vựng hợp lệ khác nhau.
+                Hiện tại: {{ summary.valid_lesson_count or 0 }}/3 bài học,
+                {{ summary.valid_vocabulary_count or 0 }}/30 từ vựng.
             </small>
         </div>
 
-        <button type="submit" class="lesson-primary-button">
-            Xuất bản
+        <button
+            type="submit"
+            class="lesson-primary-button"
+            {% if (summary.valid_lesson_count or 0) < 3 or (summary.valid_vocabulary_count or 0) < 30 %}
+                title="Khóa học chưa đáp ứng đủ điều kiện xuất bản"
+            {% endif %}
+        >
+            Kiểm tra và xuất bản
         </button>
 
     </form>
