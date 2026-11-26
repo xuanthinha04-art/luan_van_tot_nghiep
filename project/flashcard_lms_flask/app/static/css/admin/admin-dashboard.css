@@ -1,0 +1,394 @@
+
+/* =====================================
+   PAGE HEADING
+===================================== */
+
+.admin-page-heading {
+    margin-bottom: 25px;
+}
+
+.admin-eyebrow {
+    color: #398a5e;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+
+.admin-page-heading h1 {
+    font-size: 27px;
+    margin: 8px 0;
+}
+
+.admin-page-heading p,
+.admin-section-heading p {
+    color: #829087;
+    font-size: 12px;
+}
+
+/* =====================================
+   WELCOME BANNER
+===================================== */
+
+.admin-welcome {
+    min-height: 155px;
+    border: 1px solid #dceee0;
+    border-radius: 18px;
+    background: linear-gradient(110deg, #eaf7ed, #f1f8f1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 28px 35px;
+    margin-bottom: 30px;
+}
+
+.admin-welcome > div:first-child > span {
+    color: #438c62;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    font-size: 10px;
+}
+
+.admin-welcome h2 {
+    margin: 12px 0 7px;
+    font-size: 21px;
+}
+
+.admin-welcome p {
+    color: #678476;
+    font-size: 12px;
+}
+
+.admin-welcome-art {
+    width: 105px;
+    height: 105px;
+    border-radius: 25px;
+    background: #d5ecda;
+    transform: rotate(8deg);
+    display: grid;
+    place-items: center;
+}
+
+.admin-welcome-art span {
+    font-size: 44px;
+    color: #318153;
+    font-weight: 700;
+}
+
+/* =====================================
+   SECTION HEADING
+===================================== */
+
+.admin-section-heading {
+    margin: 27px 0 15px;
+}
+
+.admin-section-heading h2 {
+    font-size: 16px;
+    margin-bottom: 5px;
+}
+
+.admin-section-heading p {
+    margin: 0;
+}
+
+/* =====================================
+   STATISTICS
+===================================== */
+
+.admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.admin-stat-card {
+    background: #ffffff;
+    border: 1px solid #e3eae5;
+    border-radius: 13px;
+    padding: 19px;
+    min-height: 130px;
+}
+
+.admin-stat-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.admin-stat-icon.green {
+    background: #e8f5ed;
+    color: #278452;
+}
+
+.admin-stat-icon.blue {
+    background: #eaf1ff;
+    color: #4b79cf;
+}
+
+.admin-stat-icon.violet {
+    background: #f0ebff;
+    color: #8062c9;
+}
+
+.admin-stat-icon.orange {
+    background: #fff1e4;
+    color: #d58a42;
+}
+
+.admin-stat-card > span {
+    display: block;
+    color: #8a9b90;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.admin-stat-card strong {
+    display: block;
+    font-size: 27px;
+    margin: 8px 0 3px;
+}
+
+.admin-stat-card small {
+    color: #8a978f;
+    font-size: 10px;
+}
+
+/* =====================================
+   TASK CARDS
+===================================== */
+
+.admin-task-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.admin-task-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #ffffff;
+    border: 1px solid #e3eae5;
+    border-radius: 12px;
+    padding: 18px;
+}
+
+.admin-task-icon {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #edf5ef;
+    color: #328451;
+    font-size: 19px;
+}
+
+.admin-task-card > div:nth-child(2) {
+    flex: 1;
+}
+
+.admin-task-card strong {
+    font-size: 12px;
+}
+
+.admin-task-card p {
+    color: #8b9890;
+    font-size: 10px;
+    margin: 5px 0 0;
+}
+
+.admin-task-number {
+    font-size: 22px;
+    font-weight: 700;
+}
+
+/* =====================================
+   PANELS AND TABLES
+===================================== */
+
+.admin-panel {
+    background: #ffffff;
+    border: 1px solid #e4eae6;
+    border-radius: 13px;
+    margin-top: 22px;
+    overflow: hidden;
+}
+
+.admin-panel-heading {
+    padding: 19px 21px;
+    border-bottom: 1px solid #edf0ed;
+}
+
+.admin-panel-heading h2 {
+    font-size: 14px;
+    margin: 0;
+}
+
+.admin-panel-heading p {
+    color: #8c9991;
+    font-size: 10px;
+    margin: 5px 0 0;
+}
+
+.admin-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 720px;
+}
+
+.admin-table th {
+    background: #fafcfb;
+    color: #88978e;
+    text-align: left;
+    font-size: 9px;
+    letter-spacing: .5px;
+    padding: 13px 18px;
+}
+
+.admin-table td {
+    border-top: 1px solid #f0f2f0;
+    padding: 14px 18px;
+    font-size: 11px;
+    color: #536b5d;
+}
+
+.admin-table td strong {
+    color: #234d38;
+}
+
+.admin-status,
+.admin-pending-label {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+}
+
+.admin-status.active {
+    background: #e8f5eb;
+    color: #28794b;
+}
+
+.admin-status.locked {
+    background: #fff0e9;
+    color: #c45e38;
+}
+
+.admin-pending-label {
+    background: #fff4df;
+    color: #a77727;
+}
+
+.admin-empty {
+    padding: 28px 20px;
+    color: #8b9990;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* =====================================
+   REQUEST LIST
+===================================== */
+
+.admin-request-list {
+    padding: 5px 20px;
+}
+
+.admin-request-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0ed;
+}
+
+.admin-request-item:last-child {
+    border-bottom: none;
+}
+
+.admin-request-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.admin-request-info strong {
+    font-size: 12px;
+}
+
+.admin-request-info span,
+.admin-request-info small {
+    color: #839087;
+    font-size: 10px;
+}
+
+/* =====================================
+   CONTENT SUMMARY
+===================================== */
+
+.admin-content-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.admin-summary-item {
+    background: #ffffff;
+    border: 1px solid #e4eae6;
+    border-radius: 12px;
+    padding: 19px;
+}
+
+.admin-summary-item span {
+    display: block;
+    color: #7c8d82;
+    font-size: 10px;
+}
+
+.admin-summary-item strong {
+    display: block;
+    font-size: 24px;
+    margin-top: 9px;
+}
+
+/* =====================================
+   RESPONSIVE - ADMIN DASHBOARD
+===================================== */
+
+@media (max-width: 1100px) {
+
+    .admin-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+
+@media (max-width: 700px) {
+
+    .admin-stats-grid,
+    .admin-task-grid,
+    .admin-content-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-welcome {
+        padding: 22px;
+    }
+
+    .admin-welcome-art {
+        display: none;
+    }
+
+}

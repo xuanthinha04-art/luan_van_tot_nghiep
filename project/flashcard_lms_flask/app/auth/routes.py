@@ -46,8 +46,10 @@ def login():
     if current_user.is_authenticated:
         if current_user.role_name == "LECTURER":
             return redirect(url_for("lecturer.dashboard"))
+        if current_user.role_name == "LEARNER":
+            return redirect(url_for("learner.dashboard"))
         logout_user()
-        flash("Tài khoản này không có quyền truy cập khu vực Giảng viên.", "warning")
+        flash("Khu vực Admin sẽ được triển khai trong giai đoạn tiếp theo.", "info")
         return redirect(url_for("auth.login"))
 
     if request.method == "POST":
@@ -76,10 +78,13 @@ def login():
             flash("Tài khoản hiện không ở trạng thái hoạt động.", "warning")
             return render_template("auth/login.html")
 
-        if row["role_name"] != "LECTURER":
-            flash("Tài khoản này chưa có quyền truy cập khu vực Giảng viên.", "warning")
-            return render_template("auth/login.html")
-
+        if row["role_name"] not in {
+            "ADMIN",
+            "LECTURER",
+            "LEARNER"
+        }:
+            # Từ chối vai trò không hợp lệ
+            ...
         user = AuthUser(
             user_id=row["user_id"],
             full_name=row["full_name"],
@@ -94,6 +99,12 @@ def login():
         next_url = request.args.get("next")
         if next_url and next_url.startswith("/") and not next_url.startswith("//"):
             return redirect(next_url)
+        if user.role_name == "ADMIN":
+            return redirect(url_for("admin.dashboard"))
+
+        if user.role_name == "LEARNER":
+            return redirect(url_for("learner.dashboard"))
+
         return redirect(url_for("lecturer.dashboard"))
 
     return render_template("auth/login.html")

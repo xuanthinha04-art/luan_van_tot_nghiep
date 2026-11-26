@@ -1,0 +1,291 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Dashboard Admin | Flashcard LMS{% endblock %}
+
+{% block head %}
+
+    {{ super() }}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin/admin-dashboard.css') }}">
+
+{% endblock %}
+
+{% block breadcrumb %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="admin-page-heading">
+
+    <div>
+        <span class="admin-eyebrow">ADMIN DASHBOARD</span>
+
+        <h1>
+            Xin chào, {{ current_user.full_name }} 👋
+        </h1>
+
+        <p>
+            Quản lý tài khoản, nội dung và hoạt động của hệ thống.
+        </p>
+    </div>
+
+</div>
+
+<!-- WELCOME BANNER -->
+<section class="admin-welcome">
+
+    <div>
+        <span>KHÔNG GIAN QUẢN TRỊ</span>
+
+        <h2>Quản lý hệ thống học tập Flashcard</h2>
+
+        <p>
+            Theo dõi tài khoản, quản lý dữ liệu học tập
+            và duy trì hoạt động của hệ thống.
+        </p>
+    </div>
+
+    <div class="admin-welcome-art">
+        <span>F</span>
+    </div>
+
+</section>
+
+<!-- STATISTICS -->
+<div class="admin-section-heading">
+    <div>
+        <h2>Tổng quan hệ thống</h2>
+        <p>Các số liệu được tổng hợp từ Database.</p>
+    </div>
+</div>
+
+<div class="admin-stats-grid">
+
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon green">♙</div>
+        <span>TỔNG TÀI KHOẢN</span>
+        <strong>{{ stats.total_users or 0 }}</strong>
+        <small>Tài khoản trong hệ thống</small>
+    </article>
+
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon blue">♧</div>
+        <span>GIẢNG VIÊN</span>
+        <strong>{{ stats.lecturer_count or 0 }}</strong>
+        <small>Tài khoản Lecturer</small>
+    </article>
+
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon violet">♙</div>
+        <span>NGƯỜI HỌC</span>
+        <strong>{{ stats.learner_count or 0 }}</strong>
+        <small>Tài khoản Learner</small>
+    </article>
+
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon orange">⚑</div>
+        <span>TÀI KHOẢN BỊ KHÓA</span>
+        <strong>{{ stats.locked_count or 0 }}</strong>
+        <small>Không thể đăng nhập</small>
+    </article>
+
+</div>
+
+<!-- PENDING REQUESTS -->
+<div class="admin-section-heading">
+    <div>
+        <h2>Công việc cần xử lý</h2>
+        <p>Các yêu cầu đang chờ Admin xem xét.</p>
+    </div>
+</div>
+
+<div class="admin-task-grid">
+
+    <article class="admin-task-card">
+        <div class="admin-task-icon">♧</div>
+
+        <div>
+            <strong>Yêu cầu trở thành Lecturer</strong>
+            <p>Hồ sơ đang chờ xét duyệt.</p>
+        </div>
+
+        <span class="admin-task-number">
+            {{ stats.pending_lecturer_requests or 0 }}
+        </span>
+    </article>
+
+    <article class="admin-task-card">
+        <div class="admin-task-icon">⚑</div>
+
+        <div>
+            <strong>Báo lỗi từ vựng</strong>
+            <p>Báo cáo đang chờ xử lý.</p>
+        </div>
+
+        <span class="admin-task-number">
+            {{ stats.pending_vocabulary_reports or 0 }}
+        </span>
+    </article>
+
+</div>
+
+<!-- RECENT USERS -->
+<section class="admin-panel">
+
+    <div class="admin-panel-heading">
+        <div>
+            <h2>Tài khoản mới</h2>
+            <p>Những tài khoản được tạo gần đây.</p>
+        </div>
+    </div>
+
+    {% if recent_users %}
+
+    <div class="admin-table-wrapper">
+
+        <table class="admin-table">
+
+            <thead>
+                <tr>
+                    <th>NGƯỜI DÙNG</th>
+                    <th>EMAIL</th>
+                    <th>VAI TRÒ</th>
+                    <th>TRẠNG THÁI</th>
+                    <th>NGÀY ĐĂNG KÝ</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in recent_users %}
+
+                <tr>
+                    <td>
+                        <strong>{{ user.full_name }}</strong>
+                    </td>
+
+                    <td>{{ user.email }}</td>
+
+                    <td>
+                        {% if user.role_name == 'ADMIN' %}
+                            Quản trị viên
+                        {% elif user.role_name == 'LECTURER' %}
+                            Giáo viên
+                        {% else %}
+                            Người học
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if user.account_status == 'ACTIVE' %}
+                            <span class="admin-status active">Hoạt động</span>
+                        {% else %}
+                            <span class="admin-status locked">Đã khóa</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ user.registered_at.strftime('%d/%m/%Y')
+                           if user.registered_at else '-' }}
+                    </td>
+                </tr>
+
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <div class="admin-empty">
+            Chưa có tài khoản nào trong hệ thống.
+        </div>
+
+    {% endif %}
+
+</section>
+
+<!-- PENDING LECTURER REQUESTS -->
+<section class="admin-panel">
+
+    <div class="admin-panel-heading">
+        <div>
+            <h2>Yêu cầu Lecturer mới nhất</h2>
+            <p>Danh sách hồ sơ đang chờ xét duyệt.</p>
+        </div>
+    </div>
+
+    {% if pending_requests %}
+
+    <div class="admin-request-list">
+
+        {% for item in pending_requests %}
+
+        <div class="admin-request-item">
+
+            <div class="admin-avatar">
+                {{ item.full_name[:1]|upper }}
+            </div>
+
+            <div class="admin-request-info">
+
+                <strong>{{ item.full_name }}</strong>
+
+                <span>{{ item.email }}</span>
+
+                <small>
+                    Chuyên môn: {{ item.specialization }}
+                </small>
+
+            </div>
+
+            <span class="admin-pending-label">
+                Chờ duyệt
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+        <div class="admin-empty">
+            Không có yêu cầu Lecturer đang chờ duyệt.
+        </div>
+
+    {% endif %}
+
+</section>
+
+<!-- CONTENT SUMMARY -->
+<div class="admin-section-heading">
+    <div>
+        <h2>Quản lý nội dung</h2>
+        <p>Tình trạng dữ liệu ngôn ngữ và chủ đề.</p>
+    </div>
+</div>
+
+<div class="admin-content-summary">
+
+    <div class="admin-summary-item">
+        <span>Ngôn ngữ đang hoạt động</span>
+        <strong>{{ stats.active_languages or 0 }}</strong>
+    </div>
+
+    <div class="admin-summary-item">
+        <span>Chủ đề đang hoạt động</span>
+        <strong>{{ stats.active_topics or 0 }}</strong>
+    </div>
+
+    <div class="admin-summary-item">
+        <span>Tài khoản quản trị</span>
+        <strong>{{ stats.admin_count or 0 }}</strong>
+    </div>
+
+</div>
+
+{% endblock %}

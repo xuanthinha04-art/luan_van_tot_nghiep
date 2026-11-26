@@ -1,0 +1,164 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}Admin | Flashcard LMS{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/app.css') }}">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin/admin-layout.css') }}">
+
+    <!-- CSS RIÊNG CỦA TỪNG TRANG ADMIN -->
+    {% block head %}{% endblock %}
+
+</head>
+
+<body class="admin-body">
+
+<div class="admin-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar">
+
+        <a href="{{ url_for('admin.dashboard') }}" class="admin-brand">
+            <span class="admin-brand-logo">F</span>
+
+            <span>
+                <strong>Flashcard LMS</strong>
+                <small>CỔNG QUẢN TRỊ</small>
+            </span>
+        </a>
+
+        <nav class="admin-nav">
+
+            <p class="admin-nav-heading">TỔNG QUAN</p>
+
+            <a href="{{ url_for('admin.dashboard') }}"
+               class="admin-nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+                <span>▦</span>
+                Dashboard
+            </a>
+
+            <p class="admin-nav-heading">QUẢN LÝ HỆ THỐNG</p>
+
+            <span class="admin-nav-link disabled">
+                <span>♙</span>
+                Quản lý tài khoản
+                <small>Sau</small>
+            </span>
+
+            <span class="admin-nav-link disabled">
+                <span>♧</span>
+                Duyệt yêu cầu Lecturer
+                <small>Sau</small>
+            </span>
+
+            <p class="admin-nav-heading">QUẢN LÝ NỘI DUNG</p>
+
+            <span class="admin-nav-link disabled">
+                <span>▤</span>
+                Quản lý ngôn ngữ
+                <small>Sau</small>
+            </span>
+
+            <span class="admin-nav-link disabled">
+                <span>▧</span>
+                Quản lý chủ đề
+                <small>Sau</small>
+            </span>
+
+            <span class="admin-nav-link disabled">
+                <span>▣</span>
+                Kho từ vựng chung
+                <small>Sau</small>
+            </span>
+
+            <span class="admin-nav-link disabled">
+                <span>⚑</span>
+                Báo lỗi từ vựng
+                <small>Sau</small>
+            </span>
+
+        </nav>
+
+        <!-- THÔNG TIN ADMIN -->
+        <div class="admin-sidebar-bottom">
+
+            <div class="admin-sidebar-user">
+                <div class="admin-avatar">
+                    {{ current_user.full_name[:1]|upper }}
+                </div>
+
+                <div class="admin-user-info">
+                    <strong>{{ current_user.full_name }}</strong>
+                    <small>Quản trị viên</small>
+                </div>
+
+                <form method="post" action="{{ url_for('auth.logout') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button type="submit" class="admin-logout"
+                            title="Đăng xuất">
+                        ↪
+                    </button>
+                </form>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div>
+                <span class="admin-topbar-label">KHU VỰC QUẢN TRỊ</span>
+                <strong>{% block breadcrumb %}Dashboard{% endblock %}</strong>
+            </div>
+
+            <div class="admin-topbar-profile">
+                <span>{{ current_user.full_name }}</span>
+                <div class="admin-avatar">
+                    {{ current_user.full_name[:1]|upper }}
+                </div>
+            </div>
+
+        </header>
+
+        <section class="admin-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </section>
+
+        <footer class="admin-footer">
+            Flashcard LMS · Khu vực quản trị hệ thống
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

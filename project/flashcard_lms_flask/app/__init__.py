@@ -11,6 +11,8 @@ from .extensions import csrf, db, login_manager
 from .auth.models import AuthUser
 from .auth.routes import auth_bp, load_auth_user
 from .lecturer.routes import lecturer_bp
+from .learner.routes import learner_bp
+from app.admin import admin_bp
 
 
 def create_app(config_class=Config):
@@ -35,11 +37,17 @@ def create_app(config_class=Config):
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(lecturer_bp)
+    app.register_blueprint(learner_bp)
+    app.register_blueprint(admin_bp)
 
     @app.get("/")
     def index():
-        if current_user.is_authenticated and getattr(current_user, "role_name", None) == "LECTURER":
-            return redirect(url_for("lecturer.dashboard"))
+        if current_user.is_authenticated:
+            role_name = getattr(current_user, "role_name", None)
+            if role_name == "LECTURER":
+                return redirect(url_for("lecturer.dashboard"))
+            if role_name == "LEARNER":
+                return redirect(url_for("learner.dashboard"))
         return redirect(url_for("auth.login"))
 
     @app.get("/health/db")
@@ -68,7 +76,7 @@ def create_app(config_class=Config):
     @click.option("--email", prompt="Email")
     @click.option("--password", prompt=True, hide_input=True, confirmation_prompt=True)
     def create_lecturer(name, email, password):
-        """Tạo tài khoản Lecturer thử nghiệm qua CLI; không mở endpoint tạo tài khoản công khai."""
+        """Tạo tài khoản Lecturer qua CLI; không mở endpoint tạo tài khoản công khai."""
         email = email.strip().lower()
         existing = db.session.execute(
             text("SELECT user_id FROM users WHERE email=:email"),
@@ -102,4 +110,115 @@ def create_app(config_class=Config):
         db.session.commit()
         click.echo(f"Đã tạo tài khoản Lecturer: {email}")
 
+
+    # ========================================
+    # CREATE ADMIN ACCOUNT
+    # ========================================
+
+    @app.cli.command("create-admin")
+    @click.option("--name", prompt="Họ và tên")
+    @click.option("--email", prompt="Email")
+    @click.option(
+        "--password",
+        prompt=True,
+        hide_input=True,
+        confirmation_prompt=True
+    )
+    def create_admin(name, email, password):
+        """Tạo tài khoản Admin qua Flask CLI."""
+
+        # Chuẩn hóa dữ liệu
+        name = " ".join(name.split())
+        email = email.strip().lower()
+
+        # Kiểm tra họ tên
+        if not name:
+            raise click.ClickException(
+                "Vui lòng nhập họ và tên."
+            )
+
+        # Kiểm tra độ dài mật khẩu
+        if len(password) < 8:
+            raise click.ClickException(
+                "Mật khẩu phải có ít nhất 8 ký tự."
+            )
+
+        # Kiểm tra email đã tồn tại
+        existing = db.session.execute(
+            text("""
+                SELECT user_id
+                FROM users
+                WHERE email = :email
+                LIMIT 1
+            """),
+            {"email": email},
+        ).first()
+
+        if existing:
+            raise click.ClickException(
+                "Email này đã tồn tại."
+            )
+
+        # Tìm vai trò ADMIN
+        role_id = db.session.execute(
+            text("""
+                SELECT role_id
+                FROM roles
+                WHERE role_name = 'ADMIN'
+                LIMIT 1
+            """)
+        ).scalar()
+
+        if role_id is None:
+            raise click.ClickException(
+                "Không tìm thấy vai trò ADMIN trong bảng roles."
+            )
+
+        try:
+
+            # Băm mật khẩu
+            password_hash = generate_password_hash(password)
+
+            # Lưu tài khoản
+            db.session.execute(
+                text("""
+                    INSERT INTO users (
+                        full_name,
+                        email,
+                        password_hash,
+                        role_id,
+                        account_status
+                    )
+                    VALUES (
+                        :name,
+                        :email,
+                        :password_hash,
+                        :role_id,
+                        'ACTIVE'
+                    )
+                """),
+                {
+                    "name": name,
+                    "email": email,
+                    "password_hash": password_hash,
+                    "role_id": role_id,
+                },
+            )
+
+            db.session.commit()
+
+            click.echo(
+                f"Đã tạo tài khoản Admin: {email}"
+            )
+
+        except SQLAlchemyError as exc:
+
+            db.session.rollback()
+
+            raise click.ClickException(
+                f"Không thể tạo tài khoản Admin: {exc.__class__.__name__}"
+            )
+
+
     return app
+
