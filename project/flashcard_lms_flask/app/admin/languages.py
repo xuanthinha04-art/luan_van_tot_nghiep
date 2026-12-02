@@ -2,7 +2,7 @@
 import re
 from math import ceil
 
-from flask import abort, flash, redirect, render_template, request, url_for
+from flask import abort, current_app, flash, redirect, render_template, request, url_for
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
@@ -405,3 +405,455 @@ def toggle_language_status(language_id):
         flash("Không thể thay đổi trạng thái ngôn ngữ.", "danger")
 
     return redirect(url_for("admin.languages"))
+
+
+# =========================================
+# 5. TỔNG QUAN NGÔN NGỮ
+# =========================================
+
+@admin_bp.get("/languages/<int:language_id>")
+@admin_required
+def language_detail(language_id):
+    # Lấy thông tin ngôn ngữ.
+    language_row = get_language(language_id)
+
+    if not language_row:
+        abort(404)
+
+    language = dict(language_row)
+    params = {"language_id": language_id}
+
+    try:
+        # Thống kê chủ đề.
+        topic_stats = db.session.execute(
+            text("""
+                SELECT
+                    COUNT(*) AS total_topics,
+                    COALESCE(SUM(status = 'ACTIVE'), 0) AS active_topics,
+                    COALESCE(SUM(status = 'INACTIVE'), 0) AS inactive_topics
+                FROM topics
+                WHERE language_id = :language_id
+            """),
+            params,
+        ).mappings().first()
+
+        # Thống kê khóa học.
+        course_stats = db.session.execute(
+            text("""
+                SELECT
+                    COUNT(*) AS total_courses,
+                    COALESCE(SUM(status = 'PUBLISHED'), 0) AS published_courses,
+                    COALESCE(SUM(status = 'DRAFT'), 0) AS draft_courses,
+                    COALESCE(SUM(status = 'UNPUBLISHED'), 0) AS unpublished_courses
+                FROM courses
+                WHERE language_id = :language_id
+            """),
+            params,
+        ).mappings().first()
+
+        # Thống kê bài học.
+        lesson_stats = db.session.execute(
+            text("""
+                SELECT
+                    COUNT(l.lesson_id) AS total_lessons,
+                    COALESCE(SUM(l.status = 'PUBLISHED'), 0) AS published_lessons
+                FROM lessons l
+                JOIN courses c ON c.course_id = l.course_id
+                WHERE c.language_id = :language_id
+            """),
+            params,
+        ).mappings().first()
+
+        # Thống kê người học đã được duyệt, không đếm trùng giữa các khóa học.
+        learner_stats = db.session.execute(
+            text("""
+                SELECT
+                    COUNT(DISTINCT e.learner_user_id) AS total_learners
+                FROM enrollments e
+                JOIN courses c ON c.course_id = e.course_id
+                WHERE c.language_id = :language_id
+                  AND e.status = 'APPROVED'
+            """),
+            params,
+        ).mappings().first()
+
+        # Chỉ thống kê bộ từ chung do Admin quản lý.
+        common_stats = db.session.execute(
+            text("""
+                SELECT
+                    COUNT(DISTINCT vs.set_id) AS total_sets,
+                    COUNT(vi.item_id) AS total_items,
+                    COALESCE(SUM(vi.status = 'ACTIVE'), 0) AS active_items
+                FROM vocabulary_sets vs
+                LEFT JOIN vocabulary_items vi ON vi.set_id = vs.set_id
+                WHERE vs.language_id = :language_id
+                  AND vs.set_type = 'COMMON'
+                  AND vs.owner_user_id IS NULL
+            """),
+            params,
+        ).mappings().first()
+
+        # Danh sách chủ đề và thống kê nội dung của từng chủ đề.
+        topic_rows = db.session.execute(
+            text("""
+                SELECT
+                    t.topic_id,
+                    t.topic_name,
+                    t.description,
+                    t.level,
+                    t.status,
+                    (
+                        SELECT COUNT(*)
+                        FROM courses c
+                        WHERE c.topic_id = t.topic_id
+                          AND c.language_id = t.language_id
+                    ) AS total_courses,
+                    (
+                        SELECT COUNT(l.lesson_id)
+                        FROM courses c
+                        JOIN lessons l ON l.course_id = c.course_id
+                        WHERE c.topic_id = t.topic_id
+                          AND c.language_id = t.language_id
+                    ) AS total_lessons,
+                    (
+                        SELECT COUNT(*)
+                        FROM vocabulary_sets vs
+                        WHERE vs.topic_id = t.topic_id
+                          AND vs.language_id = t.language_id
+                          AND vs.set_type = 'COMMON'
+                          AND vs.owner_user_id IS NULL
+                    ) AS common_sets
+                FROM topics t
+                WHERE t.language_id = :language_id
+                ORDER BY t.topic_name
+            """),
+            params,
+        ).mappings().all()
+
+        # Danh sách khóa học đã xuất bản theo ngôn ngữ.
+        # JOIN topics bằng cả language_id và topic_id vì đây là khóa ngoại kép.
+        course_rows = db.session.execute(
+            text("""
+                SELECT
+                    c.course_id,
+                    c.course_name,
+                    c.description,
+                    c.status,
+                    c.created_at,
+                    u.full_name AS creator_name,
+                    u.email AS creator_email,
+                    t.topic_name,
+                    (
+                        SELECT COUNT(*)
+                        FROM lessons l
+                        WHERE l.course_id = c.course_id
+                    ) AS total_lessons,
+                    (
+                        SELECT COUNT(DISTINCT e.learner_user_id)
+                        FROM enrollments e
+                        WHERE e.course_id = c.course_id
+                          AND e.status = 'APPROVED'
+                    ) AS approved_learners
+                FROM courses c
+                JOIN users u
+                    ON u.user_id = c.created_by_user_id
+                LEFT JOIN topics t
+                    ON t.language_id = c.language_id
+                   AND t.topic_id = c.topic_id
+                WHERE c.language_id = :language_id
+                  AND c.status = 'PUBLISHED'
+                ORDER BY c.created_at DESC, c.course_id DESC
+            """),
+            params,
+        ).mappings().all()
+
+        # Tập hợp Giảng viên tạo khóa học hoặc được phân công.
+        # UNION giúp loại trùng một Giảng viên trong cùng một khóa học.
+        lecturer_rows = db.session.execute(
+            text("""
+                SELECT
+                    u.user_id,
+                    u.full_name,
+                    u.email,
+                    u.avatar_url,
+                    u.account_status,
+                    COUNT(DISTINCT related.course_id) AS total_courses,
+                    COUNT(DISTINCT CASE
+                        WHEN e.status = 'APPROVED'
+                        THEN e.learner_user_id
+                    END) AS total_learners
+                FROM (
+                    SELECT
+                        c.created_by_user_id AS lecturer_user_id,
+                        c.course_id
+                    FROM courses c
+                    WHERE c.language_id = :language_id
+
+                    UNION
+
+                    SELECT
+                        cl.lecturer_user_id,
+                        cl.course_id
+                    FROM course_lecturers cl
+                    JOIN courses c ON c.course_id = cl.course_id
+                    WHERE c.language_id = :language_id
+                ) AS related
+                JOIN users u ON u.user_id = related.lecturer_user_id
+                JOIN roles r ON r.role_id = u.role_id
+                LEFT JOIN enrollments e ON e.course_id = related.course_id
+                WHERE r.role_name = 'LECTURER'
+                GROUP BY
+                    u.user_id,
+                    u.full_name,
+                    u.email,
+                    u.avatar_url,
+                    u.account_status
+                ORDER BY u.full_name
+            """),
+            params,
+        ).mappings().all()
+
+        # Danh sách bộ từ COMMON của ngôn ngữ.
+        common_set_rows = db.session.execute(
+            text("""
+                SELECT
+                    vs.set_id,
+                    vs.set_name,
+                    vs.description,
+                    vs.topic_id,
+                    vs.status,
+                    t.topic_name,
+                    (
+                        SELECT COUNT(*)
+                        FROM vocabulary_items vi
+                        WHERE vi.set_id = vs.set_id
+                    ) AS total_items,
+                    (
+                        SELECT COUNT(*)
+                        FROM vocabulary_items vi
+                        WHERE vi.set_id = vs.set_id
+                          AND vi.status = 'ACTIVE'
+                    ) AS active_items
+                FROM vocabulary_sets vs
+                LEFT JOIN topics t
+                    ON t.topic_id = vs.topic_id
+                   AND t.language_id = vs.language_id
+                WHERE vs.language_id = :language_id
+                  AND vs.set_type = 'COMMON'
+                  AND vs.owner_user_id IS NULL
+                ORDER BY vs.created_at DESC, vs.set_id DESC
+            """),
+            params,
+        ).mappings().all()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Lỗi khi tải tổng quan ngôn ngữ %s", language_id
+        )
+        flash("Không thể tải thông tin ngôn ngữ.", "danger")
+        return redirect(url_for("admin.languages"))
+
+    return render_template(
+        "admin/language_detail.html",
+        language=language,
+        topic_stats=dict(topic_stats),
+        course_stats=dict(course_stats),
+        lesson_stats=dict(lesson_stats),
+        learner_stats=dict(learner_stats),
+        common_stats=dict(common_stats),
+        topics=[dict(row) for row in topic_rows],
+        courses=[dict(row) for row in course_rows],
+        lecturers=[dict(row) for row in lecturer_rows],
+        common_sets=[dict(row) for row in common_set_rows],
+    )
+
+
+# =========================================
+# 6. CHI TIẾT GIẢNG VIÊN THEO NGÔN NGỮ
+# =========================================
+
+@admin_bp.get(
+    "/languages/<int:language_id>/lecturers/<int:user_id>"
+)
+@admin_required
+def language_lecturer_detail(language_id, user_id):
+    # Kiểm tra ngôn ngữ.
+    language_row = get_language(language_id)
+
+    if not language_row:
+        abort(404)
+
+    language = dict(language_row)
+    params = {
+        "language_id": language_id,
+        "user_id": user_id,
+    }
+
+    try:
+        # Chỉ cho xem tài khoản có vai trò LECTURER
+        # và có liên quan đến khóa học của ngôn ngữ này.
+        lecturer_row = db.session.execute(
+            text("""
+                SELECT
+                    u.user_id,
+                    u.full_name,
+                    u.email,
+                    u.avatar_url,
+                    u.account_status,
+                    u.registered_at
+                FROM users u
+                JOIN roles r ON r.role_id = u.role_id
+                WHERE u.user_id = :user_id
+                  AND r.role_name = 'LECTURER'
+                  AND (
+                      EXISTS (
+                          SELECT 1
+                          FROM courses c
+                          WHERE c.language_id = :language_id
+                            AND c.created_by_user_id = u.user_id
+                      )
+                      OR EXISTS (
+                          SELECT 1
+                          FROM course_lecturers cl
+                          JOIN courses c ON c.course_id = cl.course_id
+                          WHERE c.language_id = :language_id
+                            AND cl.lecturer_user_id = u.user_id
+                      )
+                  )
+                LIMIT 1
+            """),
+            params,
+        ).mappings().first()
+
+        if not lecturer_row:
+            abort(404)
+
+        lecturer = dict(lecturer_row)
+
+        # Thống kê các khóa học Giảng viên tạo hoặc được phân công.
+        lecturer_stats = db.session.execute(
+            text("""
+                SELECT
+                    COUNT(DISTINCT c.course_id) AS total_courses,
+                    COUNT(DISTINCT l.lesson_id) AS total_lessons,
+                    COUNT(DISTINCT CASE
+                        WHEN c.status = 'PUBLISHED'
+                        THEN c.course_id
+                    END) AS published_courses,
+                    COUNT(DISTINCT CASE
+                        WHEN e.status = 'APPROVED'
+                        THEN e.learner_user_id
+                    END) AS total_learners
+                FROM courses c
+                LEFT JOIN course_lecturers cl
+                    ON cl.course_id = c.course_id
+                   AND cl.lecturer_user_id = :user_id
+                LEFT JOIN lessons l ON l.course_id = c.course_id
+                LEFT JOIN enrollments e ON e.course_id = c.course_id
+                WHERE c.language_id = :language_id
+                  AND (
+                      c.created_by_user_id = :user_id
+                      OR cl.lecturer_user_id = :user_id
+                  )
+            """),
+            params,
+        ).mappings().first()
+
+        # Danh sách khóa học liên quan đến Giảng viên.
+        course_rows = db.session.execute(
+            text("""
+                SELECT
+                    c.course_id,
+                    c.course_name,
+                    c.description,
+                    c.status,
+                    c.created_at,
+                    CASE
+                        WHEN c.created_by_user_id = :user_id
+                        THEN 'Người tạo'
+                        ELSE 'Được phân công'
+                    END AS participation_type,
+                    (
+                        SELECT COUNT(*)
+                        FROM lessons l
+                        WHERE l.course_id = c.course_id
+                    ) AS total_lessons,
+                    (
+                        SELECT COUNT(DISTINCT e.learner_user_id)
+                        FROM enrollments e
+                        WHERE e.course_id = c.course_id
+                          AND e.status = 'APPROVED'
+                    ) AS approved_learners
+                FROM courses c
+                LEFT JOIN course_lecturers cl
+                    ON cl.course_id = c.course_id
+                   AND cl.lecturer_user_id = :user_id
+                WHERE c.language_id = :language_id
+                  AND (
+                      c.created_by_user_id = :user_id
+                      OR cl.lecturer_user_id = :user_id
+                  )
+                ORDER BY c.created_at DESC, c.course_id DESC
+            """),
+            params,
+        ).mappings().all()
+
+        # Các bộ từ thuộc nguồn LECTURER do tài khoản này tạo/sở hữu.
+        lecturer_set_rows = db.session.execute(
+            text("""
+                SELECT
+                    vs.set_id,
+                    vs.set_name,
+                    vs.description,
+                    vs.status,
+                    vs.topic_id,
+                    vs.created_at,
+                    t.topic_name,
+                    (
+                        SELECT COUNT(*)
+                        FROM vocabulary_items vi
+                        WHERE vi.set_id = vs.set_id
+                    ) AS total_items,
+                    (
+                        SELECT COUNT(*)
+                        FROM vocabulary_items vi
+                        WHERE vi.set_id = vs.set_id
+                          AND vi.status = 'ACTIVE'
+                    ) AS active_items
+                FROM vocabulary_sets vs
+                LEFT JOIN topics t
+                    ON t.topic_id = vs.topic_id
+                   AND t.language_id = vs.language_id
+                WHERE vs.language_id = :language_id
+                  AND vs.set_type = 'LECTURER'
+                  AND (
+                      vs.owner_user_id = :user_id
+                      OR vs.created_by_user_id = :user_id
+                  )
+                ORDER BY vs.created_at DESC, vs.set_id DESC
+            """),
+            params,
+        ).mappings().all()
+
+    except SQLAlchemyError:
+        db.session.rollback()
+        current_app.logger.exception(
+            "Lỗi khi tải Giảng viên %s trong ngôn ngữ %s",
+            user_id,
+            language_id,
+        )
+        flash("Không thể tải thông tin Giảng viên.", "danger")
+        return redirect(
+            url_for("admin.language_detail", language_id=language_id)
+        )
+
+    return render_template(
+        "admin/language_lecturer_detail.html",
+        language=language,
+        lecturer=lecturer,
+        stats=dict(lecturer_stats),
+        courses=[dict(row) for row in course_rows],
+        lecturer_sets=[dict(row) for row in lecturer_set_rows],
+    )
+

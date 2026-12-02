@@ -1,0 +1,179 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Chi tiết Giảng viên | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-language-lecturer-detail.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Chi tiết Giảng viên{% endblock %}
+
+{% block content %}
+<div class="language-lecturer-heading">
+    <div>
+        <span class="admin-eyebrow">LECTURER PROFILE · {{ language.language_name }}</span>
+        <h1>{{ lecturer.full_name }}</h1>
+        <p>Hoạt động giảng dạy trong ngôn ngữ {{ language.language_name }}.</p>
+    </div>
+    <a href="{{ url_for('admin.language_detail', language_id=language.language_id) }}"
+       class="language-lecturer-back">← Quay lại ngôn ngữ</a>
+</div>
+
+<!-- HỒ SƠ GIẢNG VIÊN -->
+<section class="language-lecturer-profile">
+    {% if lecturer.avatar_url %}
+        <img class="language-lecturer-profile-avatar" src="{{ lecturer.avatar_url }}" alt="Ảnh đại diện Giảng viên">
+    {% else %}
+        <div class="language-lecturer-profile-avatar-placeholder">
+            {{ lecturer.full_name[:1]|upper }}
+        </div>
+    {% endif %}
+
+    <div class="language-lecturer-profile-info">
+        <h2>{{ lecturer.full_name }}</h2>
+        <p>{{ lecturer.email }}</p>
+        <span class="language-lecturer-role">Giảng viên</span>
+    </div>
+
+    <div class="language-lecturer-profile-status">
+        {% if lecturer.account_status == 'ACTIVE' %}
+            <span class="language-lecturer-status active"><i></i> Đang hoạt động</span>
+        {% else %}
+            <span class="language-lecturer-status inactive"><i></i> {{ lecturer.account_status }}</span>
+        {% endif %}
+        <small>Ngày đăng ký: {{ lecturer.registered_at.strftime('%d/%m/%Y') if lecturer.registered_at else '—' }}</small>
+    </div>
+</section>
+
+<!-- THỐNG KÊ -->
+<div class="language-lecturer-stats">
+    <article class="language-lecturer-stat-card">
+        <div class="language-lecturer-stat-icon green">▤</div>
+        <span>KHÓA HỌC LIÊN QUAN</span>
+        <strong>{{ stats.total_courses }}</strong>
+        <small>{{ stats.published_courses }} khóa học đã xuất bản</small>
+    </article>
+    <article class="language-lecturer-stat-card">
+        <div class="language-lecturer-stat-icon blue">▣</div>
+        <span>BÀI HỌC</span>
+        <strong>{{ stats.total_lessons }}</strong>
+        <small>Trong các khóa học liên quan</small>
+    </article>
+    <article class="language-lecturer-stat-card">
+        <div class="language-lecturer-stat-icon orange">♙</div>
+        <span>NGƯỜI HỌC</span>
+        <strong>{{ stats.total_learners }}</strong>
+        <small>Đã được duyệt tham gia</small>
+    </article>
+    <article class="language-lecturer-stat-card">
+        <div class="language-lecturer-stat-icon purple">▦</div>
+        <span>BỘ TỪ GIẢNG VIÊN</span>
+        <strong>{{ lecturer_sets|length }}</strong>
+        <small>Nguồn LECTURER do Giảng viên tạo/sở hữu</small>
+    </article>
+</div>
+
+<!-- KHÓA HỌC -->
+<section class="language-lecturer-panel">
+    <div class="language-lecturer-panel-heading">
+        <div>
+            <h2>Khóa học phụ trách</h2>
+            <p>Khóa học do Giảng viên tạo hoặc được phân công trong ngôn ngữ này.</p>
+        </div>
+        <span>{{ courses|length }} khóa học</span>
+    </div>
+
+    {% if courses %}
+    <div class="language-lecturer-table-wrap">
+        <table class="language-lecturer-table">
+            <thead>
+                <tr>
+                    <th>KHÓA HỌC</th>
+                    <th>VAI TRÒ</th>
+                    <th>BÀI HỌC</th>
+                    <th>NGƯỜI HỌC ĐÃ DUYỆT</th>
+                    <th>NGÀY TẠO</th>
+                    <th>TRẠNG THÁI</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>
+                        <strong>{{ course.course_name }}</strong>
+                        <small>#{{ course.course_id }}</small>
+                    </td>
+                    <td>{{ course.participation_type }}</td>
+                    <td>{{ course.total_lessons }}</td>
+                    <td>{{ course.approved_learners }}</td>
+                    <td>{{ course.created_at.strftime('%d/%m/%Y') if course.created_at else '—' }}</td>
+                    <td>
+                        {% if course.status == 'PUBLISHED' %}
+                            <span class="language-lecturer-course-status published">Đã xuất bản</span>
+                        {% elif course.status == 'DRAFT' %}
+                            <span class="language-lecturer-course-status draft">Bản nháp</span>
+                        {% else %}
+                            <span class="language-lecturer-course-status other">{{ course.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="language-lecturer-empty">Giảng viên chưa có khóa học trong ngôn ngữ này.</div>
+    {% endif %}
+</section>
+
+<!-- BỘ FLASHCARD LECTURER -->
+<section class="language-lecturer-panel">
+    <div class="language-lecturer-panel-heading">
+        <div>
+            <h2>Bộ Flashcard của Giảng viên</h2>
+            <p>Chỉ hiển thị các bộ từ LECTURER do tài khoản này tạo hoặc sở hữu.</p>
+        </div>
+        <span>{{ lecturer_sets|length }} bộ từ</span>
+    </div>
+
+    {% if lecturer_sets %}
+    <div class="language-lecturer-table-wrap">
+        <table class="language-lecturer-table">
+            <thead>
+                <tr>
+                    <th>TÊN BỘ FLASHCARD</th>
+                    <th>CHỦ ĐỀ</th>
+                    <th>MỤC TỪ</th>
+                    <th>ĐANG HOẠT ĐỘNG</th>
+                    <th>TRẠNG THÁI</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item_set in lecturer_sets %}
+                <tr>
+                    <td>
+                        <strong>{{ item_set.set_name }}</strong>
+                        <small>#{{ item_set.set_id }} · {{ item_set.description or 'Chưa có mô tả' }}</small>
+                    </td>
+                    <td>{{ item_set.topic_name or 'Chưa gắn chủ đề' }}</td>
+                    <td>{{ item_set.total_items }}</td>
+                    <td>{{ item_set.active_items }}</td>
+                    <td>
+                        {% if item_set.status == 'ACTIVE' %}
+                            <span class="language-lecturer-status active"><i></i> Đang hoạt động</span>
+                        {% else %}
+                            <span class="language-lecturer-status inactive"><i></i> Ngừng hoạt động</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="language-lecturer-empty">Giảng viên chưa có bộ Flashcard LECTURER trong ngôn ngữ này.</div>
+    {% endif %}
+</section>
+{% endblock %}

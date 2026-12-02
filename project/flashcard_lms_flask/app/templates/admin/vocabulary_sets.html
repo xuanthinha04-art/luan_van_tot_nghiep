@@ -1,0 +1,290 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Kho từ vựng chung | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin/admin-vocabulary-sets.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Kho từ vựng chung{% endblock %}
+
+{% block content %}
+<div class="vocabulary-page">
+    <div class="vocabulary-page-heading">
+        <div>
+            <span class="admin-eyebrow">COMMON VOCABULARY</span>
+            <h1>Kho từ vựng chung</h1>
+            <p>Quản lý các bộ từ vựng dùng chung trong hệ thống Flashcard LMS.</p>
+        </div>
+
+        <a href="{{ url_for('admin.create_vocabulary_set') }}"
+           class="vocabulary-primary-button">
+            <span aria-hidden="true">＋</span>
+            Tạo bộ từ mới
+        </a>
+    </div>
+
+    <section class="vocabulary-stats-grid" aria-label="Thống kê bộ từ vựng">
+        <article class="vocabulary-stat-card">
+            <div class="vocabulary-stat-icon green" aria-hidden="true">▤</div>
+            <span>TỔNG SỐ BỘ TỪ</span>
+            <strong>{{ stats.total_sets or 0 }}</strong>
+            <small>Tất cả bộ từ nguồn COMMON</small>
+        </article>
+
+        <article class="vocabulary-stat-card">
+            <div class="vocabulary-stat-icon blue" aria-hidden="true">✓</div>
+            <span>ĐANG HOẠT ĐỘNG</span>
+            <strong>{{ stats.active_sets or 0 }}</strong>
+            <small>Có thể được sử dụng trong hệ thống</small>
+        </article>
+
+        <article class="vocabulary-stat-card">
+            <div class="vocabulary-stat-icon orange" aria-hidden="true">Ⅱ</div>
+            <span>NGỪNG HOẠT ĐỘNG</span>
+            <strong>{{ stats.inactive_sets or 0 }}</strong>
+            <small>Được lưu trữ, không cung cấp cho người học</small>
+        </article>
+    </section>
+
+    <section class="vocabulary-panel">
+        <div class="vocabulary-panel-heading">
+            <div>
+                <h2>Danh sách bộ từ vựng</h2>
+                <p>Tìm kiếm, lọc và quản lý các bộ từ do Admin tạo.</p>
+            </div>
+
+            <span class="vocabulary-total-badge">
+                {{ total_filtered }} kết quả
+            </span>
+        </div>
+
+        <form method="get"
+              action="{{ url_for('admin.vocabulary_sets') }}"
+              class="vocabulary-filter-form">
+
+            <div class="vocabulary-search-field">
+                <span aria-hidden="true">⌕</span>
+                <input type="search"
+                       name="q"
+                       value="{{ keyword }}"
+                       maxlength="100"
+                       placeholder="Tìm tên bộ từ, ngôn ngữ, chủ đề..."
+                       aria-label="Tìm kiếm bộ từ vựng">
+            </div>
+
+            <div class="vocabulary-filter-field">
+                <label for="filterLanguage">Ngôn ngữ</label>
+                <select name="language_id" id="filterLanguage">
+                    <option value="">Tất cả ngôn ngữ</option>
+                    {% for language in languages %}
+                        <option value="{{ language.language_id }}"
+                            {% if language_filter == language.language_id %}selected{% endif %}>
+                            {{ language.language_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="vocabulary-filter-field">
+                <label for="filterStatus">Trạng thái</label>
+                <select name="status" id="filterStatus">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="ACTIVE"
+                        {% if status_filter == 'ACTIVE' %}selected{% endif %}>
+                        Đang hoạt động
+                    </option>
+                    <option value="INACTIVE"
+                        {% if status_filter == 'INACTIVE' %}selected{% endif %}>
+                        Ngừng hoạt động
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="vocabulary-filter-button">
+                Lọc kết quả
+            </button>
+
+            <a href="{{ url_for('admin.vocabulary_sets') }}"
+               class="vocabulary-reset-button">
+                Đặt lại
+            </a>
+        </form>
+
+        {% if sets %}
+            <div class="vocabulary-table-wrapper">
+                <table class="vocabulary-table">
+                    <thead>
+                        <tr>
+                            <th class="column-id">ID</th>
+                            <th>BỘ TỪ VỰNG</th>
+                            <th>NGÔN NGỮ</th>
+                            <th>CHỦ ĐỀ</th>
+                            <th>FLASHCARD</th>
+                            <th>NGÀY TẠO</th>
+                            <th>TRẠNG THÁI</th>
+                            <th>THAO TÁC</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item_set in sets %}
+                            <tr>
+                                <td class="vocabulary-id-cell">
+                                    #{{ item_set.set_id }}
+                                </td>
+
+                                <td>
+                                    <div class="vocabulary-set-name-cell">
+                                        <span class="vocabulary-set-icon"
+                                              aria-hidden="true">▤</span>
+                                        <div>
+                                            <strong>{{ item_set.set_name }}</strong>
+                                            <small>
+                                                {{ item_set.description or 'Chưa có mô tả' }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="vocabulary-language-cell">
+                                        <strong>{{ item_set.language_name }}</strong>
+                                        <small>{{ item_set.language_code }}</small>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="vocabulary-topic-label">
+                                        {{ item_set.topic_name or 'Không phân loại' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="vocabulary-item-count">
+                                        <strong>{{ item_set.total_items or 0 }}</strong>
+                                        <small>
+                                            {{ item_set.active_items or 0 }} đang hoạt động
+                                        </small>
+                                    </div>
+                                </td>
+
+                                <td class="vocabulary-date-cell">
+                                    {{ item_set.created_at.strftime('%d/%m/%Y')
+                                       if item_set.created_at else '—' }}
+                                </td>
+
+                                <td>
+                                    {% if item_set.status == 'ACTIVE' %}
+                                        <span class="vocabulary-status active">
+                                            <i></i> Đang hoạt động
+                                        </span>
+                                    {% else %}
+                                        <span class="vocabulary-status inactive">
+                                            <i></i> Ngừng hoạt động
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    <div class="vocabulary-row-actions">
+                                        <a href="{{ url_for(
+                                                'admin.edit_vocabulary_set',
+                                                set_id=item_set.set_id
+                                            ) }}"
+                                           class="vocabulary-action-button edit">
+                                            Chỉnh sửa
+                                        </a>
+
+                                        <form method="post"
+                                              action="{{ url_for(
+                                                  'admin.toggle_vocabulary_set_status',
+                                                  set_id=item_set.set_id
+                                              ) }}"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn thay đổi trạng thái bộ từ này?');">
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            {% if item_set.status == 'ACTIVE' %}
+                                                <button type="submit"
+                                                        class="vocabulary-action-button deactivate">
+                                                    Ngừng
+                                                </button>
+                                            {% else %}
+                                                <button type="submit"
+                                                        class="vocabulary-action-button activate">
+                                                    Kích hoạt
+                                                </button>
+                                            {% endif %}
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="vocabulary-empty-state">
+                <div class="vocabulary-empty-icon" aria-hidden="true">▤</div>
+                <strong>Chưa tìm thấy bộ từ vựng</strong>
+                <p>
+                    Không có bộ từ phù hợp với từ khóa hoặc bộ lọc hiện tại.
+                </p>
+                <a href="{{ url_for('admin.vocabulary_sets') }}">
+                    Xóa bộ lọc và xem lại
+                </a>
+            </div>
+        {% endif %}
+
+        <div class="vocabulary-pagination">
+            <div>
+                Hiển thị
+                <strong>{{ start_number }}–{{ end_number }}</strong>
+                trong tổng số
+                <strong>{{ total_filtered }}</strong>
+                bộ từ
+            </div>
+
+            {% if total_pages > 1 %}
+                <nav class="vocabulary-pagination-actions"
+                     aria-label="Phân trang bộ từ vựng">
+
+                    {% if page > 1 %}
+                        <a class="vocabulary-page-button"
+                           href="{{ url_for(
+                               'admin.vocabulary_sets',
+                               q=keyword or None,
+                               language_id=language_filter or None,
+                               status=status_filter or None,
+                               page=page - 1
+                           ) }}">
+                            ← Trước
+                        </a>
+                    {% endif %}
+
+                    <span class="vocabulary-current-page">
+                        Trang {{ page }} / {{ total_pages }}
+                    </span>
+
+                    {% if page < total_pages %}
+                        <a class="vocabulary-page-button"
+                           href="{{ url_for(
+                               'admin.vocabulary_sets',
+                               q=keyword or None,
+                               language_id=language_filter or None,
+                               status=status_filter or None,
+                               page=page + 1
+                           ) }}">
+                            Sau →
+                        </a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        </div>
+    </section>
+</div>
+{% endblock %}

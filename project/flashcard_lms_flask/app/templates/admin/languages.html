@@ -116,17 +116,30 @@
                     </td>
                     <td>
                         <div class="language-row-actions">
-                            <a href="{{ url_for('admin.edit_language', language_id=language.language_id) }}" class="language-action-button edit">
+                            <a href="{{ url_for('admin.language_detail', language_id=language.language_id) }}"
+                            class="language-action-button detail">
+                                Chi tiết
+                            </a>
+
+                            <a href="{{ url_for('admin.edit_language', language_id=language.language_id) }}"
+                            class="language-action-button edit">
                                 Sửa
                             </a>
+
                             <form method="POST"
-                                  action="{{ url_for('admin.toggle_language_status', language_id=language.language_id) }}"
-                                  data-confirm="{% if language.status == 'ACTIVE' %}Bạn có chắc muốn ngừng hoạt động ngôn ngữ {{ language.language_name }} không?{% else %}Bạn có chắc muốn kích hoạt ngôn ngữ {{ language.language_name }} không?{% endif %}">
+                                action="{{ url_for('admin.toggle_language_status', language_id=language.language_id) }}"
+                                data-confirm="{% if language.status == 'ACTIVE' %}Bạn có chắc muốn ngừng hoạt động ngôn ngữ {{ language.language_name }}
+                                không?{% else %}Bạn có chắc muốn kích hoạt ngôn ngữ {{ language.language_name }} không?{% endif %}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                                 {% if language.status == 'ACTIVE' %}
-                                    <button type="submit" class="language-action-button deactivate">Ngừng hoạt động</button>
+                                    <button type="submit" class="language-action-button deactivate">
+                                        Ngừng hoạt động
+                                    </button>
                                 {% else %}
-                                    <button type="submit" class="language-action-button activate">Kích hoạt</button>
+                                    <button type="submit" class="language-action-button activate">
+                                        Kích hoạt
+                                    </button>
                                 {% endif %}
                             </form>
                         </div>

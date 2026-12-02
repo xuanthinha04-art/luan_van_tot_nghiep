@@ -595,3 +595,10 @@
         justify-content: space-between;
     }
 }
+
+/* NÚT XEM CHI TIẾT CHỦ ĐỀ */
+.topic-action-button.detail {
+    color: #3568b8;
+    background: #eef4ff;
+    border: 1px solid #d4e2fa;
+}

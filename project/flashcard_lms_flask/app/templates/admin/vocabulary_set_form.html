@@ -1,0 +1,196 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ form_title }} | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin/admin-vocabulary-sets.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="vocabulary-page">
+    <div class="vocabulary-page-heading vocabulary-form-page-heading">
+        <div>
+            <span class="admin-eyebrow">COMMON VOCABULARY</span>
+            <h1>{{ form_title }}</h1>
+            <p>
+                {% if vocabulary_set %}
+                    Cập nhật tên và mô tả của bộ từ vựng chung.
+                {% else %}
+                    Khởi tạo một bộ từ vựng chung cho hệ thống.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <section class="vocabulary-form-panel">
+        <div class="vocabulary-form-panel-heading">
+            <div class="vocabulary-form-heading-icon" aria-hidden="true">▤</div>
+            <div>
+                <h2>Thông tin bộ từ</h2>
+                <p>Nhập các thông tin cần thiết cho bộ từ vựng.</p>
+            </div>
+        </div>
+
+        <form method="post" class="vocabulary-form">
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <div class="vocabulary-form-field full-width">
+                <label for="set_name">Tên bộ từ <span>*</span></label>
+                <input type="text"
+                       id="set_name"
+                       name="set_name"
+                       value="{{ vocabulary_set.set_name if vocabulary_set else '' }}"
+                       maxlength="200"
+                       required
+                       autofocus
+                       placeholder="Ví dụ: 500 từ vựng tiếng Anh giao tiếp">
+                <small>Tên bộ từ không được vượt quá 200 ký tự.</small>
+            </div>
+
+            {% if vocabulary_set %}
+                <div class="vocabulary-form-field">
+                    <label>Ngôn ngữ</label>
+                    <div class="vocabulary-readonly-field">
+                        <strong>{{ vocabulary_set.language_name }}</strong>
+                        <span>{{ vocabulary_set.language_code }}</span>
+                    </div>
+                    <small>Ngôn ngữ của bộ từ không thể thay đổi tại biểu mẫu này.</small>
+                </div>
+
+                <div class="vocabulary-form-field">
+                    <label>Chủ đề</label>
+                    <div class="vocabulary-readonly-field">
+                        <strong>{{ vocabulary_set.topic_name or 'Không phân loại' }}</strong>
+                    </div>
+                    <small>Chủ đề của bộ từ không thể thay đổi tại biểu mẫu này.</small>
+                </div>
+            {% else %}
+                <div class="vocabulary-form-field">
+                    <label for="language_id">Ngôn ngữ <span>*</span></label>
+                    <select id="language_id" name="language_id" required>
+                        <option value="">-- Chọn ngôn ngữ --</option>
+                        {% for language in languages %}
+                            <option value="{{ language.language_id }}">
+                                {{ language.language_name }}
+                                ({{ language.language_code }})
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    {% if not languages %}
+                        <small class="vocabulary-form-warning">
+                            Chưa có ngôn ngữ đang hoạt động. Hãy tạo hoặc kích hoạt
+                            ngôn ngữ trước khi tạo bộ từ.
+                        </small>
+                    {% else %}
+                        <small>Chỉ hiển thị các ngôn ngữ đang hoạt động.</small>
+                    {% endif %}
+                </div>
+
+                <div class="vocabulary-form-field">
+                    <label for="topic_id">Chủ đề</label>
+                    <select id="topic_id" name="topic_id">
+                        <option value="">Không thuộc chủ đề cụ thể</option>
+                        {% for topic in topics %}
+                            <option value="{{ topic.topic_id }}"
+                                    data-language-id="{{ topic.language_id }}">
+                                {{ topic.topic_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                    <small>
+                        Chỉ các chủ đề thuộc ngôn ngữ đã chọn mới được sử dụng.
+                    </small>
+                </div>
+            {% endif %}
+
+            <div class="vocabulary-form-field full-width">
+                <label for="description">Mô tả</label>
+                <textarea id="description"
+                          name="description"
+                          rows="5"
+                          placeholder="Mô tả nội dung, phạm vi hoặc mục tiêu của bộ từ...">{{ vocabulary_set.description if vocabulary_set and vocabulary_set.description else '' }}</textarea>
+                <small>Không bắt buộc. Có thể để trống nếu chưa có mô tả.</small>
+            </div>
+
+            {% if vocabulary_set %}
+                <div class="vocabulary-current-status full-width">
+                    <span>Trạng thái hiện tại</span>
+                    {% if vocabulary_set.status == 'ACTIVE' %}
+                        <span class="vocabulary-status active">
+                            <i></i> Đang hoạt động
+                        </span>
+                    {% else %}
+                        <span class="vocabulary-status inactive">
+                            <i></i> Ngừng hoạt động
+                        </span>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="vocabulary-form-actions full-width">
+                <a href="{{ url_for('admin.vocabulary_sets') }}"
+                   class="vocabulary-secondary-button">
+                    Hủy
+                </a>
+
+                <button type="submit"
+                        class="vocabulary-primary-button"
+                        {% if not vocabulary_set and not languages %}disabled{% endif %}>
+                    {% if vocabulary_set %}
+                        Lưu thay đổi
+                    {% else %}
+                        ＋ Tạo bộ từ
+                    {% endif %}
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
+
+{% if not vocabulary_set %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const languageSelect = document.getElementById("language_id");
+    const topicSelect = document.getElementById("topic_id");
+
+    if (!languageSelect || !topicSelect) {
+        return;
+    }
+
+    function filterTopicsByLanguage() {
+        const selectedLanguageId = languageSelect.value;
+
+        Array.from(topicSelect.options).forEach(function (option) {
+            if (!option.value) {
+                option.hidden = false;
+                option.disabled = false;
+                return;
+            }
+
+            const matchesLanguage =
+                option.dataset.languageId === selectedLanguageId;
+
+            option.hidden = !matchesLanguage;
+            option.disabled = !matchesLanguage;
+        });
+
+        const selectedOption = topicSelect.selectedOptions[0];
+
+        if (selectedOption && selectedOption.value && selectedOption.disabled) {
+            topicSelect.value = "";
+        }
+    }
+
+    languageSelect.addEventListener("change", filterTopicsByLanguage);
+    filterTopicsByLanguage();
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,251 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Chi tiết chủ đề | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-topic-detail.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Chi tiết chủ đề{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading topic-detail-heading">
+    <div>
+        <span class="admin-eyebrow">TOPIC DETAIL</span>
+        <h1>{{ topic.topic_name }}</h1>
+        <p>
+            Ngôn ngữ:
+            <strong>{{ topic.language_name }}</strong>
+            · Mã: {{ topic.language_code }}
+            ·
+            {% if topic.level == 'BEGINNER' %}
+                Sơ cấp
+            {% elif topic.level == 'INTERMEDIATE' %}
+                Trung cấp
+            {% elif topic.level == 'ADVANCED' %}
+                Nâng cao
+            {% else %}
+                Không phân cấp
+            {% endif %}
+        </p>
+    </div>
+    <div class="topic-detail-heading-actions">
+        <a href="{{ url_for('admin.edit_topic', topic_id=topic.topic_id) }}" class="topic-detail-edit">
+            Sửa chủ đề
+        </a>
+        <a href="{{ url_for('admin.topics') }}" class="topic-detail-back">
+            ← Quay lại
+        </a>
+    </div>
+</div>
+
+<!-- THÔNG TIN CHỦ ĐỀ -->
+<section class="topic-detail-info">
+    <div>
+        <span class="topic-detail-info-label">MÃ CHỦ ĐỀ</span>
+        <strong>#{{ topic.topic_id }}</strong>
+    </div>
+    <div>
+        <span class="topic-detail-info-label">NGÔN NGỮ</span>
+        <strong>{{ topic.language_name }} ({{ topic.language_code }})</strong>
+    </div>
+    <div>
+        <span class="topic-detail-info-label">TRẠNG THÁI</span>
+        {% if topic.status == 'ACTIVE' %}
+            <span class="topic-status active"><i></i> Đang hoạt động</span>
+        {% else %}
+            <span class="topic-status inactive"><i></i> Ngừng hoạt động</span>
+        {% endif %}
+    </div>
+    <div>
+        <span class="topic-detail-info-label">NGÀY TẠO</span>
+        <strong>{{ topic.created_at.strftime('%d/%m/%Y') if topic.created_at else '—' }}</strong>
+    </div>
+    <div class="topic-detail-description">
+        <span class="topic-detail-info-label">MÔ TẢ</span>
+        <p>{{ topic.description or 'Chưa có mô tả cho chủ đề này.' }}</p>
+    </div>
+</section>
+
+<!-- THỐNG KÊ -->
+<div class="topic-detail-stats">
+    <article class="topic-detail-stat-card">
+        <div class="topic-detail-stat-icon green">▤</div>
+        <span>KHÓA HỌC</span>
+        <strong>{{ course_stats.total_courses }}</strong>
+        <small>{{ course_stats.published_courses }} khóa học đã xuất bản</small>
+    </article>
+    <article class="topic-detail-stat-card">
+        <div class="topic-detail-stat-icon blue">▣</div>
+        <span>BÀI HỌC</span>
+        <strong>{{ lesson_stats.total_lessons }}</strong>
+        <small>{{ lesson_stats.published_lessons }} bài học đã xuất bản</small>
+    </article>
+    <article class="topic-detail-stat-card">
+        <div class="topic-detail-stat-icon purple">▦</div>
+        <span>BỘ TỪ CHUNG</span>
+        <strong>{{ common_stats.total_sets }}</strong>
+        <small>Chỉ tính nguồn COMMON</small>
+    </article>
+    <article class="topic-detail-stat-card">
+        <div class="topic-detail-stat-icon orange">Aa</div>
+        <span>MỤC TỪ CHUNG</span>
+        <strong>{{ common_stats.total_items }}</strong>
+        <small>{{ common_stats.active_items }} mục từ đang hoạt động</small>
+    </article>
+</div>
+
+<!-- KHÓA HỌC THUỘC CHỦ ĐỀ -->
+<section class="topic-detail-panel">
+    <div class="topic-detail-panel-heading">
+        <div>
+            <h2>Khóa học thuộc chủ đề</h2>
+            <p>Danh sách khóa học được phân loại theo chủ đề này.</p>
+        </div>
+        <span class="topic-detail-count">{{ courses|length }} khóa học</span>
+    </div>
+
+    {% if courses %}
+    <div class="topic-detail-table-wrapper">
+        <table class="topic-detail-table">
+            <thead>
+                <tr>
+                    <th>KHÓA HỌC</th>
+                    <th>NGƯỜI TẠO</th>
+                    <th>BÀI HỌC</th>
+                    <th>NGƯỜI HỌC ĐÃ DUYỆT</th>
+                    <th>GIẢNG VIÊN PHÂN CÔNG</th>
+                    <th>TRẠNG THÁI</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for course in courses %}
+                <tr>
+                    <td>
+                        <strong>{{ course.course_name }}</strong>
+                        <small>#{{ course.course_id }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ course.creator_name }}</strong>
+                        <small>{{ course.creator_email }}</small>
+                    </td>
+                    <td>{{ course.total_lessons }}</td>
+                    <td>{{ course.approved_learners }}</td>
+                    <td>{{ course.assigned_lecturers }}</td>
+                    <td>
+                        {% if course.status == 'PUBLISHED' %}
+                            <span class="topic-course-status published">Đã xuất bản</span>
+                        {% elif course.status == 'DRAFT' %}
+                            <span class="topic-course-status draft">Bản nháp</span>
+                        {% else %}
+                            <span class="topic-course-status other">{{ course.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="topic-detail-empty">
+        Chưa có khóa học nào thuộc chủ đề này.
+    </div>
+    {% endif %}
+</section>
+
+<!-- GIẢNG VIÊN LIÊN QUAN -->
+<section class="topic-detail-panel">
+    <div class="topic-detail-panel-heading">
+        <div>
+            <h2>Giảng viên liên quan</h2>
+            <p>Giảng viên tạo hoặc được phân công vào các khóa học thuộc chủ đề.</p>
+        </div>
+        <span class="topic-detail-count">{{ lecturers|length }} giảng viên</span>
+    </div>
+
+    {% if lecturers %}
+    <div class="topic-detail-lecturer-list">
+        {% for lecturer in lecturers %}
+        <div class="topic-detail-lecturer">
+            {% if lecturer.avatar_url %}
+                <img src="{{ lecturer.avatar_url }}" alt="Ảnh đại diện">
+            {% else %}
+                <span class="topic-detail-avatar">
+                    {{ lecturer.full_name[:1]|upper }}
+                </span>
+            {% endif %}
+            <div class="topic-detail-lecturer-info">
+                <strong>{{ lecturer.full_name }}</strong>
+                <small>{{ lecturer.email }}</small>
+            </div>
+            <span class="topic-detail-lecturer-courses">
+                {{ lecturer.total_courses }} khóa học
+            </span>
+            {% if lecturer.account_status == 'ACTIVE' %}
+                <span class="topic-detail-account-active">Đang hoạt động</span>
+            {% else %}
+                <span class="topic-detail-account-inactive">{{ lecturer.account_status }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="topic-detail-empty">
+        Chưa có Giảng viên tạo hoặc được phân công khóa học thuộc chủ đề này.
+    </div>
+    {% endif %}
+</section>
+
+<!-- KHO TỪ VỰNG CHUNG -->
+<section class="topic-detail-panel">
+    <div class="topic-detail-panel-heading">
+        <div>
+            <h2>Kho từ vựng chung</h2>
+            <p>Chỉ hiển thị các bộ từ thuộc nguồn COMMON do Admin quản lý.</p>
+        </div>
+        <span class="topic-detail-count">{{ common_sets|length }} bộ từ</span>
+    </div>
+
+    {% if common_sets %}
+    <div class="topic-detail-table-wrapper">
+        <table class="topic-detail-table">
+            <thead>
+                <tr>
+                    <th>TÊN BỘ TỪ</th>
+                    <th>SỐ MỤC TỪ</th>
+                    <th>ĐANG HOẠT ĐỘNG</th>
+                    <th>NGÀY TẠO</th>
+                    <th>TRẠNG THÁI</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item_set in common_sets %}
+                <tr>
+                    <td>
+                        <strong>{{ item_set.set_name }}</strong>
+                        <small>#{{ item_set.set_id }} · {{ item_set.description or 'Chưa có mô tả' }}</small>
+                    </td>
+                    <td>{{ item_set.total_items }}</td>
+                    <td>{{ item_set.active_items }}</td>
+                    <td>{{ item_set.created_at.strftime('%d/%m/%Y') if item_set.created_at else '—' }}</td>
+                    <td>
+                        {% if item_set.status == 'ACTIVE' %}
+                            <span class="topic-status active"><i></i> Đang hoạt động</span>
+                        {% else %}
+                            <span class="topic-status inactive"><i></i> Ngừng hoạt động</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="topic-detail-empty">
+        Chủ đề này chưa có bộ từ vựng chung.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

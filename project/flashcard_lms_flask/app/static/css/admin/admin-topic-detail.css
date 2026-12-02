@@ -1,0 +1,491 @@
+
+/* =========================================
+   TOPIC DETAIL - HEADING
+========================================= */
+
+.topic-detail-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.topic-detail-heading h1 {
+    margin: 5px 0;
+    color: #173f2c;
+    font-size: 27px;
+}
+
+.topic-detail-heading p {
+    margin: 0;
+    color: #829188;
+    font-size: 12px;
+}
+
+.topic-detail-heading p strong {
+    color: #385546;
+}
+
+.topic-detail-heading-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.topic-detail-edit,
+.topic-detail-back {
+    min-height: 40px;
+    padding: 0 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.topic-detail-edit {
+    color: #fff;
+    background: #267b50;
+    border: 1px solid #267b50;
+}
+
+.topic-detail-back {
+    color: #526b5c;
+    background: #fff;
+    border: 1px solid #dce7df;
+}
+
+/* =========================================
+   TOPIC INFORMATION
+========================================= */
+
+.topic-detail-info {
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    background: #fff;
+    border: 1px solid #e1e9e3;
+    border-radius: 13px;
+    margin-bottom: 20px;
+}
+
+.topic-detail-info > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.topic-detail-info-label {
+    color: #829188;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+.topic-detail-info strong {
+    color: #294b38;
+    font-size: 12px;
+}
+
+.topic-detail-description {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid #edf1ee;
+}
+
+.topic-detail-description p {
+    margin: 0;
+    color: #61766a;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* =========================================
+   STATISTICS
+========================================= */
+
+.topic-detail-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.topic-detail-stat-card {
+    min-height: 135px;
+    padding: 17px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    background: #fff;
+    border: 1px solid #e1e9e3;
+    border-radius: 13px;
+}
+
+.topic-detail-stat-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.topic-detail-stat-icon.green {
+    color: #267b50;
+    background: #e8f5ed;
+}
+
+.topic-detail-stat-icon.blue {
+    color: #4779df;
+    background: #edf2ff;
+}
+
+.topic-detail-stat-icon.purple {
+    color: #8854b8;
+    background: #f5effb;
+}
+
+.topic-detail-stat-icon.orange {
+    color: #d98236;
+    background: #fff1e5;
+}
+
+.topic-detail-stat-card > span {
+    color: #698075;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .3px;
+}
+
+.topic-detail-stat-card > strong {
+    color: #173f2c;
+    font-size: 25px;
+    line-height: 1.1;
+}
+
+.topic-detail-stat-card > small {
+    color: #829188;
+    font-size: 10px;
+}
+
+/* =========================================
+   CONTENT PANELS
+========================================= */
+
+.topic-detail-panel {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e1e9e3;
+    border-radius: 13px;
+    margin-bottom: 20px;
+}
+
+.topic-detail-panel-heading {
+    min-height: 70px;
+    padding: 17px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.topic-detail-panel-heading h2 {
+    margin: 0 0 5px;
+    color: #244334;
+    font-size: 14px;
+}
+
+.topic-detail-panel-heading p {
+    margin: 0;
+    color: #829188;
+    font-size: 11px;
+}
+
+.topic-detail-count {
+    padding: 7px 10px;
+    color: #267b50;
+    background: #eef6f0;
+    border-radius: 7px;
+    font-size: 10px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* =========================================
+   TABLES
+========================================= */
+
+.topic-detail-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.topic-detail-table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+}
+
+.topic-detail-table thead {
+    background: #f7faf8;
+}
+
+.topic-detail-table th {
+    padding: 13px 15px;
+    color: #718478;
+    border-bottom: 1px solid #e9efeb;
+    text-align: left;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.topic-detail-table td {
+    padding: 13px 15px;
+    color: #52685b;
+    border-bottom: 1px solid #edf1ee;
+    font-size: 11px;
+    vertical-align: middle;
+}
+
+.topic-detail-table tbody tr:hover {
+    background: #fbfdfb;
+}
+
+.topic-detail-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.topic-detail-table td strong {
+    display: block;
+    color: #294b38;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.topic-detail-table td small {
+    display: block;
+    color: #829188;
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* =========================================
+   COURSE STATUS
+========================================= */
+
+.topic-course-status {
+    display: inline-flex;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.topic-course-status.published {
+    color: #16834d;
+    background: #eaf7ef;
+}
+
+.topic-course-status.draft {
+    color: #96651d;
+    background: #fff7e8;
+}
+
+.topic-course-status.other {
+    color: #63746a;
+    background: #f1f4f2;
+}
+
+/* =========================================
+   TOPIC STATUS
+========================================= */
+
+.topic-detail-info .topic-status,
+.topic-detail-table .topic-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.topic-detail-info .topic-status i,
+.topic-detail-table .topic-status i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.topic-detail-info .topic-status.active,
+.topic-detail-table .topic-status.active {
+    color: #16834d;
+    background: #eaf7ef;
+}
+
+.topic-detail-info .topic-status.active i,
+.topic-detail-table .topic-status.active i {
+    background: #21a35d;
+}
+
+.topic-detail-info .topic-status.inactive,
+.topic-detail-table .topic-status.inactive {
+    color: #b7791f;
+    background: #fff7e8;
+}
+
+.topic-detail-info .topic-status.inactive i,
+.topic-detail-table .topic-status.inactive i {
+    background: #d99a32;
+}
+
+/* =========================================
+   LECTURER LIST
+========================================= */
+
+.topic-detail-lecturer-list {
+    padding: 5px 20px;
+}
+
+.topic-detail-lecturer {
+    min-height: 67px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.topic-detail-lecturer:last-child {
+    border-bottom: 0;
+}
+
+.topic-detail-lecturer > img,
+.topic-detail-avatar {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.topic-detail-avatar {
+    display: grid;
+    place-items: center;
+    color: #267b50;
+    background: #e8f5ed;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.topic-detail-lecturer-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.topic-detail-lecturer-info strong {
+    color: #294b38;
+    font-size: 11px;
+}
+
+.topic-detail-lecturer-info small {
+    color: #829188;
+    font-size: 10px;
+}
+
+.topic-detail-lecturer-courses,
+.topic-detail-account-active,
+.topic-detail-account-inactive {
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.topic-detail-lecturer-courses {
+    color: #526b5c;
+}
+
+.topic-detail-account-active {
+    color: #16834d;
+}
+
+.topic-detail-account-inactive {
+    color: #b7791f;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.topic-detail-empty {
+    padding: 30px 20px;
+    color: #829188;
+    text-align: center;
+    font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+    .topic-detail-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .topic-detail-info {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .topic-detail-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .topic-detail-heading-actions {
+        width: 100%;
+    }
+
+    .topic-detail-edit,
+    .topic-detail-back {
+        flex: 1;
+    }
+
+    .topic-detail-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .topic-detail-info {
+        grid-template-columns: 1fr;
+    }
+
+    .topic-detail-description {
+        grid-column: auto;
+    }
+
+    .topic-detail-panel-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .topic-detail-lecturer {
+        flex-wrap: wrap;
+        padding: 10px 0;
+    }
+}

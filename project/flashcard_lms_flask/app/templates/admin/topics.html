@@ -145,10 +145,17 @@
                     </td>
                     <td>
                         <div class="topic-row-actions">
-                            <a href="{{ url_for('admin.edit_topic', topic_id=topic.topic_id) }}" class="topic-action-button edit">Sửa</a>
+                            <a href="{{ url_for('admin.topic_detail', topic_id=topic.topic_id) }}"
+                            class="topic-action-button detail">
+                                Chi tiết
+                            </a>
+                            <a href="{{ url_for('admin.edit_topic', topic_id=topic.topic_id) }}"
+                            class="topic-action-button edit">
+                                Sửa
+                            </a>
                             <form method="POST"
-                                  action="{{ url_for('admin.toggle_topic_status', topic_id=topic.topic_id) }}"
-                                  data-confirm="{% if topic.status == 'ACTIVE' %}Bạn có chắc muốn ngừng hoạt động chủ đề {{ topic.topic_name }} không?{% else %}Bạn có chắc muốn kích hoạt chủ đề {{ topic.topic_name }} không?{% endif %}">
+                                action="{{ url_for('admin.toggle_topic_status', topic_id=topic.topic_id) }}"
+                                data-confirm="{% if topic.status == 'ACTIVE' %}Bạn có chắc muốn ngừng hoạt động chủ đề {{ topic.topic_name }} không?{% else %}Bạn có chắc muốn kích hoạt chủ đề {{ topic.topic_name }} không?{% endif %}">
                                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 {% if topic.status == 'ACTIVE' %}
                                     <button type="submit" class="topic-action-button deactivate">Ngừng hoạt động</button>

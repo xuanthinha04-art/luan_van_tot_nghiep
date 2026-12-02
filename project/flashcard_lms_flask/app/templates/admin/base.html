@@ -71,8 +71,8 @@
             <p class="admin-nav-heading">QUẢN LÝ NỘI DUNG</p>
 
             <a href="{{ url_for('admin.languages') }}"
-                class="admin-nav-link {% if request.endpoint in ['admin.languages', 'admin.create_language',
-                    'admin.edit_language', 'admin.toggle_language_status'] %}active{% endif %}">
+                class="admin-nav-link {% if request.endpoint in ['admin.languages', 'admin.create_language', 'admin.edit_language',
+                    'admin.toggle_language_status', 'admin.language_detail', 'admin.language_lecturer_detail'] %}active{% endif %}">
                 <span>▤</span>
                 Quản lý ngôn ngữ
             </a>
@@ -84,11 +84,13 @@
                 Quản lý chủ đề
             </a>
 
-            <span class="admin-nav-link disabled">
-                <span>▣</span>
+            <a href="{{ url_for('admin.vocabulary_sets') }}"
+                class="admin-nav-link {% if request.endpoint in [ 'admin.vocabulary_sets', 'admin.create_vocabulary_set', 'admin.edit_vocabulary_set',
+                    'admin.toggle_vocabulary_set_status', 'admin.vocabulary', 'admin.create_vocabulary_item', 'admin.edit_vocabulary_item',
+                    'admin.toggle_vocabulary_item_status' ] %}active{% endif %}">
+                <span>▤</span>
                 Kho từ vựng chung
-                <small>Sau</small>
-            </span>
+            </a>
 
             <span class="admin-nav-link disabled">
                 <span>⚑</span>

@@ -7,3 +7,4 @@ from . import accounts
 from . import requests
 from . import languages
 from . import topics
+from . import vocabulary
