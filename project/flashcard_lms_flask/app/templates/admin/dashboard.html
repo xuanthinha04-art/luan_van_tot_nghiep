@@ -62,33 +62,45 @@
 
 <div class="admin-stats-grid">
 
-    <article class="admin-stat-card">
-        <div class="admin-stat-icon green">♙</div>
-        <span>TỔNG TÀI KHOẢN</span>
-        <strong>{{ stats.total_users or 0 }}</strong>
-        <small>Tài khoản trong hệ thống</small>
-    </article>
+    <a href="{{ url_for('admin.accounts') }}"
+    class="admin-dashboard-card-link">
+        <article class="admin-stat-card">
+            <div class="admin-stat-icon green">♙</div>
+            <span>TỔNG TÀI KHOẢN</span>
+            <strong>{{ stats.total_users or 0 }}</strong>
+            <small>Tài khoản trong hệ thống</small>
+        </article>
+    </a>
 
-    <article class="admin-stat-card">
-        <div class="admin-stat-icon blue">♧</div>
-        <span>GIẢNG VIÊN</span>
-        <strong>{{ stats.lecturer_count or 0 }}</strong>
-        <small>Tài khoản Lecturer</small>
-    </article>
+    <a href="{{ url_for('admin.accounts') }}"
+    class="admin-dashboard-card-link">
+        <article class="admin-stat-card">
+            <div class="admin-stat-icon blue">♧</div>
+            <span>GIẢNG VIÊN</span>
+            <strong>{{ stats.lecturer_count or 0 }}</strong>
+            <small>Tài khoản Lecturer</small>
+        </article>
+    </a>
 
-    <article class="admin-stat-card">
-        <div class="admin-stat-icon violet">♙</div>
-        <span>NGƯỜI HỌC</span>
-        <strong>{{ stats.learner_count or 0 }}</strong>
-        <small>Tài khoản Learner</small>
-    </article>
+    <a href="{{ url_for('admin.accounts') }}"
+    class="admin-dashboard-card-link">
+        <article class="admin-stat-card">
+            <div class="admin-stat-icon violet">♙</div>
+            <span>NGƯỜI HỌC</span>
+            <strong>{{ stats.learner_count or 0 }}</strong>
+            <small>Tài khoản Learner</small>
+        </article>
+    </a>
 
-    <article class="admin-stat-card">
-        <div class="admin-stat-icon orange">⚑</div>
-        <span>TÀI KHOẢN BỊ KHÓA</span>
-        <strong>{{ stats.locked_count or 0 }}</strong>
-        <small>Không thể đăng nhập</small>
-    </article>
+    <a href="{{ url_for('admin.accounts') }}"
+    class="admin-dashboard-card-link">
+        <article class="admin-stat-card">
+            <div class="admin-stat-icon orange">⚑</div>
+            <span>TÀI KHOẢN BỊ KHÓA</span>
+            <strong>{{ stats.locked_count or 0 }}</strong>
+            <small>Không thể đăng nhập</small>
+        </article>
+    </a>
 
 </div>
 

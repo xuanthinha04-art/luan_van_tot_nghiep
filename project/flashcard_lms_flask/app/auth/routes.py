@@ -11,22 +11,61 @@ from .models import AuthUser
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
+
 def load_auth_user(user_id: str):
+    """Tải thông tin tài khoản từ Database để Flask-Login kiểm tra phiên đăng nhập."""
     row = db.session.execute(
-        text(
-            """
+        text("""
             SELECT u.user_id, u.full_name, u.email, u.password_hash,
                    u.avatar_url, u.role_id, u.account_status, r.role_name
             FROM users AS u
             JOIN roles AS r ON r.role_id = u.role_id
             WHERE u.user_id = :user_id
             LIMIT 1
-            """
-        ),
+        """),
         {"user_id": user_id},
     ).mappings().first()
 
+    # Không tìm thấy tài khoản thì phiên đăng nhập không còn hợp lệ.
     if not row:
+        return None
+
+    # Nếu Admin đã khóa hoặc vô hiệu hóa tài khoản,
+    # không tải tài khoản này vào phiên đăng nhập hiện tại.
+    if row["account_status"] != "ACTIVE":
+        return None
+
+    return AuthUser(
+        user_id=row["user_id"],
+        full_name=row["full_name"],
+        email=row["email"],
+        password_hash=row["password_hash"],
+        avatar_url=row["avatar_url"],
+        role_id=row["role_id"],
+        role_name=row["role_name"],
+        account_status=row["account_status"],
+    )
+
+def load_auth_user(user_id: str):
+    """Tải thông tin tài khoản từ Database để kiểm tra phiên đăng nhập."""
+    row = db.session.execute(
+        text("""
+            SELECT u.user_id, u.full_name, u.email, u.password_hash,
+                   u.avatar_url, u.role_id, u.account_status, r.role_name
+            FROM users AS u
+            JOIN roles AS r ON r.role_id = u.role_id
+            WHERE u.user_id = :user_id
+            LIMIT 1
+        """),
+        {"user_id": user_id},
+    ).mappings().first()
+
+    # Không tìm thấy tài khoản thì phiên đăng nhập không còn hợp lệ.
+    if not row:
+        return None
+
+    # Không tải tài khoản đã bị khóa hoặc vô hiệu hóa.
+    if row["account_status"] != "ACTIVE":
         return None
 
     return AuthUser(

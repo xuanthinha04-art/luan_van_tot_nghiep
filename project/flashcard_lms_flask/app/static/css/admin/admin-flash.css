@@ -1,0 +1,102 @@
+
+/* =========================================
+   ADMIN FLASH NOTIFICATIONS
+========================================= */
+
+.admin-flash-container {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    z-index: 9999;
+    width: min(420px, calc(100% - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+.admin-flash {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    box-shadow: 0 5px 18px rgba(0, 0, 0, .10);
+    pointer-events: auto;
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity .3s ease, transform .3s ease;
+}
+
+.admin-flash-danger {
+    color: #b42318;
+    background: #fef3f2;
+    border: 1px solid #fecdca;
+    border-left: 4px solid #dc2626;
+}
+
+.admin-flash-success {
+    color: #16703c;
+    background: #ecfdf3;
+    border: 1px solid #abefc6;
+    border-left: 4px solid #16a34a;
+}
+
+.admin-flash-warning {
+    color: #a15c07;
+    background: #fffaeb;
+    border: 1px solid #fedf89;
+    border-left: 4px solid #e5a000;
+}
+
+.admin-flash-info {
+    color: #175cd3;
+    background: #eff8ff;
+    border: 1px solid #b2ddff;
+    border-left: 4px solid #2e90fa;
+}
+
+/* Nút đóng */
+.admin-flash-close {
+    flex-shrink: 0;
+    width: 25px;
+    height: 25px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: none;
+    border-radius: 5px;
+    color: inherit;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.admin-flash-close:hover {
+    background: rgba(0, 0, 0, .06);
+}
+
+/* Hiệu ứng biến mất */
+.admin-flash.is-hiding {
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    .admin-flash-container {
+        top: 78px;
+        right: 12px;
+        width: calc(100% - 24px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-flash {
+        transition: none;
+    }
+}

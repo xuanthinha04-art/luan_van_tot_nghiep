@@ -1,0 +1,169 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}Không gian học tập | Flashcard LMS{% endblock %}
+
+{% block learner_content %}
+<!-- KHU VỰC CHÀO MỪNG -->
+<section class="learner-welcome">
+    <div>
+        <span class="learner-eyebrow">LEARNING SPACE</span>
+        <h1>Xin chào, {{ current_user.full_name }}!</h1>
+        <p>Chọn một bộ Flashcard để bắt đầu ôn tập từ vựng của bạn.</p>
+    </div>
+    <div class="learner-welcome-illustration" aria-hidden="true">
+        <span>ABC</span>
+        <i>✦</i>
+    </div>
+</section>
+
+<!-- CÁC THẺ THỐNG KÊ: NHẤN VÀO ĐỂ ĐẾN THƯ VIỆN FLASHCARD -->
+<section class="learner-stats" aria-label="Tổng quan thư viện">
+    <a href="#learning" class="learner-stat-link" aria-label="Xem các bộ Flashcard có thể học">
+        <article>
+            <span class="learner-stat-icon">▤</span>
+            <div>
+                <strong>{{ summary.total_sets }}</strong>
+                <small>Bộ Flashcard có thể học</small>
+            </div>
+        </article>
+    </a>
+
+    <a href="#learning" class="learner-stat-link" aria-label="Xem thư viện từ vựng">
+        <article>
+            <span class="learner-stat-icon purple">▧</span>
+            <div>
+                <strong>{{ summary.total_cards }}</strong>
+                <small>Từ vựng khả dụng</small>
+            </div>
+        </article>
+    </a>
+
+    <a href="#learning" class="learner-stat-link" aria-label="Xem các bộ từ cá nhân">
+        <article>
+            <span class="learner-stat-icon orange">☆</span>
+            <div>
+                <strong>{{ summary.personal_sets }}</strong>
+                <small>Bộ từ cá nhân</small>
+            </div>
+        </article>
+    </a>
+
+    <a href="#learning" class="learner-stat-link" aria-label="Xem các bộ từ trong khóa học">
+        <article>
+            <span class="learner-stat-icon blue">⌂</span>
+            <div>
+                <strong>{{ summary.course_sets }}</strong>
+                <small>Bộ từ trong khóa học</small>
+            </div>
+        </article>
+    </a>
+</section>
+
+<!-- THƯ VIỆN FLASHCARD -->
+<section class="learner-library" id="learning">
+    <div class="learner-section-heading">
+        <div>
+            <span class="learner-eyebrow">YOUR FLASHCARDS</span>
+            <h2>Thư viện Flashcard</h2>
+            <p>Các bộ từ cá nhân, từ vựng chung và nội dung khóa học bạn đã được duyệt tham gia.</p>
+        </div>
+
+        <!-- TÌM KIẾM BỘ FLASHCARD -->
+        <form class="learner-search" method="GET" action="{{ url_for('learner.dashboard') }}">
+            <label class="sr-only" for="learnerSearch">Tìm bộ Flashcard</label>
+            <span aria-hidden="true">⌕</span>
+            <input
+                id="learnerSearch"
+                type="search"
+                name="q"
+                value="{{ q }}"
+                placeholder="Tìm bộ Flashcard..."
+            >
+            {% if q %}
+                <a href="{{ url_for('learner.dashboard') }}" aria-label="Xóa tìm kiếm">×</a>
+            {% endif %}
+            <button type="submit">Tìm</button>
+        </form>
+    </div>
+
+    <!-- DANH SÁCH CÁC BỘ FLASHCARD -->
+    {% if sets %}
+        <div class="learner-set-grid">
+            {% for set in sets %}
+                <article class="learner-set-card">
+                    <div class="learner-set-card-top">
+                        <span class="learner-set-icon">
+                            {% if set.set_type == 'PERSONAL' %}
+                                ✎
+                            {% elif set.set_type == 'LECTURER' %}
+                                ▣
+                            {% else %}
+                                ◈
+                            {% endif %}
+                        </span>
+
+                        <span class="learner-source-tag source-{{ set.set_type|lower }}">
+                            {% if set.set_type == 'PERSONAL' %}
+                                Cá nhân
+                            {% elif set.set_type == 'LECTURER' %}
+                                Khóa học
+                            {% else %}
+                                Từ vựng chung
+                            {% endif %}
+                        </span>
+                    </div>
+
+                    <h3>{{ set.set_name }}</h3>
+
+                    <p class="learner-set-description">
+                        {{ set.description or 'Bộ Flashcard giúp bạn ôn tập và ghi nhớ từ vựng.' }}
+                    </p>
+
+                    <div class="learner-set-meta">
+                        <span>{{ set.language_name }}</span>
+                        {% if set.topic_name %}
+                            <span>· {{ set.topic_name }}</span>
+                        {% endif %}
+                    </div>
+
+                    {% if set.course_names %}
+                        <p class="learner-course-name">
+                            Khóa học: {{ set.course_names }}
+                        </p>
+                    {% endif %}
+
+                    <!-- CHUYỂN ĐẾN GIAO DIỆN HỌC FLASHCARD -->
+                    <div class="learner-set-footer">
+                        <span>
+                            <strong>{{ set.card_count }}</strong> thẻ hợp lệ
+                        </span>
+                        <a href="{{ url_for('learner.study_flashcards', set_id=set.set_id) }}">
+                            Bắt đầu học <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- THÔNG BÁO KHI KHÔNG CÓ BỘ FLASHCARD -->
+        <div class="learner-empty-state">
+            <span class="learner-empty-icon">◈</span>
+            <h3>Chưa tìm thấy bộ Flashcard</h3>
+            <p>
+                {% if q %}
+                    Không có bộ Flashcard phù hợp với từ khóa tìm kiếm.
+                {% else %}
+                    Khi bạn tạo bộ từ cá nhân, chọn từ vựng chung hoặc được duyệt tham gia khóa học,
+                    các bộ Flashcard có thể học sẽ xuất hiện tại đây.
+                {% endif %}
+            </p>
+            {% if q %}
+                <a class="learner-outline-button" href="{{ url_for('learner.dashboard') }}">
+                    Xóa tìm kiếm
+                </a>
+            {% endif %}
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

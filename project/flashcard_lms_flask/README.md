@@ -1,20 +1,24 @@
 <!-- Lưu ý: Khi bạn dùng lệnh python -m flask --app run.py run --debug, Flask import file này và sử dụng biến app. Nó không chạy phần if __name__ == "__main__" như khi bạn chạy trực tiếp python run.py. -->
-# Flashcard LMS – Flask Lecturer MVP
+# Flashcard LMS – Flask Lecturer & Learner MVP
 
-Starter project cho giai đoạn triển khai giao diện và Backend Lecturer. Ứng dụng dùng trực tiếp Database MySQL `flashcard_lms` đã tạo; **không tự tạo, xóa hoặc migrate lại 36 bảng**.
+Project Flask kết nối Database MySQL hiện có, triển khai các chức năng Lecturer và trải nghiệm học Flashcard cơ bản dành cho Learner. Ứng dụng dùng trực tiếp Database MySQL `flashcard_lms` đã tạo; **không tự tạo, xóa hoặc migrate lại 36 bảng**.
 
 ## Chức năng đã có trong bản đầu
 
-- Đăng nhập bằng bảng `users` và `roles`; chỉ tài khoản `LECTURER` được vào khu vực Lecturer.
+- Đăng nhập theo vai trò: `LECTURER` vào khu vực Lecturer, `LEARNER` vào khu vực học tập; đăng ký công khai tạo tài khoản Learner.
 - Dashboard lấy số liệu trực tiếp từ MySQL.
 - Danh sách, tìm kiếm và lọc khóa học.
 - Tạo và chỉnh sửa khóa học.
 - Kiểm tra ngôn ngữ/chủ đề nhất quán khi lưu khóa học.
-- Quản lý bài học: tạo bài học, nhập nội dung lý thuyết.
-- Gắn bộ Flashcard có cùng ngôn ngữ vào bài học.
-- Xuất bản khóa học khi có ít nhất một bài học hợp lệ.
+- Quản lý bài học: tạo/chỉnh sửa bài học, nhập nội dung lý thuyết, xuất bản/ẩn bài học.
+- Gắn bộ Flashcard do Lecturer tạo, đang hoạt động và cùng ngôn ngữ khóa học vào bài học.
+- Xuất bản khóa học khi có ít nhất 3 bài học hợp lệ và ít nhất 30 từ vựng hợp lệ khác nhau; bài học hợp lệ có lý thuyết không rỗng hoặc Flashcard hợp lệ.
 - Xem yêu cầu tham gia; duyệt hoặc từ chối.
 - Xem danh sách học viên đã được duyệt.
+- Learner xem thư viện bộ Flashcard cá nhân, chung và các khóa học đã được duyệt.
+- Learner học Flashcard bằng thao tác lật thẻ, tự đánh giá mức độ ghi nhớ và lưu tiến độ/lịch sử.
+
+**Chưa triển khai trong bản này:** khu vực Admin, hồ sơ Learner, tìm kiếm/đăng ký khóa học, quản lý bộ từ cá nhân, lịch ôn tập và các chức năng AI.
 
 ## 1. Yêu cầu
 

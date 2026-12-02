@@ -1,0 +1,117 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}{{ form_title }} | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-topic-form.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading topic-form-heading">
+    <div>
+        <span class="admin-eyebrow">TOPIC MANAGEMENT</span>
+        <h1>{{ form_title }}</h1>
+        <p>Nhập thông tin chủ đề và ngôn ngữ tương ứng.</p>
+    </div>
+</div>
+
+<section class="topic-form-panel">
+    <div class="topic-form-panel-heading">
+        <div class="topic-form-heading-icon">▧</div>
+        <div>
+            <h2>Thông tin chủ đề</h2>
+            <p>Các trường có dấu * là bắt buộc.</p>
+        </div>
+    </div>
+
+    <form method="POST"
+          action="{% if topic %}{{ url_for('admin.edit_topic', topic_id=topic.topic_id) }}{% else %}{{ url_for('admin.create_topic') }}{% endif %}"
+          class="topic-form">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="topic-form-field">
+            <label for="topic_name">Tên chủ đề <span>*</span></label>
+            <input type="text"
+                   id="topic_name"
+                   name="topic_name"
+                   value="{{ topic.topic_name if topic else '' }}"
+                   maxlength="150"
+                   required
+                   placeholder="Ví dụ: Giao tiếp hằng ngày">
+            <small>Tên chủ đề sẽ hiển thị cho người học khi lựa chọn nội dung.</small>
+        </div>
+
+        <div class="topic-form-field">
+            <label for="level">Cấp độ</label>
+            <select id="level" name="level">
+                <option value="" {% if not topic or not topic.level %}selected{% endif %}>Không phân cấp</option>
+                <option value="BEGINNER" {% if topic and topic.level == 'BEGINNER' %}selected{% endif %}>Sơ cấp (Beginner)</option>
+                <option value="INTERMEDIATE" {% if topic and topic.level == 'INTERMEDIATE' %}selected{% endif %}>Trung cấp (Intermediate)</option>
+                <option value="ADVANCED" {% if topic and topic.level == 'ADVANCED' %}selected{% endif %}>Nâng cao (Advanced)</option>
+            </select>
+            <small>Cấp độ không bắt buộc. Có thể để trống nếu chủ đề không phân cấp.</small>
+        </div>
+
+        {% if topic %}
+        <div class="topic-form-field full-width">
+            <label>Ngôn ngữ</label>
+            <div class="topic-language-readonly">
+                <strong>{{ topic.language_name }}</strong>
+                <span>{{ 'Đang hoạt động' if topic.language_status == 'ACTIVE' else 'Ngừng hoạt động' }}</span>
+            </div>
+            <small>Ngôn ngữ không thể thay đổi sau khi tạo chủ đề để bảo toàn dữ liệu liên quan.</small>
+        </div>
+        {% else %}
+        <div class="topic-form-field full-width">
+            <label for="language_id">Ngôn ngữ <span>*</span></label>
+            <select id="language_id" name="language_id" required>
+                <option value="">-- Chọn ngôn ngữ --</option>
+                {% for language in languages %}
+                    <option value="{{ language.language_id }}">
+                        {{ language.language_name }} ({{ language.language_code }})
+                    </option>
+                {% endfor %}
+            </select>
+            {% if not languages %}
+                <small class="topic-form-warning">Hiện chưa có ngôn ngữ đang hoạt động. Hãy kích hoạt hoặc thêm ngôn ngữ trước.</small>
+            {% else %}
+                <small>Chỉ hiển thị các ngôn ngữ đang hoạt động.</small>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="topic-form-field full-width">
+            <label for="description">Mô tả chủ đề</label>
+            <textarea id="description"
+                      name="description"
+                      rows="5"
+                      placeholder="Mô tả nội dung, phạm vi hoặc mục tiêu học tập của chủ đề...">{{ topic.description if topic and topic.description else '' }}</textarea>
+            <small>Không bắt buộc. Có thể để trống nếu chưa có mô tả.</small>
+        </div>
+
+        {% if topic %}
+        <div class="topic-form-current-status full-width">
+            <span>Trạng thái hiện tại</span>
+            {% if topic.status == 'ACTIVE' %}
+                <span class="topic-status active"><i></i> Đang hoạt động</span>
+            {% else %}
+                <span class="topic-status inactive"><i></i> Ngừng hoạt động</span>
+            {% endif %}
+            <small>Trạng thái được thay đổi tại trang danh sách chủ đề.</small>
+        </div>
+        {% endif %}
+
+        <div class="topic-form-actions full-width">
+            <a href="{{ url_for('admin.topics') }}" class="topic-form-cancel">Hủy</a>
+            <button type="submit" class="topic-form-submit" {% if not topic and not languages %}disabled{% endif %}>
+                {% if topic %}Lưu thay đổi{% else %}＋ Thêm chủ đề{% endif %}
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

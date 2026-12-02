@@ -17,7 +17,9 @@
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/admin/admin-layout.css') }}">
 
-    <!-- CSS RIÊNG CỦA TỪNG TRANG ADMIN -->
+    <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/admin/admin-flash.css') }}">
+
     {% block head %}{% endblock %}
 
 </head>
@@ -50,31 +52,37 @@
 
             <p class="admin-nav-heading">QUẢN LÝ HỆ THỐNG</p>
 
-            <span class="admin-nav-link disabled">
-                <span>♙</span>
-                Quản lý tài khoản
-                <small>Sau</small>
-            </span>
+            <a href="{{ url_for('admin.accounts') }}"
+                class="admin-nav-link {% if request.endpoint == 'admin.accounts' %}active{% endif %}">
 
-            <span class="admin-nav-link disabled">
+                <span>♙</span>
+
+                Quản lý tài khoản
+
+            </a>
+
+            <a href="{{ url_for('admin.lecturer_requests') }}"
+                class="admin-nav-link {% if request.endpoint in ['admin.lecturer_requests',
+                    'admin.lecturer_request_detail'] %}active{% endif %}">
                 <span>♧</span>
                 Duyệt yêu cầu Lecturer
-                <small>Sau</small>
-            </span>
+            </a>
 
             <p class="admin-nav-heading">QUẢN LÝ NỘI DUNG</p>
 
-            <span class="admin-nav-link disabled">
+            <a href="{{ url_for('admin.languages') }}"
+                class="admin-nav-link {% if request.endpoint in ['admin.languages', 'admin.create_language',
+                    'admin.edit_language', 'admin.toggle_language_status'] %}active{% endif %}">
                 <span>▤</span>
                 Quản lý ngôn ngữ
-                <small>Sau</small>
-            </span>
+            </a>
 
-            <span class="admin-nav-link disabled">
+            <a href="{{ url_for('admin.topics') }}"
+                class="admin-nav-link {% if request.endpoint in ['admin.topics', 'admin.create_topic',
+                    'admin.edit_topic', 'admin.toggle_topic_status'] %}active{% endif %}">
                 <span>▧</span>
                 Quản lý chủ đề
-                <small>Sau</small>
-            </span>
+            </a>
 
             <span class="admin-nav-link disabled">
                 <span>▣</span>
@@ -140,11 +148,14 @@
 
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }}">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
+                    <div class="admin-flash-container">
+                        {% for category, message in messages %}
+                            <div class="admin-flash admin-flash-{{ category }}" role="alert">
+                                <span>{{ message }}</span>
+                                <button type="button" class="admin-flash-close" aria-label="Đóng thông báo">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
                 {% endif %}
             {% endwith %}
 
@@ -159,6 +170,10 @@
     </main>
 
 </div>
+
+<script src="{{ url_for('static', filename='js/admin/accounts.js') }}" defer>
+
+</script>
 
 </body>
 </html>

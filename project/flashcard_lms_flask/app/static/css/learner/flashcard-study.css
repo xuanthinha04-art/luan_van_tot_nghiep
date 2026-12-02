@@ -1,0 +1,433 @@
+/* =========================================
+   FLASHCARD STUDY EXPERIENCE
+========================================= */
+
+.study-page {
+    max-width: 880px;
+    margin: 0 auto;
+}
+
+.study-back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #64806c;
+    font-size: 11px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.study-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.study-heading h1 {
+    margin: 7px 0 5px;
+    color: #294e36;
+    font-size: clamp(23px, 3vw, 30px);
+}
+
+.study-heading p {
+    margin: 0;
+    color: #87958b;
+    font-size: 11px;
+}
+
+.study-source {
+    border-radius: 30px;
+    padding: 7px 11px;
+    background: #eaf4ec;
+    color: #4d815b;
+    font-size: 9px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* =========================================
+   STUDY PROGRESS
+========================================= */
+
+.study-progress-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+    color: #77877b;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.study-progress-track {
+    height: 7px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e6eee7;
+}
+
+.study-progress-track i {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #5a9d6a;
+    transition: width .22s ease;
+}
+
+/* =========================================
+   FLASHCARD STAGE
+========================================= */
+
+.study-card-stage {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 34px 0 12px;
+}
+
+.study-flashcard {
+    position: relative;
+    display: block;
+    width: min(100%, 660px);
+    height: 340px;
+    padding: 0;
+    border: 0;
+    border-radius: 22px;
+    background: transparent;
+    cursor: pointer;
+    perspective: 1200px;
+    text-align: center;
+}
+
+.study-card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 35px 42px;
+    border: 1px solid #e4ece5;
+    border-radius: 22px;
+    background: #fff;
+    box-shadow: 0 17px 40px rgba(37, 75, 48, .08);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition: transform .48s cubic-bezier(.2, .7, .2, 1);
+}
+
+.study-card-front {
+    transform: rotateY(0deg);
+}
+
+.study-card-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg, #f7fcf7, #fff);
+}
+
+.study-flashcard.is-flipped .study-card-front {
+    transform: rotateY(-180deg);
+}
+
+.study-flashcard.is-flipped .study-card-back {
+    transform: rotateY(0deg);
+}
+
+.study-card-label {
+    color: #84a08a;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+.study-card-face strong {
+    max-width: 100%;
+    margin: 24px 0;
+    color: #284e36;
+    font-size: clamp(26px, 4vw, 40px);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.study-card-hint {
+    color: #a0aca3;
+    font-size: 10px;
+}
+
+.study-card-example {
+    max-width: 520px;
+    margin-top: 3px;
+    color: #7c8c80;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.study-flip-control {
+    margin-top: 17px;
+    border: 0;
+    background: transparent;
+    color: #50865e;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.study-current-status {
+    min-height: 18px;
+    margin: 9px 0 0;
+    color: #89978d;
+    font-size: 9px;
+}
+
+/* =========================================
+   CARD NAVIGATION
+========================================= */
+
+.study-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    width: min(100%, 660px);
+    margin: 15px auto 27px;
+}
+
+.study-nav-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 9px 15px;
+    border: 1px solid #dce8de;
+    border-radius: 9px;
+    background: #fff;
+    color: #52735a;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.study-nav-button:hover:not(:disabled) {
+    border-color: #a8cbb0;
+}
+
+.study-nav-button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.study-nav-button.primary {
+    border-color: #4a8d5c;
+    background: #4a8d5c;
+    color: #fff;
+}
+
+.study-keyboard-hint {
+    color: #a0aaa2;
+    font-size: 9px;
+    text-align: center;
+}
+
+/* =========================================
+   SELF-ASSESSMENT
+========================================= */
+
+.study-rating-panel {
+    width: min(100%, 660px);
+    margin: 0 auto;
+    padding: 20px 22px;
+    border: 1px solid #e6ede7;
+    border-radius: 15px;
+    background: #fff;
+}
+
+.study-rating-panel h2 {
+    margin: 0 0 4px;
+    color: #35563f;
+    font-size: 14px;
+}
+
+.study-rating-panel p {
+    margin: 0;
+    color: #8a988e;
+    font-size: 10px;
+}
+
+.study-rating-actions {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.study-rating-button {
+    min-height: 42px;
+    border: 1px solid #e4eae5;
+    border-radius: 9px;
+    background: #fff;
+    color: #68796e;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.study-rating-button:disabled {
+    opacity: .55;
+    cursor: wait;
+}
+
+.study-rating-button.selected {
+    box-shadow: inset 0 0 0 2px currentColor;
+}
+
+.study-rating-button.forgot {
+    border-color: #f0dddd;
+    background: #fff8f7;
+    color: #a75f58;
+}
+
+.study-rating-button.learning {
+    border-color: #f0e7d7;
+    background: #fffaf1;
+    color: #a17b3e;
+}
+
+.study-rating-button.remembered {
+    border-color: #d8eadb;
+    background: #f5fbf6;
+    color: #438354;
+}
+
+.study-save-message {
+    min-height: 15px;
+    margin-top: 10px !important;
+    color: #568662 !important;
+}
+
+.study-save-message.error {
+    color: #b45c55 !important;
+}
+
+/* =========================================
+   STUDY COMPLETION
+========================================= */
+
+.study-complete {
+    width: min(100%, 660px);
+    margin: 35px auto 0;
+    padding: 36px 28px;
+    border: 1px solid #e1ece3;
+    border-radius: 19px;
+    background: #fff;
+    text-align: center;
+}
+
+.study-complete-icon {
+    display: grid;
+    place-items: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 16px;
+    border-radius: 18px;
+    background: #eaf5ec;
+    color: #4d925f;
+    font-size: 23px;
+}
+
+.study-complete h2 {
+    margin: 8px 0;
+    color: #2f543a;
+    font-size: 24px;
+}
+
+.study-complete > p {
+    max-width: 430px;
+    margin: 0 auto;
+    color: #849389;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+.study-complete-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 25px 0;
+}
+
+.study-complete-stats div {
+    padding: 14px 8px;
+    border-radius: 10px;
+    background: #f6faf6;
+}
+
+.study-complete-stats strong {
+    display: block;
+    color: #355d40;
+    font-size: 22px;
+}
+
+.study-complete-stats span {
+    display: block;
+    margin-top: 4px;
+    color: #87958b;
+    font-size: 9px;
+}
+
+.study-complete-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 620px) {
+
+    .study-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .study-flashcard {
+        height: 310px;
+    }
+
+    .study-card-face {
+        padding: 25px 20px;
+    }
+
+    .study-navigation {
+        flex-wrap: wrap;
+    }
+
+    .study-keyboard-hint {
+        order: 3;
+        width: 100%;
+    }
+
+    .study-rating-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .study-complete-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* =========================================
+   GLOBAL UTILITY
+========================================= */
+
+[hidden] {
+    display: none !important;
+}

@@ -1,0 +1,176 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Duyệt yêu cầu Lecturer | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-requests.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Duyệt yêu cầu Lecturer{% endblock %}
+
+{% block content %}
+<!-- TIÊU ĐỀ TRANG -->
+<div class="admin-page-heading">
+    <div>
+        <span class="admin-eyebrow">LECTURER REQUEST MANAGEMENT</span>
+        <h1>Duyệt yêu cầu Giảng viên</h1>
+        <p>Kiểm tra hồ sơ và xét duyệt yêu cầu trở thành Giảng viên.</p>
+    </div>
+</div>
+
+<!-- THỐNG KÊ HỒ SƠ -->
+<div class="request-stats-grid">
+    <article class="request-stat-card">
+        <div class="request-stat-icon green">▤</div>
+        <span>TỔNG SỐ HỒ SƠ</span>
+        <strong>{{ stats.total_requests or 0 }}</strong>
+        <small>Tất cả yêu cầu đã gửi</small>
+    </article>
+    <article class="request-stat-card">
+        <div class="request-stat-icon orange">◷</div>
+        <span>CHỜ DUYỆT</span>
+        <strong>{{ stats.pending_count or 0 }}</strong>
+        <small>Hồ sơ cần Admin xử lý</small>
+    </article>
+    <article class="request-stat-card">
+        <div class="request-stat-icon blue">✓</div>
+        <span>ĐÃ DUYỆT</span>
+        <strong>{{ stats.approved_count or 0 }}</strong>
+        <small>Đã được cấp quyền Giảng viên</small>
+    </article>
+    <article class="request-stat-card">
+        <div class="request-stat-icon red">×</div>
+        <span>ĐÃ TỪ CHỐI</span>
+        <strong>{{ stats.rejected_count or 0 }}</strong>
+        <small>Yêu cầu không được chấp thuận</small>
+    </article>
+</div>
+
+<!-- DANH SÁCH YÊU CẦU -->
+<section class="request-panel">
+    <div class="request-panel-heading">
+        <div>
+            <h2>Danh sách yêu cầu trở thành Giảng viên</h2>
+            <p>Kiểm tra thông tin ứng viên trước khi đưa ra quyết định.</p>
+        </div>
+        <span class="request-total-badge">
+            {{ stats.pending_count or 0 }} hồ sơ chờ duyệt
+        </span>
+    </div>
+
+    <!-- TÌM KIẾM VÀ LỌC -->
+    <form method="GET" action="{{ url_for('admin.lecturer_requests') }}" class="request-filter-form">
+        <div class="request-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" name="q" value="{{ keyword }}" placeholder="Tìm theo tên, email hoặc chuyên môn..." aria-label="Tìm kiếm hồ sơ">
+        </div>
+
+        <div class="request-filter-group">
+            <label for="requestStatus">Trạng thái</label>
+            <select id="requestStatus" name="status">
+                <option value="" {% if not status_filter %}selected{% endif %}>Tất cả trạng thái</option>
+                <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Chờ duyệt</option>
+                <option value="APPROVED" {% if status_filter == 'APPROVED' %}selected{% endif %}>Đã duyệt</option>
+                <option value="REJECTED" {% if status_filter == 'REJECTED' %}selected{% endif %}>Đã từ chối</option>
+            </select>
+        </div>
+
+        <button type="submit" class="request-filter-button">Tìm kiếm</button>
+        <a href="{{ url_for('admin.lecturer_requests') }}" class="request-reset-button">Đặt lại</a>
+    </form>
+
+    <!-- BẢNG DANH SÁCH -->
+    {% if requests %}
+        <div class="request-table-wrapper">
+            <table class="request-table">
+                <thead>
+                    <tr>
+                        <th>ỨNG VIÊN</th>
+                        <th>CHUYÊN MÔN</th>
+                        <th>KINH NGHIỆM</th>
+                        <th>NGÀY GỬI</th>
+                        <th>TRẠNG THÁI</th>
+                        <th>THAO TÁC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in requests %}
+                        <tr>
+                            <td>
+                                <div class="request-person">
+                                    <div class="request-avatar">{{ item.full_name[:1]|upper }}</div>
+                                    <div class="request-person-info">
+                                        <strong>{{ item.full_name }}</strong>
+                                        <span>{{ item.email }}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="request-specialization">{{ item.specialization }}</span>
+                            </td>
+                            <td>
+                                {% if item.experience_years is not none %}
+                                    {{ item.experience_years }} năm
+                                {% else %}
+                                    Chưa cung cấp
+                                {% endif %}
+                            </td>
+                            <td>
+                                {{ item.submitted_at.strftime('%d/%m/%Y %H:%M') if item.submitted_at else '—' }}
+                            </td>
+                            <td>
+                                {% if item.status == 'PENDING' %}
+                                    <span class="request-status pending"><i></i>Chờ duyệt</span>
+                                {% elif item.status == 'APPROVED' %}
+                                    <span class="request-status approved"><i></i>Đã duyệt</span>
+                                {% elif item.status == 'REJECTED' %}
+                                    <span class="request-status rejected"><i></i>Đã từ chối</span>
+                                {% else %}
+                                    <span class="request-status unknown">{{ item.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{{ url_for('admin.lecturer_request_detail', request_id=item.request_id) }}" class="request-detail-button">
+                                    Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="request-empty-state">
+            <div class="request-empty-icon">▤</div>
+            <strong>Không tìm thấy hồ sơ</strong>
+            <p>Không có yêu cầu nào phù hợp với từ khóa hoặc bộ lọc hiện tại.</p>
+            <a href="{{ url_for('admin.lecturer_requests') }}">Xóa bộ lọc và xem lại</a>
+        </div>
+    {% endif %}
+
+    <!-- PHÂN TRANG -->
+    <div class="request-pagination">
+        <div class="request-pagination-info">
+            Hiển thị <strong>{{ start_number }}–{{ end_number }}</strong>
+            trong tổng số <strong>{{ total_filtered }}</strong> hồ sơ
+        </div>
+        {% if total_pages > 1 %}
+            <div class="request-pagination-actions">
+                {% if page > 1 %}
+                    <a href="{{ url_for('admin.lecturer_requests', q=keyword, status=status_filter, page=page-1) }}" class="request-page-button">← Trước</a>
+                {% else %}
+                    <button class="request-page-button" disabled>← Trước</button>
+                {% endif %}
+                <span class="request-current-page">{{ page }}/{{ total_pages }}</span>
+                {% if page < total_pages %}
+                    <a href="{{ url_for('admin.lecturer_requests', q=keyword, status=status_filter, page=page+1) }}" class="request-page-button">Tiếp →</a>
+                {% else %}
+                    <button class="request-page-button" disabled>Tiếp →</button>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

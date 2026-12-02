@@ -1,0 +1,293 @@
+
+/* =========================================
+   TOPIC FORM PAGE
+========================================= */
+
+.topic-form-heading {
+    margin-bottom: 22px;
+}
+
+.topic-form-panel {
+    width: 100%;
+    max-width: 900px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e1e9e3;
+    border-radius: 14px;
+}
+
+.topic-form-panel-heading {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.topic-form-heading-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    color: #267b50;
+    background: #eaf5ed;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.topic-form-panel-heading h2 {
+    margin: 0 0 5px;
+    color: #244334;
+    font-size: 15px;
+}
+
+.topic-form-panel-heading p {
+    margin: 0;
+    color: #829188;
+    font-size: 11px;
+}
+
+/* =========================================
+   FORM FIELDS
+========================================= */
+
+.topic-form {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 20px;
+}
+
+.topic-form-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.topic-form-field.full-width,
+.topic-form-current-status.full-width,
+.topic-form-actions.full-width {
+    grid-column: 1 / -1;
+}
+
+.topic-form-field label {
+    color: #385546;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.topic-form-field label span {
+    color: #dc4b43;
+}
+
+.topic-form-field input,
+.topic-form-field select,
+.topic-form-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    color: #294b38;
+    background: #fff;
+    border: 1px solid #dce7df;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.topic-form-field input,
+.topic-form-field select {
+    min-height: 44px;
+}
+
+.topic-form-field textarea {
+    min-height: 115px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.topic-form-field input:focus,
+.topic-form-field select:focus,
+.topic-form-field textarea:focus {
+    border-color: #399568;
+    box-shadow: 0 0 0 3px rgba(57, 149, 104, .1);
+}
+
+.topic-form-field input::placeholder,
+.topic-form-field textarea::placeholder {
+    color: #a0ada5;
+}
+
+.topic-form-field small {
+    color: #829188;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.topic-form-warning {
+    color: #b7791f !important;
+}
+
+/* =========================================
+   READ-ONLY LANGUAGE
+========================================= */
+
+.topic-language-readonly {
+    min-height: 44px;
+    padding: 0 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #f8faf8;
+    border: 1px solid #e1e9e3;
+    border-radius: 9px;
+}
+
+.topic-language-readonly strong {
+    color: #294b38;
+    font-size: 12px;
+}
+
+.topic-language-readonly span {
+    color: #267b50;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+/* =========================================
+   CURRENT STATUS
+========================================= */
+
+.topic-form-current-status {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #f8faf8;
+    border: 1px solid #e8eee9;
+    border-radius: 9px;
+}
+
+.topic-form-current-status > span:first-child {
+    color: #526b5c;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.topic-form-current-status small {
+    width: 100%;
+    color: #829188;
+    font-size: 10px;
+}
+
+.topic-form-current-status .topic-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.topic-form-current-status .topic-status i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.topic-form-current-status .topic-status.active {
+    color: #16834d;
+    background: #eaf7ef;
+}
+
+.topic-form-current-status .topic-status.active i {
+    background: #21a35d;
+}
+
+.topic-form-current-status .topic-status.inactive {
+    color: #b7791f;
+    background: #fff7e8;
+}
+
+.topic-form-current-status .topic-status.inactive i {
+    background: #d99a32;
+}
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.topic-form-actions {
+    padding-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #edf1ee;
+}
+
+.topic-form-cancel,
+.topic-form-submit {
+    min-height: 42px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.topic-form-cancel {
+    color: #526b5c;
+    background: #fff;
+    border: 1px solid #dce7df;
+}
+
+.topic-form-submit {
+    color: #fff;
+    background: #267b50;
+    border: 1px solid #267b50;
+}
+
+.topic-form-submit:hover {
+    background: #1e6842;
+}
+
+.topic-form-submit:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 650px) {
+    .topic-form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .topic-form-field.full-width,
+    .topic-form-current-status.full-width,
+    .topic-form-actions.full-width {
+        grid-column: auto;
+    }
+
+    .topic-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .topic-form-cancel,
+    .topic-form-submit {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

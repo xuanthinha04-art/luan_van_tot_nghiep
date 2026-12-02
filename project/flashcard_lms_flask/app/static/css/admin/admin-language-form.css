@@ -1,0 +1,254 @@
+
+/* =========================================
+   LANGUAGE FORM PAGE
+========================================= */
+
+.language-form-heading {
+    margin-bottom: 22px;
+}
+
+.language-form-panel {
+    width: 100%;
+    max-width: 900px;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #e1e9e3;
+    border-radius: 14px;
+}
+
+.language-form-panel-heading {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border-bottom: 1px solid #edf1ee;
+}
+
+.language-form-heading-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    color: #267b50;
+    background: #eaf5ed;
+    border-radius: 12px;
+    font-size: 20px;
+}
+
+.language-form-panel-heading h2 {
+    margin: 0 0 5px;
+    color: #244334;
+    font-size: 15px;
+}
+
+.language-form-panel-heading p {
+    margin: 0;
+    color: #829188;
+    font-size: 11px;
+}
+
+/* =========================================
+   FORM FIELDS
+========================================= */
+
+.language-form {
+    padding: 24px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px 20px;
+}
+
+.language-form-field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.language-form-field.full-width,
+.language-form-current-status.full-width,
+.language-form-actions.full-width {
+    grid-column: 1 / -1;
+}
+
+.language-form-field label {
+    color: #385546;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.language-form-field label span {
+    color: #dc4b43;
+}
+
+.language-form-field input,
+.language-form-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    color: #294b38;
+    background: #fff;
+    border: 1px solid #dce7df;
+    border-radius: 9px;
+    outline: none;
+    font-family: inherit;
+    font-size: 12px;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+
+.language-form-field input {
+    min-height: 44px;
+}
+
+.language-form-field textarea {
+    min-height: 115px;
+    resize: vertical;
+    line-height: 1.6;
+}
+
+.language-form-field input:focus,
+.language-form-field textarea:focus {
+    border-color: #399568;
+    box-shadow: 0 0 0 3px rgba(57, 149, 104, .1);
+}
+
+.language-form-field input::placeholder,
+.language-form-field textarea::placeholder {
+    color: #a0ada5;
+}
+
+.language-form-field small {
+    color: #829188;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   CURRENT STATUS
+========================================= */
+
+.language-form-current-status {
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #f8faf8;
+    border: 1px solid #e8eee9;
+    border-radius: 9px;
+}
+
+.language-form-current-status > span:first-child {
+    color: #526b5c;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.language-form-current-status small {
+    width: 100%;
+    color: #829188;
+    font-size: 10px;
+}
+
+.language-form-current-status .language-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.language-form-current-status .language-status i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+.language-form-current-status .language-status.active {
+    color: #16834d;
+    background: #eaf7ef;
+}
+
+.language-form-current-status .language-status.active i {
+    background: #21a35d;
+}
+
+.language-form-current-status .language-status.inactive {
+    color: #b7791f;
+    background: #fff7e8;
+}
+
+.language-form-current-status .language-status.inactive i {
+    background: #d99a32;
+}
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.language-form-actions {
+    padding-top: 18px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    border-top: 1px solid #edf1ee;
+}
+
+.language-form-cancel,
+.language-form-submit {
+    min-height: 42px;
+    padding: 0 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.language-form-cancel {
+    color: #526b5c;
+    background: #fff;
+    border: 1px solid #dce7df;
+}
+
+.language-form-submit {
+    color: #fff;
+    background: #267b50;
+    border: 1px solid #267b50;
+}
+
+.language-form-submit:hover {
+    background: #1e6842;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 650px) {
+    .language-form {
+        grid-template-columns: 1fr;
+        padding: 18px;
+    }
+
+    .language-form-field.full-width,
+    .language-form-current-status.full-width,
+    .language-form-actions.full-width {
+        grid-column: auto;
+    }
+
+    .language-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .language-form-cancel,
+    .language-form-submit {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

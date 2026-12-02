@@ -1,0 +1,202 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Chi tiết hồ sơ Lecturer | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-lecturer-request-detail.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Chi tiết hồ sơ Lecturer{% endblock %}
+
+{% block content %}
+<!-- TIÊU ĐỀ TRANG -->
+<div class="admin-page-heading">
+    <div>
+        <span class="admin-eyebrow">LECTURER APPLICATION DETAILS</span>
+        <h1>Chi tiết hồ sơ ứng tuyển</h1>
+        <p>Kiểm tra thông tin cá nhân, chuyên môn và tài liệu minh chứng của ứng viên.</p>
+    </div>
+</div>
+
+<!-- QUAY LẠI DANH SÁCH -->
+<a href="{{ url_for('admin.lecturer_requests') }}" class="lecturer-detail-back">
+    ← Quay lại danh sách yêu cầu
+</a>
+
+<!-- THÔNG TIN TỔNG QUAN ỨNG VIÊN -->
+<section class="lecturer-profile-card">
+    <div class="lecturer-profile-avatar">
+        {{ lecturer_request.full_name[:1]|upper }}
+    </div>
+
+    <div class="lecturer-profile-info">
+        <h2>{{ lecturer_request.full_name }}</h2>
+        <p>{{ lecturer_request.email }}</p>
+
+        <div class="lecturer-profile-tags">
+            {% if lecturer_request.status == 'PENDING' %}
+                <span class="lecturer-request-status pending">Chờ duyệt</span>
+            {% elif lecturer_request.status == 'APPROVED' %}
+                <span class="lecturer-request-status approved">Đã duyệt</span>
+            {% elif lecturer_request.status == 'REJECTED' %}
+                <span class="lecturer-request-status rejected">Đã từ chối</span>
+            {% else %}
+                <span class="lecturer-request-status unknown">{{ lecturer_request.status }}</span>
+            {% endif %}
+            <span class="lecturer-user-status">
+                Tài khoản:
+                {% if lecturer_request.account_status == 'ACTIVE' %}
+                    Được kích hoạt
+                {% elif lecturer_request.account_status == 'LOCKED' %}
+                    Đã khóa
+                {% else %}
+                    {{ lecturer_request.account_status }}
+                {% endif %}
+            </span>
+        </div>
+    </div>
+
+    <div class="lecturer-profile-id">
+        <span>MÃ HỒ SƠ</span>
+        <strong>#{{ lecturer_request.request_id }}</strong>
+    </div>
+</section>
+
+<!-- THÔNG TIN CHUYÊN MÔN -->
+<section class="lecturer-detail-panel">
+    <div class="lecturer-detail-panel-heading">
+        <div>
+            <h2>Thông tin chuyên môn</h2>
+            <p>Thông tin do ứng viên cung cấp khi gửi yêu cầu.</p>
+        </div>
+    </div>
+
+    <div class="lecturer-detail-grid">
+        <div class="lecturer-detail-item">
+            <span>Họ và tên</span>
+            <strong>{{ lecturer_request.full_name }}</strong>
+        </div>
+
+        <div class="lecturer-detail-item">
+            <span>Email</span>
+            <strong>{{ lecturer_request.email }}</strong>
+        </div>
+
+        <div class="lecturer-detail-item">
+            <span>Chuyên môn đăng ký</span>
+            <strong>{{ lecturer_request.specialization }}</strong>
+        </div>
+
+        <div class="lecturer-detail-item">
+            <span>Số năm kinh nghiệm</span>
+            <strong>
+                {{ lecturer_request.experience_years ~ ' năm' if lecturer_request.experience_years is not none else 'Chưa cung cấp' }}
+            </strong>
+        </div>
+
+        <div class="lecturer-detail-item lecturer-detail-full">
+            <span>Thông tin nghề nghiệp và chứng chỉ</span>
+            <p>{{ lecturer_request.professional_info or 'Ứng viên chưa cung cấp thông tin.' }}</p>
+        </div>
+
+        <div class="lecturer-detail-item lecturer-detail-full">
+            <span>Giới thiệu bản thân</span>
+            <p>{{ lecturer_request.introduction or 'Ứng viên chưa cung cấp phần giới thiệu.' }}</p>
+        </div>
+    </div>
+</section>
+
+<!-- TÀI LIỆU MINH CHỨNG -->
+<section class="lecturer-detail-panel">
+    <div class="lecturer-detail-panel-heading">
+        <div>
+            <h2>Tài liệu minh chứng</h2>
+            <p>Các tài liệu ứng viên đã gửi kèm hồ sơ.</p>
+        </div>
+        <span class="lecturer-document-count">{{ documents|length }} tài liệu</span>
+    </div>
+
+    {% if documents %}
+        <div class="lecturer-document-list">
+            {% for document in documents %}
+                <article class="lecturer-document-item">
+                    <div class="lecturer-document-icon">▤</div>
+
+                    <div class="lecturer-document-info">
+                        <strong>{{ document.file_name }}</strong>
+                        <span>
+                            Định dạng: {{ document.file_type or 'Chưa xác định' }}
+                        </span>
+                        <small>
+                            Ngày tải lên:
+                            {{ document.uploaded_at.strftime('%d/%m/%Y %H:%M') if document.uploaded_at else '—' }}
+                        </small>
+                    </div>
+
+                    <span class="lecturer-document-label">Đã gửi</span>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="lecturer-detail-empty">
+            <div>▤</div>
+            <strong>Chưa có tài liệu minh chứng</strong>
+            <p>Ứng viên chưa đính kèm tài liệu vào hồ sơ này.</p>
+        </div>
+    {% endif %}
+</section>
+
+<!-- THÔNG TIN XÉT DUYỆT -->
+<section class="lecturer-detail-panel">
+    <div class="lecturer-detail-panel-heading">
+        <div>
+            <h2>Thông tin xét duyệt</h2>
+            <p>Lịch sử xử lý hồ sơ của Admin.</p>
+        </div>
+    </div>
+
+    <div class="lecturer-review-info">
+        <div>
+            <span>Trạng thái hồ sơ</span>
+            <strong>
+                {% if lecturer_request.status == 'PENDING' %}
+                    Đang chờ xét duyệt
+                {% elif lecturer_request.status == 'APPROVED' %}
+                    Đã được chấp thuận
+                {% elif lecturer_request.status == 'REJECTED' %}
+                    Đã bị từ chối
+                {% else %}
+                    {{ lecturer_request.status }}
+                {% endif %}
+            </strong>
+        </div>
+
+        <div>
+            <span>Ngày gửi hồ sơ</span>
+            <strong>
+                {{ lecturer_request.submitted_at.strftime('%d/%m/%Y %H:%M') if lecturer_request.submitted_at else '—' }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Người xử lý</span>
+            <strong>{{ lecturer_request.reviewer_name or 'Chưa có' }}</strong>
+        </div>
+
+        <div>
+            <span>Thời gian xử lý</span>
+            <strong>
+                {{ lecturer_request.reviewed_at.strftime('%d/%m/%Y %H:%M') if lecturer_request.reviewed_at else 'Chưa xử lý' }}
+            </strong>
+        </div>
+
+        <div class="lecturer-review-note">
+            <span>Ghi chú của Admin</span>
+            <p>{{ lecturer_request.review_note or 'Chưa có ghi chú xét duyệt.' }}</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

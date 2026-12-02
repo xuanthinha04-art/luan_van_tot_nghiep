@@ -1,0 +1,106 @@
+{% extends "learner/base.html" %}
+
+{% block title %}{{ flashcard_set.set_name }} | Học Flashcard{% endblock %}
+
+{% block head %}
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/learner/flashcard-study.css') }}">
+{% endblock %}
+
+{% block learner_content %}
+<section class="study-page"
+         id="flashcardStudy"
+         data-review-url="{{ url_for('learner.rate_flashcard', set_id=flashcard_set.set_id) }}">
+    <a class="study-back-link" href="{{ url_for('learner.dashboard') }}">← Quay lại thư viện</a>
+
+    <header class="study-heading">
+        <div>
+            <span class="learner-eyebrow">FLASHCARD PRACTICE</span>
+            <h1>{{ flashcard_set.set_name }}</h1>
+            <p>
+                {{ flashcard_set.language_name }}
+                {% if flashcard_set.topic_name %} · {{ flashcard_set.topic_name }}{% endif %}
+                · {{ cards|length }} thẻ
+            </p>
+        </div>
+        <span class="study-source">
+            {% if flashcard_set.set_type == 'PERSONAL' %}Bộ từ cá nhân
+            {% elif flashcard_set.set_type == 'LECTURER' %}Flashcard khóa học
+            {% else %}Từ vựng chung{% endif %}
+        </span>
+    </header>
+
+    <div class="study-progress-row">
+        <span id="cardPosition">Thẻ 1 / {{ cards|length }}</span>
+        <span id="ratedPosition">Đã tự đánh giá 0 / {{ cards|length }}</span>
+    </div>
+    <div class="study-progress-track"><i id="studyProgressBar"></i></div>
+
+    <div class="study-card-stage" id="studyCardStage">
+        <button type="button" class="study-flashcard" id="flashcard" aria-label="Lật thẻ Flashcard" aria-pressed="false">
+            <span class="study-card-face study-card-front">
+                <span class="study-card-label">MẶT TRƯỚC · TỪ VỰNG</span>
+                <strong id="cardTerm"></strong>
+                <span class="study-card-hint">Nhấn vào thẻ hoặc nút bên dưới để xem nghĩa</span>
+            </span>
+            <span class="study-card-face study-card-back" aria-hidden="true">
+                <span class="study-card-label">MẶT SAU · Ý NGHĨA</span>
+                <strong id="cardMeaning"></strong>
+                <span id="cardExample" class="study-card-example"></span>
+            </span>
+        </button>
+        <button type="button" class="study-flip-control" id="flipButton">
+            ↻ Lật thẻ
+        </button>
+        <p class="study-current-status" id="currentMemoryStatus">Trạng thái: Chưa đánh giá</p>
+    </div>
+
+    <div class="study-navigation">
+        <button type="button" class="study-nav-button" id="previousButton">← Trước</button>
+        <span class="study-keyboard-hint">Mẹo: dùng phím ← → để chuyển thẻ, Space để lật</span>
+        <button type="button" class="study-nav-button primary" id="nextButton">Tiếp theo →</button>
+    </div>
+
+    <section class="study-rating-panel">
+        <div>
+            <h2>Bạn đã nhớ từ này chưa?</h2>
+            <p>Tự đánh giá để lưu tiến độ học tập của bạn.</p>
+        </div>
+        <div class="study-rating-actions">
+            <button type="button" class="study-rating-button forgot" data-memory-status="NOT_REMEMBERED">
+                Chưa nhớ
+            </button>
+            <button type="button" class="study-rating-button learning" data-memory-status="LEARNING">
+                Đang học
+            </button>
+            <button type="button" class="study-rating-button remembered" data-memory-status="REMEMBERED">
+                Đã nhớ
+            </button>
+        </div>
+        <p class="study-save-message" id="saveMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="study-complete" id="studyComplete" hidden>
+        <span class="study-complete-icon">✓</span>
+        <span class="learner-eyebrow">SESSION COMPLETED</span>
+        <h2>Hoàn thành phiên học!</h2>
+        <p>Bạn đã xem hết bộ Flashcard này. Mức độ ghi nhớ đã được lưu theo từng từ.</p>
+        <div class="study-complete-stats">
+            <div><strong id="completeRated">0</strong><span>Thẻ đã đánh giá</span></div>
+            <div><strong id="completeRemembered">0</strong><span>Đã nhớ</span></div>
+            <div><strong id="completeLearning">0</strong><span>Đang học</span></div>
+            <div><strong id="completeForgot">0</strong><span>Chưa nhớ</span></div>
+        </div>
+        <div class="study-complete-actions">
+            <button type="button" class="study-nav-button" id="restartButton">Học lại bộ này</button>
+            <a class="study-nav-button primary" href="{{ url_for('learner.dashboard') }}">Về thư viện Flashcard</a>
+        </div>
+    </section>
+
+    <script type="application/json" id="flashcardData">{{ cards|tojson }}</script>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/flashcard-study.js') }}" defer></script>
+{% endblock %}

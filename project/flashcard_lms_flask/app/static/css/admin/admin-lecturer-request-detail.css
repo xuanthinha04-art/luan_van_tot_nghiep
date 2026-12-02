@@ -1,0 +1,232 @@
+/* =========================================
+   NÚT QUAY LẠI DANH SÁCH YÊU CẦU
+========================================= */
+.lecturer-detail-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 22px;
+    padding: 11px 17px;
+    border: 1px solid #cfe4d3;
+    border-radius: 9px;
+    background: #eaf5ed;
+    color: #28794e;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+.lecturer-detail-back:hover {
+    border-color: #a8cfb0;
+    background: #dcefe0;
+    color: #1e683e;
+    box-shadow: 0 3px 10px rgba(39, 121, 78, 0.10);
+    transform: translateY(-1px);
+}
+.lecturer-detail-back:focus-visible {
+    outline: 3px solid rgba(39, 121, 78, 0.25);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   THÔNG TIN TỔNG QUAN ỨNG VIÊN
+========================================= */
+.lecturer-profile-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 23px;
+    margin-bottom: 21px;
+    border: 1px solid #e3eae5;
+    border-radius: 14px;
+    background: #fff;
+}
+.lecturer-profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 17px;
+    background: #e8f5ec;
+    color: #328052;
+    font-size: 23px;
+    font-weight: 700;
+}
+.lecturer-profile-info { flex: 1; min-width: 0; }
+.lecturer-profile-info h2 { margin: 0; color: #244c35; font-size: 18px; }
+.lecturer-profile-info > p { margin: 6px 0 11px; color: #84938a; font-size: 11px; }
+.lecturer-profile-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.lecturer-request-status, .lecturer-user-status {
+    display: inline-block;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 700;
+}
+.lecturer-request-status.pending { background: #fff4df; color: #a77727; }
+.lecturer-request-status.approved { background: #eaf6ee; color: #28794b; }
+.lecturer-request-status.rejected { background: #fff0ed; color: #c05248; }
+.lecturer-request-status.unknown, .lecturer-user-status { background: #f0f3f0; color: #66766b; }
+.lecturer-profile-id {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding-left: 20px;
+    border-left: 1px solid #e8eee9;
+}
+.lecturer-profile-id span { color: #91a095; font-size: 9px; font-weight: 700; }
+.lecturer-profile-id strong { color: #325b40; font-size: 18px; }
+
+/* =========================================
+   KHUNG THÔNG TIN
+========================================= */
+.lecturer-detail-panel {
+    overflow: hidden;
+    margin-bottom: 20px;
+    border: 1px solid #e3eae5;
+    border-radius: 13px;
+    background: #fff;
+}
+.lecturer-detail-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 19px 21px;
+    border-bottom: 1px solid #edf1ed;
+}
+.lecturer-detail-panel-heading h2 { margin: 0; color: #244b34; font-size: 14px; }
+.lecturer-detail-panel-heading p { margin: 5px 0 0; color: #89978e; font-size: 10px; }
+.lecturer-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lecturer-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 18px 21px;
+    border-bottom: 1px solid #edf1ed;
+}
+.lecturer-detail-item:nth-child(odd) { border-right: 1px solid #edf1ed; }
+.lecturer-detail-item > span, .lecturer-review-info > div > span {
+    color: #88968c;
+    font-size: 10px;
+}
+.lecturer-detail-item > strong {
+    overflow-wrap: anywhere;
+    color: #365640;
+    font-size: 11px;
+    font-weight: 600;
+}
+.lecturer-detail-item p {
+    margin: 0;
+    color: #536b5d;
+    font-size: 11px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+.lecturer-detail-full { grid-column: 1 / -1; border-right: 0 !important; }
+
+/* =========================================
+   DANH SÁCH TÀI LIỆU
+========================================= */
+.lecturer-document-count {
+    flex-shrink: 0;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #eff5f0;
+    color: #477b55;
+    font-size: 9px;
+    font-weight: 700;
+}
+.lecturer-document-list { padding: 5px 20px; }
+.lecturer-document-item {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+.lecturer-document-item:last-child { border-bottom: 0; }
+.lecturer-document-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    background: #edf5ef;
+    color: #398153;
+    font-size: 18px;
+}
+.lecturer-document-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+.lecturer-document-info strong { overflow-wrap: anywhere; color: #365640; font-size: 11px; }
+.lecturer-document-info span, .lecturer-document-info small { color: #89978e; font-size: 9px; }
+.lecturer-document-label {
+    padding: 5px 8px;
+    border-radius: 20px;
+    background: #eaf6ee;
+    color: #28794b;
+    font-size: 9px;
+    font-weight: 700;
+}
+.lecturer-detail-empty {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 32px 20px;
+    text-align: center;
+}
+.lecturer-detail-empty > div {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    border-radius: 14px;
+    background: #edf6ef;
+    color: #43845a;
+    font-size: 20px;
+}
+.lecturer-detail-empty strong { margin: 12px 0 5px; color: #345640; font-size: 12px; }
+.lecturer-detail-empty p { margin: 0; color: #89978e; font-size: 10px; }
+
+/* =========================================
+   THÔNG TIN XÉT DUYỆT
+========================================= */
+.lecturer-review-info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.lecturer-review-info > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 17px 21px;
+    border-bottom: 1px solid #edf1ed;
+}
+.lecturer-review-info > div:nth-child(odd) { border-right: 1px solid #edf1ed; }
+.lecturer-review-info > div > strong { color: #365640; font-size: 11px; }
+.lecturer-review-info .lecturer-review-note {
+    grid-column: 1 / -1;
+    border-right: 0;
+}
+.lecturer-review-note p { margin: 0; color: #687b6e; font-size: 11px; line-height: 1.8; white-space: pre-line; }
+
+/* =========================================
+   GIAO DIỆN ĐIỆN THOẠI
+========================================= */
+@media (max-width: 650px) {
+    .lecturer-profile-card { align-items: flex-start; flex-wrap: wrap; padding: 18px; }
+    .lecturer-profile-id { width: 100%; padding: 13px 0 0; border-top: 1px solid #e8eee9; border-left: 0; }
+    .lecturer-detail-grid, .lecturer-review-info { grid-template-columns: 1fr; }
+    .lecturer-detail-item:nth-child(odd), .lecturer-review-info > div:nth-child(odd) { border-right: 0; }
+}

@@ -249,3 +249,50 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================
+   LIÊN KẾT CÁC THẺ THỐNG KÊ GIẢNG VIÊN
+========================================= */
+.lecturer-stat-link {
+    display: block;
+    min-width: 0;
+    border-radius: 13px;
+    color: inherit;
+    text-decoration: none;
+}
+.lecturer-stat-link .stat-card {
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.lecturer-stat-link:hover .stat-card {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(37, 76, 48, 0.09);
+}
+.lecturer-stat-link:focus-visible {
+    outline: 3px solid rgba(39, 121, 78, 0.25);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   LIÊN KẾT CÁC YÊU CẦU THAM GIA
+========================================= */
+.lecturer-request-link {
+    display: flex;
+    align-items: center;
+    color: inherit;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+.lecturer-request-link:hover {
+    background: #f3faf4;
+}
+.lecturer-request-link:focus-visible {
+    outline: 2px solid #438b5a;
+    outline-offset: -2px;
+}
+.lecturer-request-link .request-info strong {
+    transition: color 0.2s ease;
+}
+.lecturer-request-link:hover .request-info strong {
+    color: #28794e;
+}

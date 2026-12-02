@@ -1,0 +1,269 @@
+
+/* =========================================
+   THỐNG KÊ YÊU CẦU
+========================================= */
+.request-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+.request-stat-card {
+    display: flex;
+    flex-direction: column;
+    padding: 19px;
+    border: 1px solid #e3eae5;
+    border-radius: 13px;
+    background: #fff;
+}
+.request-stat-icon {
+    display: grid;
+    place-items: center;
+    width: 37px;
+    height: 37px;
+    margin-bottom: 13px;
+    border-radius: 10px;
+    font-size: 17px;
+}
+.request-stat-icon.green { background: #e8f5ed; color: #278452; }
+.request-stat-icon.orange { background: #fff1e4; color: #d58a42; }
+.request-stat-icon.blue { background: #eaf1ff; color: #4b79cf; }
+.request-stat-icon.red { background: #fff0ed; color: #c45e50; }
+.request-stat-card > span { color: #899990; font-size: 9px; font-weight: 700; }
+.request-stat-card > strong { margin: 8px 0 3px; color: #173c32; font-size: 26px; }
+.request-stat-card > small { color: #8a978f; font-size: 10px; }
+
+/* =========================================
+   KHUNG DANH SÁCH
+========================================= */
+.request-panel {
+    overflow: hidden;
+    border: 1px solid #e3eae5;
+    border-radius: 13px;
+    background: #fff;
+}
+.request-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 20px;
+    border-bottom: 1px solid #edf0ed;
+}
+.request-panel-heading h2 { margin: 0; color: #234b35; font-size: 15px; }
+.request-panel-heading p { margin: 5px 0 0; color: #8b9990; font-size: 10px; }
+.request-total-badge {
+    flex-shrink: 0;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: #fff4df;
+    color: #a77727;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* =========================================
+   TÌM KIẾM VÀ LỌC
+========================================= */
+.request-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #edf0ed;
+}
+.request-search {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: min(340px, 100%);
+    min-height: 39px;
+    padding: 0 11px;
+    border: 1px solid #e2eae3;
+    border-radius: 8px;
+}
+.request-search > span { color: #84958b; font-size: 19px; }
+.request-search input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    color: #385543;
+    font: inherit;
+    font-size: 10px;
+}
+.request-filter-group { display: flex; align-items: center; gap: 7px; }
+.request-filter-group label { color: #728477; font-size: 10px; white-space: nowrap; }
+.request-filter-group select {
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid #e2eae3;
+    border-radius: 8px;
+    background: #fff;
+    color: #53685a;
+    font: inherit;
+    font-size: 10px;
+}
+.request-filter-button, .request-reset-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+.request-filter-button { border: 1px solid #28794e; background: #28794e; color: #fff; }
+.request-filter-button:hover { background: #206740; }
+.request-reset-button { border: 1px solid #e2eae3; background: #fff; color: #64796a; }
+
+/* =========================================
+   BẢNG HỒ SƠ
+========================================= */
+.request-table-wrapper { width: 100%; overflow-x: auto; }
+.request-table { width: 100%; min-width: 850px; border-collapse: collapse; }
+.request-table th {
+    padding: 14px 16px;
+    background: #f8faf8;
+    color: #829188;
+    text-align: left;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .4px;
+    white-space: nowrap;
+}
+.request-table td {
+    padding: 13px 16px;
+    border-top: 1px solid #edf1ed;
+    color: #687b6e;
+    font-size: 10px;
+}
+.request-table tbody tr:hover { background: #fbfdfb; }
+.request-person { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+.request-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #e8f5ec;
+    color: #328052;
+    font-size: 12px;
+    font-weight: 700;
+}
+.request-person-info { display: flex; flex-direction: column; gap: 4px; }
+.request-person-info strong { color: #294b36; font-size: 11px; }
+.request-person-info span { color: #92a096; font-size: 9px; }
+.request-specialization { color: #4c6955; font-weight: 600; }
+.request-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.request-status i { width: 6px; height: 6px; border-radius: 50%; }
+.request-status.pending { background: #fff4df; color: #a77727; }
+.request-status.pending i { background: #d69a35; }
+.request-status.approved { background: #eaf6ee; color: #28794b; }
+.request-status.approved i { background: #29985a; }
+.request-status.rejected { background: #fff0ed; color: #c05248; }
+.request-status.rejected i { background: #d65c50; }
+.request-status.unknown { background: #f0f1f1; color: #76817a; }
+.request-detail-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: 0 11px;
+    border: 1px solid #dce8de;
+    border-radius: 7px;
+    background: #fff;
+    color: #3b8051;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.request-detail-button:hover { border-color: #b7d5bd; background: #f3faf4; }
+
+/* =========================================
+   TRẠNG THÁI DANH SÁCH TRỐNG
+========================================= */
+.request-empty-state {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 43px 20px;
+    text-align: center;
+}
+.request-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 16px;
+    background: #edf6ef;
+    color: #43845a;
+    font-size: 22px;
+}
+.request-empty-state strong { margin: 13px 0 5px; color: #345640; font-size: 13px; }
+.request-empty-state p { margin: 0; color: #89978e; font-size: 10px; }
+.request-empty-state a { margin-top: 13px; color: #388351; font-size: 10px; font-weight: 700; text-decoration: none; }
+
+/* =========================================
+   PHÂN TRANG
+========================================= */
+.request-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 20px;
+    border-top: 1px solid #edf0ed;
+}
+.request-pagination-info { color: #85938a; font-size: 10px; }
+.request-pagination-info strong { color: #3f6248; }
+.request-pagination-actions { display: flex; align-items: center; gap: 7px; }
+.request-page-button, .request-current-page {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid #e1e9e2;
+    border-radius: 7px;
+    background: #fff;
+    color: #55745d;
+    font: inherit;
+    font-size: 10px;
+    text-decoration: none;
+}
+.request-page-button:disabled { color: #aab4ad; cursor: not-allowed; }
+.request-current-page { border-color: #28794e; background: #28794e; color: #fff; font-weight: 700; }
+
+/* =========================================
+   GIAO DIỆN RESPONSIVE
+========================================= */
+@media (max-width: 1000px) {
+    .request-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+    .request-stats-grid { grid-template-columns: 1fr; }
+    .request-panel-heading { align-items: flex-start; flex-direction: column; }
+    .request-filter-form { align-items: stretch; }
+    .request-search { width: 100%; }
+    .request-filter-group { justify-content: space-between; }
+    .request-filter-group select { flex: 1; }
+    .request-pagination { align-items: flex-start; flex-direction: column; }
+}

@@ -1,0 +1,198 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý chủ đề | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-topics.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Quản lý chủ đề{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading topic-page-heading">
+    <div>
+        <span class="admin-eyebrow">TOPIC MANAGEMENT</span>
+        <h1>Quản lý chủ đề</h1>
+        <p>Quản lý các chủ đề học tập theo từng ngôn ngữ trên hệ thống.</p>
+    </div>
+    <a href="{{ url_for('admin.create_topic') }}" class="topic-add-button">
+        <span>＋</span> Thêm chủ đề
+    </a>
+</div>
+
+<!-- THỐNG KÊ CHỦ ĐỀ -->
+<div class="topic-stats-grid">
+    <article class="topic-stat-card">
+        <div class="topic-stat-icon green">▧</div>
+        <span>TỔNG CHỦ ĐỀ</span>
+        <strong>{{ stats.total_topics or 0 }}</strong>
+        <small>Chủ đề trong hệ thống</small>
+    </article>
+    <article class="topic-stat-card">
+        <div class="topic-stat-icon blue">✓</div>
+        <span>ĐANG HOẠT ĐỘNG</span>
+        <strong>{{ stats.active_topics or 0 }}</strong>
+        <small>Được phép lựa chọn</small>
+    </article>
+    <article class="topic-stat-card">
+        <div class="topic-stat-icon orange">Ⅱ</div>
+        <span>NGỪNG HOẠT ĐỘNG</span>
+        <strong>{{ stats.inactive_topics or 0 }}</strong>
+        <small>Đang tạm ngưng sử dụng</small>
+    </article>
+</div>
+
+<section class="topic-panel">
+    <div class="topic-panel-heading">
+        <div>
+            <h2>Danh sách chủ đề</h2>
+            <p>Tìm kiếm, lọc và quản lý chủ đề theo ngôn ngữ.</p>
+        </div>
+        <span class="topic-total-badge">Tổng số: {{ stats.total_topics }} chủ đề</span>
+    </div>
+
+    <!-- TÌM KIẾM VÀ LỌC -->
+    <form method="GET" action="{{ url_for('admin.topics') }}" class="topic-filter-form">
+        <div class="topic-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" name="q" value="{{ keyword }}" placeholder="Tìm tên chủ đề hoặc ngôn ngữ..." aria-label="Tìm chủ đề">
+        </div>
+
+        <div class="topic-filter-group">
+            <label for="topicLanguage">Ngôn ngữ</label>
+            <select name="language_id" id="topicLanguage">
+                <option value="">Tất cả ngôn ngữ</option>
+                {% for language in languages %}
+                    <option value="{{ language.language_id }}" {% if language_filter == language.language_id %}selected{% endif %}>
+                        {{ language.language_name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="topic-filter-group">
+            <label for="topicStatus">Trạng thái</label>
+            <select name="status" id="topicStatus">
+                <option value="" {% if not status_filter %}selected{% endif %}>Tất cả trạng thái</option>
+                <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>Đang hoạt động</option>
+                <option value="INACTIVE" {% if status_filter == 'INACTIVE' %}selected{% endif %}>Ngừng hoạt động</option>
+            </select>
+        </div>
+
+        <button type="submit" class="topic-filter-button">Tìm kiếm</button>
+        <a href="{{ url_for('admin.topics') }}" class="topic-reset-button">Đặt lại</a>
+    </form>
+
+    <!-- BẢNG CHỦ ĐỀ -->
+    {% if topics %}
+    <div class="topic-table-wrapper">
+        <table class="topic-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>TÊN CHỦ ĐỀ</th>
+                    <th>NGÔN NGỮ</th>
+                    <th>CẤP ĐỘ</th>
+                    <th>NGÀY TẠO</th>
+                    <th>TRẠNG THÁI</th>
+                    <th>THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for topic in topics %}
+                <tr>
+                    <td>#{{ topic.topic_id }}</td>
+                    <td>
+                        <div class="topic-name-cell">
+                            <span class="topic-symbol">▧</span>
+                            <div>
+                                <strong>{{ topic.topic_name }}</strong>
+                                <small>{{ topic.description or 'Chưa có mô tả' }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="topic-language-cell">
+                            <strong>{{ topic.language_name }}</strong>
+                            <small>{{ topic.language_code }}</small>
+                            {% if topic.language_status == 'INACTIVE' %}
+                                <span class="topic-language-warning">Ngôn ngữ đã ngừng hoạt động</span>
+                            {% endif %}
+                        </div>
+                    </td>
+                    <td>
+                        {% if topic.level == 'BEGINNER' %}
+                            <span class="topic-level beginner">Sơ cấp</span>
+                        {% elif topic.level == 'INTERMEDIATE' %}
+                            <span class="topic-level intermediate">Trung cấp</span>
+                        {% elif topic.level == 'ADVANCED' %}
+                            <span class="topic-level advanced">Nâng cao</span>
+                        {% else %}
+                            <span class="topic-level general">Không phân cấp</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ topic.created_at.strftime('%d/%m/%Y') if topic.created_at else '—' }}
+                    </td>
+                    <td>
+                        {% if topic.status == 'ACTIVE' %}
+                            <span class="topic-status active"><i></i> Đang hoạt động</span>
+                        {% else %}
+                            <span class="topic-status inactive"><i></i> Ngừng hoạt động</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="topic-row-actions">
+                            <a href="{{ url_for('admin.edit_topic', topic_id=topic.topic_id) }}" class="topic-action-button edit">Sửa</a>
+                            <form method="POST"
+                                  action="{{ url_for('admin.toggle_topic_status', topic_id=topic.topic_id) }}"
+                                  data-confirm="{% if topic.status == 'ACTIVE' %}Bạn có chắc muốn ngừng hoạt động chủ đề {{ topic.topic_name }} không?{% else %}Bạn có chắc muốn kích hoạt chủ đề {{ topic.topic_name }} không?{% endif %}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% if topic.status == 'ACTIVE' %}
+                                    <button type="submit" class="topic-action-button deactivate">Ngừng hoạt động</button>
+                                {% else %}
+                                    <button type="submit" class="topic-action-button activate">Kích hoạt</button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="topic-empty-state">
+        <div class="topic-empty-icon">▧</div>
+        <strong>Chưa tìm thấy chủ đề</strong>
+        <p>Không có chủ đề phù hợp với từ khóa hoặc bộ lọc hiện tại.</p>
+        <a href="{{ url_for('admin.topics') }}">Xóa bộ lọc và xem lại</a>
+    </div>
+    {% endif %}
+
+    <!-- PHÂN TRANG -->
+    <div class="topic-pagination">
+        <div>
+            Hiển thị <strong>{{ start_number }}–{{ end_number }}</strong>
+            trong tổng số <strong>{{ total_filtered }}</strong> chủ đề
+        </div>
+        {% if total_pages > 1 %}
+        <div class="topic-pagination-actions">
+            {% if page > 1 %}
+                <a class="topic-page-button" href="{{ url_for('admin.topics', q=keyword, language_id=language_filter, status=status_filter, page=page - 1) }}">← Trước</a>
+            {% else %}
+                <button class="topic-page-button" disabled>← Trước</button>
+            {% endif %}
+            <span class="topic-current-page">{{ page }} / {{ total_pages }}</span>
+            {% if page < total_pages %}
+                <a class="topic-page-button" href="{{ url_for('admin.topics', q=keyword, language_id=language_filter, status=status_filter, page=page + 1) }}">Tiếp →</a>
+            {% else %}
+                <button class="topic-page-button" disabled>Tiếp →</button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,292 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý tài khoản | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-accounts.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-account-actions.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Quản lý tài khoản{% endblock %}
+
+{% block content %}
+<!-- TIÊU ĐỀ TRANG -->
+<div class="admin-page-heading">
+    <div>
+        <span class="admin-eyebrow">ACCOUNT MANAGEMENT</span>
+        <h1>Quản lý tài khoản</h1>
+        <p>Quản lý thông tin, vai trò và trạng thái tài khoản người dùng trong hệ thống.</p>
+    </div>
+</div>
+
+<!-- THỐNG KÊ TÀI KHOẢN -->
+<div class="account-stats-grid">
+    <article class="account-stat-card">
+        <div class="account-stat-icon green">♙</div>
+        <span>TỔNG TÀI KHOẢN</span>
+        <strong>{{ stats.total_accounts or 0 }}</strong>
+        <small>Tài khoản trong hệ thống</small>
+    </article>
+
+    <article class="account-stat-card">
+        <div class="account-stat-icon blue">✓</div>
+        <span>ĐƯỢC KÍCH HOẠT</span>
+        <strong>{{ stats.active_accounts or 0 }}</strong>
+        <small>Có thể đăng nhập</small>
+    </article>
+
+    <article class="account-stat-card">
+        <div class="account-stat-icon orange">⚑</div>
+        <span>ĐÃ KHÓA</span>
+        <strong>{{ stats.locked_accounts or 0 }}</strong>
+        <small>Không thể đăng nhập</small>
+    </article>
+</div>
+
+<!-- DANH SÁCH VÀ QUẢN LÝ TÀI KHOẢN -->
+<section class="account-panel">
+    <!-- TIÊU ĐỀ BẢNG -->
+    <div class="account-panel-heading">
+        <div>
+            <h2>Danh sách tài khoản</h2>
+            <p>Tìm kiếm, lọc và theo dõi tài khoản người dùng.</p>
+        </div>
+        <span class="account-total-badge">
+            Tổng số: {{ stats.total_accounts or 0 }} tài khoản
+        </span>
+    </div>
+
+    <!-- FORM TÌM KIẾM VÀ LỌC -->
+    <form method="GET" action="{{ url_for('admin.accounts') }}" class="account-filter-form">
+        <div class="account-search">
+            <span aria-hidden="true">⌕</span>
+            <input
+                type="search"
+                name="q"
+                value="{{ keyword }}"
+                placeholder="Tìm theo họ tên hoặc email..."
+                aria-label="Tìm kiếm tài khoản"
+            >
+        </div>
+
+        <!-- LỌC THEO VAI TRÒ -->
+        <div class="account-filter-group">
+            <label for="roleFilter">Vai trò</label>
+            <select id="roleFilter" name="role">
+                <option value="" {% if not role_filter %}selected{% endif %}>
+                    Tất cả vai trò
+                </option>
+                {% for role in roles %}
+                    <option value="{{ role.role_name }}" {% if role_filter == role.role_name %}selected{% endif %}>
+                        {{
+                            {
+                                'ADMIN': 'Quản trị viên',
+                                'LECTURER': 'Giáo viên',
+                                'LEARNER': 'Người học'
+                            }.get(role.role_name, role.role_name)
+                        }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- LỌC THEO TRẠNG THÁI -->
+        <div class="account-filter-group">
+            <label for="statusFilter">Trạng thái</label>
+            <select id="statusFilter" name="status">
+                <option value="" {% if not status_filter %}selected{% endif %}>
+                    Tất cả trạng thái
+                </option>
+                <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>
+                    Được kích hoạt
+                </option>
+                <option value="LOCKED" {% if status_filter == 'LOCKED' %}selected{% endif %}>
+                    Đã khóa
+                </option>
+                <option value="DEACTIVATED" {% if status_filter == 'DEACTIVATED' %}selected{% endif %}>
+                    Ngừng hoạt động
+                </option>
+            </select>
+        </div>
+
+        <button type="submit" class="account-filter-button">Tìm kiếm</button>
+        <a href="{{ url_for('admin.accounts') }}" class="account-reset-button">Đặt lại</a>
+    </form>
+
+    <!-- BẢNG DANH SÁCH TÀI KHOẢN -->
+    {% if accounts %}
+        <div class="account-table-wrapper">
+            <table class="account-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>HỌ TÊN VÀ EMAIL</th>
+                        <th>VAI TRÒ</th>
+                        <th>NGÀY ĐĂNG KÝ</th>
+                        <th>TRẠNG THÁI</th>
+                        <th>THAO TÁC</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for account in accounts %}
+                        <tr>
+                            <!-- MÃ TÀI KHOẢN -->
+                            <td>#{{ account.user_id }}</td>
+
+                            <!-- THÔNG TIN NGƯỜI DÙNG -->
+                            <td>
+                                <div class="account-person">
+                                    <div class="account-avatar">
+                                        {{ account.full_name[:1]|upper }}
+                                    </div>
+                                    <div class="account-person-info">
+                                        <strong>{{ account.full_name }}</strong>
+                                        <span>{{ account.email }}</span>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <!-- VAI TRÒ -->
+                            <td>
+                                <span class="account-role role-{{ account.role_name|lower }}">
+                                    {{
+                                        {
+                                            'ADMIN': 'Quản trị viên',
+                                            'LECTURER': 'Giáo viên',
+                                            'LEARNER': 'Người học'
+                                        }.get(account.role_name, account.role_name)
+                                    }}
+                                </span>
+                            </td>
+
+                            <!-- NGÀY ĐĂNG KÝ -->
+                            <td>
+                                {{
+                                    account.registered_at.strftime('%d/%m/%Y')
+                                    if account.registered_at else '—'
+                                }}
+                            </td>
+
+                            <!-- TRẠNG THÁI TÀI KHOẢN -->
+                            <td>
+                                {% if account.account_status == 'ACTIVE' %}
+                                    <span class="account-status active">
+                                        <i></i>Được kích hoạt
+                                    </span>
+                                {% elif account.account_status == 'LOCKED' %}
+                                    <span class="account-status locked">
+                                        <i></i>Đã khóa
+                                    </span>
+                                {% else %}
+                                    <span class="account-status deactivated">
+                                        <i></i>Ngừng hoạt động
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- CÁC THAO TÁC QUẢN LÝ -->
+                            <td>
+                                <div class="account-row-actions">
+                                    <!-- MỞ TRANG CHI TIẾT -->
+                                    <a
+                                        href="{{ url_for('admin.account_detail', user_id=account.user_id) }}"
+                                        class="account-view-button"
+                                    >
+                                        Chi tiết
+                                    </a>
+
+                                    {% if account.account_status == 'ACTIVE' %}
+                                        {% if account.user_id != current_user.user_id %}
+                                            <!-- KHÓA TÀI KHOẢN ĐANG ĐƯỢC KÍCH HOẠT -->
+                                            <form
+                                                method="POST"
+                                                action="{{ url_for('admin.toggle_account_status', user_id=account.user_id) }}"
+                                                class="account-action-form"
+                                                data-confirm="Bạn có chắc chắn muốn khóa tài khoản {{ account.full_name }} không?"
+                                            >
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                                <input type="hidden" name="return_to" value="list">
+                                                <button type="submit" class="account-action-button lock">
+                                                    Khóa
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <span class="account-self-label">Tài khoản của bạn</span>
+                                        {% endif %}
+
+                                    {% elif account.account_status == 'LOCKED' %}
+                                        <!-- MỞ KHÓA TÀI KHOẢN -->
+                                        <form
+                                            method="POST"
+                                            action="{{ url_for('admin.toggle_account_status', user_id=account.user_id) }}"
+                                            class="account-action-form"
+                                            data-confirm="Bạn có chắc chắn muốn mở khóa tài khoản {{ account.full_name }} không?"
+                                        >
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="return_to" value="list">
+                                            <button type="submit" class="account-action-button unlock">
+                                                Mở khóa
+                                            </button>
+                                        </form>
+                                    {% else %}
+                                        <span class="account-self-label">Đã vô hiệu hóa</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <!-- THÔNG BÁO KHI KHÔNG CÓ TÀI KHOẢN PHÙ HỢP -->
+        <div class="account-empty-state">
+            <div class="account-empty-icon">♙</div>
+            <strong>Không tìm thấy tài khoản</strong>
+            <p>Không có tài khoản phù hợp với điều kiện tìm kiếm hoặc bộ lọc hiện tại.</p>
+            <a href="{{ url_for('admin.accounts') }}">Xóa bộ lọc và xem lại</a>
+        </div>
+    {% endif %}
+
+    <!-- PHÂN TRANG -->
+    <div class="account-pagination">
+        <div class="account-pagination-info">
+            Hiển thị
+            <strong>{{ start_number }}–{{ end_number }}</strong>
+            trong tổng số
+            <strong>{{ total_filtered }}</strong>
+            tài khoản
+        </div>
+
+        {% if total_pages > 1 %}
+            <div class="account-pagination-actions">
+                {% if page > 1 %}
+                    <a
+                        href="{{ url_for('admin.accounts', q=keyword, role=role_filter, status=status_filter, page=page - 1) }}"
+                        class="account-page-button"
+                    >
+                        ← Trước
+                    </a>
+                {% else %}
+                    <button class="account-page-button" disabled>← Trước</button>
+                {% endif %}
+
+                <span class="account-current-page">{{ page }}</span>
+
+                {% if page < total_pages %}
+                    <a
+                        href="{{ url_for('admin.accounts', q=keyword, role=role_filter, status=status_filter, page=page + 1) }}"
+                        class="account-page-button"
+                    >
+                        Tiếp →
+                    </a>
+                {% else %}
+                    <button class="account-page-button" disabled>Tiếp →</button>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,92 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}{{ form_title }} | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-language-form.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading language-form-heading">
+    <div>
+        <span class="admin-eyebrow">LANGUAGE MANAGEMENT</span>
+        <h1>{{ form_title }}</h1>
+        <p>Nhập thông tin ngôn ngữ được hỗ trợ trên hệ thống.</p>
+    </div>
+</div>
+
+<section class="language-form-panel">
+    <div class="language-form-panel-heading">
+        <div class="language-form-heading-icon">▤</div>
+        <div>
+            <h2>Thông tin ngôn ngữ</h2>
+            <p>Các trường có dấu * là bắt buộc.</p>
+        </div>
+    </div>
+
+    <form method="POST"
+          action="{% if language %}{{ url_for('admin.edit_language', language_id=language.language_id) }}{% else %}{{ url_for('admin.create_language') }}{% endif %}"
+          class="language-form">
+
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="language-form-field">
+            <label for="language_name">Tên ngôn ngữ <span>*</span></label>
+            <input type="text"
+                   id="language_name"
+                   name="language_name"
+                   value="{{ language.language_name if language else '' }}"
+                   maxlength="100"
+                   placeholder="Ví dụ: English"
+                   required>
+            <small>Tên hiển thị của ngôn ngữ trong hệ thống.</small>
+        </div>
+
+        <div class="language-form-field">
+            <label for="language_code">Mã ngôn ngữ <span>*</span></label>
+            <input type="text"
+                   id="language_code"
+                   name="language_code"
+                   value="{{ language.language_code if language else '' }}"
+                   minlength="2"
+                   maxlength="10"
+                   pattern="[a-zA-Z0-9-]{2,10}"
+                   placeholder="Ví dụ: en"
+                   required>
+            <small>Dùng chữ cái, chữ số hoặc dấu gạch ngang; hệ thống sẽ chuyển mã về chữ thường.</small>
+        </div>
+
+        <div class="language-form-field full-width">
+            <label for="description">Mô tả</label>
+            <textarea id="description"
+                      name="description"
+                      rows="5"
+                      placeholder="Nhập mô tả cho ngôn ngữ...">{{ language.description if language and language.description else '' }}</textarea>
+            <small>Không bắt buộc. Có thể để trống nếu chưa có mô tả.</small>
+        </div>
+
+        {% if language %}
+        <div class="language-form-current-status full-width">
+            <span>Trạng thái hiện tại</span>
+            {% if language.status == 'ACTIVE' %}
+                <span class="language-status active"><i></i> Đang hoạt động</span>
+            {% else %}
+                <span class="language-status inactive"><i></i> Ngừng hoạt động</span>
+            {% endif %}
+            <small>Trạng thái được thay đổi tại trang danh sách ngôn ngữ.</small>
+        </div>
+        {% endif %}
+
+        <div class="language-form-actions full-width">
+            <a href="{{ url_for('admin.languages') }}" class="language-form-cancel">Hủy</a>
+            <button type="submit" class="language-form-submit">
+                {% if language %}Lưu thay đổi{% else %}＋ Thêm ngôn ngữ{% endif %}
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

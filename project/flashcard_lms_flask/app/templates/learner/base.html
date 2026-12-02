@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Khu vực người học | Flashcard LMS{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/learner/learner.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body class="learner-body">
+<div class="learner-shell">
+    <header class="learner-topbar">
+        <a class="learner-brand" href="{{ url_for('learner.dashboard') }}">
+            <span class="learner-brand-mark">F</span>
+            <span>
+                <strong>Flashcard LMS</strong>
+                <small>KHU VỰC NGƯỜI HỌC</small>
+            </span>
+        </a>
+        <nav class="learner-main-nav" aria-label="Điều hướng chính">
+            <a href="{{ url_for('learner.dashboard') }}"
+               class="{% if request.endpoint == 'learner.dashboard' %}active{% endif %}">
+                Thư viện Flashcard
+            </a>
+            <a href="{{ url_for('learner.dashboard') }}#learning">Học tập</a>
+        </nav>
+        <div class="learner-account">
+            <span class="learner-account-name">{{ current_user.full_name }}</span>
+            <span class="learner-avatar">{{ current_user.full_name[:1]|upper }}</span>
+            <form method="POST" action="{{ url_for('auth.logout') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="learner-logout">Đăng xuất</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="learner-main">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="learner-flashes">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% block learner_content %}{% endblock %}
+    </main>
+
+    <footer class="learner-footer">
+        <span>Flashcard LMS</span>
+        <span>Học từ vựng theo cách của bạn</span>
+    </footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

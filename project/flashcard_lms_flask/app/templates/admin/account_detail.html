@@ -1,0 +1,233 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Chi tiết tài khoản | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-account-detail.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-account-actions.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Chi tiết tài khoản{% endblock %}
+
+{% block content %}
+<!-- TIÊU ĐỀ TRANG -->
+<div class="admin-page-heading">
+    <span class="admin-eyebrow">ACCOUNT DETAILS</span>
+    <h1>Chi tiết tài khoản</h1>
+    <p>Xem thông tin và tình trạng tài khoản người dùng.</p>
+</div>
+
+<!-- NÚT QUAY LẠI DANH SÁCH -->
+<a href="{{ url_for('admin.accounts') }}" class="account-detail-back">
+    <span aria-hidden="true">←</span>
+    Quay lại danh sách tài khoản
+</a>
+
+<!-- THÔNG TIN TỔNG QUAN TÀI KHOẢN -->
+<section class="account-detail-profile">
+    <!-- ẢNH ĐẠI DIỆN DẠNG CHỮ CÁI ĐẦU -->
+    <div class="account-detail-avatar">
+        {{ account.full_name[:1]|upper }}
+    </div>
+
+    <!-- HỌ TÊN, EMAIL VÀ TRẠNG THÁI -->
+    <div class="account-detail-identity">
+        <h2>{{ account.full_name }}</h2>
+        <p>{{ account.email }}</p>
+
+        <div class="account-detail-tags">
+            <span class="account-role role-{{ account.role_name|lower }}">
+                {{
+                    {
+                        'ADMIN': 'Quản trị viên',
+                        'LECTURER': 'Giáo viên',
+                        'LEARNER': 'Người học'
+                    }.get(account.role_name, account.role_name)
+                }}
+            </span>
+
+            {% if account.account_status == 'ACTIVE' %}
+                <span class="account-status active">
+                    <i></i>
+                    Được kích hoạt
+                </span>
+            {% elif account.account_status == 'LOCKED' %}
+                <span class="account-status locked">
+                    <i></i>
+                    Đã khóa
+                </span>
+            {% else %}
+                <span class="account-status deactivated">
+                    <i></i>
+                    Đã vô hiệu hóa
+                </span>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- MÃ TÀI KHOẢN -->
+    <div class="account-detail-id">
+        <span>MÃ TÀI KHOẢN</span>
+        <strong>#{{ account.user_id }}</strong>
+    </div>
+</section>
+
+<!-- KHU VỰC THAO TÁC QUẢN LÝ TÀI KHOẢN -->
+<section class="account-management-actions">
+    <div class="account-management-heading">
+        <h2>Thao tác quản lý tài khoản</h2>
+        <p>Thay đổi trạng thái sử dụng tài khoản trong hệ thống.</p>
+    </div>
+
+    <div class="account-management-content">
+        {% if account.account_status == 'ACTIVE' %}
+
+            {% if account.user_id != current_user.user_id %}
+                <!-- BIỂU MẪU KHÓA TÀI KHOẢN -->
+                <form
+                    method="POST"
+                    action="{{ url_for('admin.toggle_account_status', user_id=account.user_id) }}"
+                    data-confirm="Bạn có chắc chắn muốn khóa tài khoản {{ account.full_name }} không? Người dùng sẽ không thể tiếp tục sử dụng hệ thống."
+                >
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" name="return_to" value="detail">
+
+                    <button type="submit" class="account-action-button lock">
+                        Khóa tài khoản
+                    </button>
+                </form>
+            {% else %}
+                <!-- KHÔNG CHO ADMIN TỰ KHÓA TÀI KHOẢN -->
+                <p class="account-action-notice">
+                    Đây là tài khoản Admin đang đăng nhập. Bạn không thể tự khóa tài khoản này.
+                </p>
+            {% endif %}
+
+        {% elif account.account_status == 'LOCKED' %}
+
+            <!-- BIỂU MẪU MỞ KHÓA TÀI KHOẢN -->
+            <form
+                method="POST"
+                action="{{ url_for('admin.toggle_account_status', user_id=account.user_id) }}"
+                data-confirm="Bạn có chắc chắn muốn mở khóa tài khoản {{ account.full_name }} không? Người dùng sẽ có thể đăng nhập lại."
+            >
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="return_to" value="detail">
+
+                <button type="submit" class="account-action-button unlock">
+                    Mở khóa tài khoản
+                </button>
+            </form>
+
+        {% elif account.account_status == 'DEACTIVATED' %}
+
+            <!-- TÀI KHOẢN ĐÃ VÔ HIỆU HÓA -->
+            <p class="account-action-notice">
+                Tài khoản đã bị vô hiệu hóa. Không thể sử dụng thao tác khóa/mở khóa thông thường.
+            </p>
+
+        {% else %}
+
+            <p class="account-action-notice">
+                Trạng thái tài khoản chưa được xác định. Vui lòng kiểm tra lại dữ liệu.
+            </p>
+
+        {% endif %}
+    </div>
+</section>
+
+<!-- THÔNG TIN CHI TIẾT TÀI KHOẢN -->
+<section class="account-detail-panel">
+    <div class="account-detail-panel-heading">
+        <div>
+            <h2>Thông tin tài khoản</h2>
+            <p>Thông tin cơ bản được lưu trong hệ thống.</p>
+        </div>
+    </div>
+
+    <div class="account-detail-grid">
+        <!-- MÃ TÀI KHOẢN -->
+        <div class="account-detail-item">
+            <span>Mã tài khoản</span>
+            <strong>#{{ account.user_id }}</strong>
+        </div>
+
+        <!-- HỌ VÀ TÊN -->
+        <div class="account-detail-item">
+            <span>Họ và tên</span>
+            <strong>{{ account.full_name }}</strong>
+        </div>
+
+        <!-- EMAIL -->
+        <div class="account-detail-item">
+            <span>Email đăng nhập</span>
+            <strong>{{ account.email }}</strong>
+        </div>
+
+        <!-- VAI TRÒ -->
+        <div class="account-detail-item">
+            <span>Vai trò</span>
+            <strong>
+                {{
+                    {
+                        'ADMIN': 'Quản trị viên',
+                        'LECTURER': 'Giáo viên',
+                        'LEARNER': 'Người học'
+                    }.get(account.role_name, account.role_name)
+                }}
+            </strong>
+        </div>
+
+        <!-- TRẠNG THÁI TÀI KHOẢN -->
+        <div class="account-detail-item">
+            <span>Trạng thái tài khoản</span>
+            <strong>
+                {{
+                    {
+                        'ACTIVE': 'Được kích hoạt',
+                        'LOCKED': 'Đã khóa',
+                        'DEACTIVATED': 'Đã vô hiệu hóa'
+                    }.get(account.account_status, account.account_status)
+                }}
+            </strong>
+        </div>
+
+        <!-- NGÀY ĐĂNG KÝ -->
+        <div class="account-detail-item">
+            <span>Ngày đăng ký</span>
+            <strong>
+                {{ account.registered_at.strftime('%d/%m/%Y %H:%M') if account.registered_at else '—' }}
+            </strong>
+        </div>
+
+        <!-- THỜI GIAN CẬP NHẬT -->
+        <div class="account-detail-item">
+            <span>Cập nhật gần nhất</span>
+            <strong>
+                {{ account.updated_at.strftime('%d/%m/%Y %H:%M') if account.updated_at else 'Chưa cập nhật' }}
+            </strong>
+        </div>
+
+        <!-- MÔ TẢ VAI TRÒ -->
+        <div class="account-detail-item">
+            <span>Mô tả vai trò</span>
+            <strong>{{ account.role_description or 'Không có mô tả' }}</strong>
+        </div>
+    </div>
+</section>
+
+<!-- GIẢI THÍCH TRẠNG THÁI TÀI KHOẢN -->
+<section class="account-detail-note">
+    <div class="account-detail-note-icon">i</div>
+    <div>
+        <strong>Lưu ý về trạng thái tài khoản</strong>
+        <p>
+            Trạng thái hiện tại cho biết tài khoản có được phép đăng nhập hay không.
+            Trạng thái trực tuyến Online/Offline là thông tin riêng và chưa được triển khai
+            trong phiên bản này.
+        </p>
+    </div>
+</section>
+{% endblock %}

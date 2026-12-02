@@ -1,0 +1,174 @@
+
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý ngôn ngữ | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-languages.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Quản lý ngôn ngữ{% endblock %}
+
+{% block content %}
+<div class="admin-page-heading language-page-heading">
+    <div>
+        <span class="admin-eyebrow">LANGUAGE MANAGEMENT</span>
+        <h1>Quản lý ngôn ngữ</h1>
+        <p>Quản lý danh sách ngôn ngữ được hỗ trợ trên hệ thống Flashcard LMS.</p>
+    </div>
+    <a href="{{ url_for('admin.create_language') }}" class="language-add-button">
+        <span>＋</span> Thêm ngôn ngữ
+    </a>
+</div>
+
+<!-- THỐNG KÊ NGÔN NGỮ -->
+<div class="language-stats-grid">
+    <article class="language-stat-card">
+        <div class="language-stat-icon green">▤</div>
+        <span>TỔNG NGÔN NGỮ</span>
+        <strong>{{ stats.total_languages or 0 }}</strong>
+        <small>Ngôn ngữ trong hệ thống</small>
+    </article>
+    <article class="language-stat-card">
+        <div class="language-stat-icon blue">✓</div>
+        <span>ĐANG HOẠT ĐỘNG</span>
+        <strong>{{ stats.active_languages or 0 }}</strong>
+        <small>Được phép sử dụng</small>
+    </article>
+    <article class="language-stat-card">
+        <div class="language-stat-icon orange">Ⅱ</div>
+        <span>NGỪNG HOẠT ĐỘNG</span>
+        <strong>{{ stats.inactive_languages or 0 }}</strong>
+        <small>Đang tạm ngưng sử dụng</small>
+    </article>
+</div>
+
+<section class="language-panel">
+    <div class="language-panel-heading">
+        <div>
+            <h2>Danh sách ngôn ngữ</h2>
+            <p>Tìm kiếm, theo dõi và quản lý các ngôn ngữ của hệ thống.</p>
+        </div>
+        <span class="language-total-badge">Tổng số: {{ stats.total_languages }} ngôn ngữ</span>
+    </div>
+
+    <!-- TÌM KIẾM VÀ LỌC -->
+    <form method="GET" action="{{ url_for('admin.languages') }}" class="language-filter-form">
+        <div class="language-search">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" name="q" value="{{ keyword }}" placeholder="Tìm tên hoặc mã ngôn ngữ..." aria-label="Tìm ngôn ngữ">
+        </div>
+
+        <div class="language-filter-group">
+            <label for="languageStatus">Trạng thái</label>
+            <select name="status" id="languageStatus">
+                <option value="" {% if not status_filter %}selected{% endif %}>Tất cả trạng thái</option>
+                <option value="ACTIVE" {% if status_filter == 'ACTIVE' %}selected{% endif %}>Đang hoạt động</option>
+                <option value="INACTIVE" {% if status_filter == 'INACTIVE' %}selected{% endif %}>Ngừng hoạt động</option>
+            </select>
+        </div>
+
+        <button type="submit" class="language-filter-button">Tìm kiếm</button>
+        <a href="{{ url_for('admin.languages') }}" class="language-reset-button">Đặt lại</a>
+    </form>
+
+    <!-- BẢNG NGÔN NGỮ -->
+    {% if languages %}
+    <div class="language-table-wrapper">
+        <table class="language-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>NGÔN NGỮ</th>
+                    <th>MÃ NGÔN NGỮ</th>
+                    <th>MÔ TẢ</th>
+                    <th>NGÀY TẠO</th>
+                    <th>TRẠNG THÁI</th>
+                    <th>THAO TÁC</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for language in languages %}
+                <tr>
+                    <td>#{{ language.language_id }}</td>
+                    <td>
+                        <div class="language-name-cell">
+                            <span class="language-symbol">{{ language.language_code[:2]|upper }}</span>
+                            <strong>{{ language.language_name }}</strong>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="language-code-badge">{{ language.language_code }}</span>
+                    </td>
+                    <td class="language-description">
+                        {{ language.description or 'Chưa có mô tả' }}
+                    </td>
+                    <td>
+                        {{ language.created_at.strftime('%d/%m/%Y') if language.created_at else '—' }}
+                    </td>
+                    <td>
+                        {% if language.status == 'ACTIVE' %}
+                            <span class="language-status active"><i></i> Đang hoạt động</span>
+                        {% else %}
+                            <span class="language-status inactive"><i></i> Ngừng hoạt động</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="language-row-actions">
+                            <a href="{{ url_for('admin.edit_language', language_id=language.language_id) }}" class="language-action-button edit">
+                                Sửa
+                            </a>
+                            <form method="POST"
+                                  action="{{ url_for('admin.toggle_language_status', language_id=language.language_id) }}"
+                                  data-confirm="{% if language.status == 'ACTIVE' %}Bạn có chắc muốn ngừng hoạt động ngôn ngữ {{ language.language_name }} không?{% else %}Bạn có chắc muốn kích hoạt ngôn ngữ {{ language.language_name }} không?{% endif %}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                {% if language.status == 'ACTIVE' %}
+                                    <button type="submit" class="language-action-button deactivate">Ngừng hoạt động</button>
+                                {% else %}
+                                    <button type="submit" class="language-action-button activate">Kích hoạt</button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="language-empty-state">
+        <div class="language-empty-icon">▤</div>
+        <strong>Chưa tìm thấy ngôn ngữ</strong>
+        <p>Không có ngôn ngữ phù hợp với từ khóa hoặc bộ lọc hiện tại.</p>
+        <a href="{{ url_for('admin.languages') }}">Xóa bộ lọc và xem lại</a>
+    </div>
+    {% endif %}
+
+    <!-- PHÂN TRANG -->
+    <div class="language-pagination">
+        <div>
+            Hiển thị <strong>{{ start_number }}–{{ end_number }}</strong>
+            trong tổng số <strong>{{ total_filtered }}</strong> ngôn ngữ
+        </div>
+
+        {% if total_pages > 1 %}
+        <div class="language-pagination-actions">
+            {% if page > 1 %}
+                <a class="language-page-button" href="{{ url_for('admin.languages', q=keyword, status=status_filter, page=page - 1) }}">← Trước</a>
+            {% else %}
+                <button class="language-page-button" disabled>← Trước</button>
+            {% endif %}
+
+            <span class="language-current-page">{{ page }} / {{ total_pages }}</span>
+
+            {% if page < total_pages %}
+                <a class="language-page-button" href="{{ url_for('admin.languages', q=keyword, status=status_filter, page=page + 1) }}">Tiếp →</a>
+            {% else %}
+                <button class="language-page-button" disabled>Tiếp →</button>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
