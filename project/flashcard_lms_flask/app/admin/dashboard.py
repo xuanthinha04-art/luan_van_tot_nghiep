@@ -61,7 +61,20 @@ def dashboard():
                 (SELECT COUNT(*)
                  FROM topics
                  WHERE status = 'ACTIVE')
-                 AS active_topics
+                 AS active_topics,
+
+                -- Tổng số bài học trong hệ thống
+                (SELECT COUNT(*)
+                 FROM lessons)
+                 AS total_lessons,
+
+                -- Tổng doanh thu từ các giao dịch AI thành công
+                (SELECT COALESCE(SUM(p.amount), 0)
+                 FROM payments p
+                 WHERE p.status = 'SUCCESS'
+                   AND p.paid_at IS NOT NULL
+                   AND p.currency_code = 'VND')
+                 AS total_revenue_vnd
         """)
     ).mappings().one()
 

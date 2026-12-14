@@ -1,0 +1,475 @@
+{% extends "learner/base.html" %}
+
+{% block title %}
+    Ngôn ngữ và chủ đề học tập | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/learner/learning-languages.css') }}">
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="learning-languages-page">
+
+    <!-- TIÊU ĐỀ TRANG -->
+    <header class="learning-page-header">
+
+        <div class="learning-page-heading">
+
+            <!-- BREADCRUMB -->
+            <nav class="learning-breadcrumb"
+                 aria-label="Điều hướng">
+
+                <a href="{{ url_for('learner.dashboard') }}">
+                    Trang chủ
+                </a>
+
+                <span>/</span>
+
+                <span aria-current="page">
+                    Ngôn ngữ và chủ đề học tập
+                </span>
+
+            </nav>
+
+            <span class="learner-eyebrow">
+                UC03 · CÁ NHÂN HÓA LỘ TRÌNH HỌC TẬP
+            </span>
+
+            <h1>Ngôn ngữ và chủ đề học tập</h1>
+
+            <p>
+                Chọn ngôn ngữ và những chủ đề phù hợp để
+                cá nhân hóa quá trình học Flashcard của bạn.
+            </p>
+
+        </div>
+
+        <!-- TRẠNG THÁI ĐỒNG BỘ -->
+        <div class="learning-sync-status">
+
+            <span class="learning-sync-icon">✓</span>
+            <div>
+                <strong>Trạng thái đồng bộ</strong>
+                <small>Tự động lưu vào hồ sơ học tập</small>
+            </div>
+        </div>
+    </header>
+    <!-- THÔNG BÁO NGHIỆP VỤ -->
+    <div class="learning-info-banner">
+        <span class="learning-info-icon">ⓘ</span>
+        <p>
+            <strong>Thông báo:</strong>
+            Lựa chọn ngôn ngữ và chủ đề của bạn sẽ được
+            lưu vào hồ sơ học tập để cá nhân hóa nội dung
+            Flashcard và lộ trình ôn tập.
+        </p>
+    </div>
+
+    <!-- =========================================
+        1. NGÔN NGỮ NGƯỜI HỌC ĐÃ ĐĂNG KÝ
+    ========================================= -->
+    <section class="learning-section">
+        <div class="learning-section-heading">
+            <div>
+                <span class="learner-eyebrow">
+                    MY LEARNING LANGUAGES
+                </span>
+                <h2>Ngôn ngữ của tôi</h2>
+                <p>
+                    Quản lý các ngôn ngữ bạn đã đăng ký học.
+                    Bạn có thể chuyển đổi ngôn ngữ bất cứ lúc nào.
+                </p>
+            </div>
+        </div>
+        {% if my_languages %}
+            <div class="learning-language-grid">
+                {% for language in my_languages %}
+                    <article class="learning-language-card
+                        {% if language.is_current %}is-current{% endif %}">
+                        <!-- THÔNG TIN NGÔN NGỮ -->
+                        <div class="learning-language-card-header">
+                            <div class="learning-language-symbol">
+                                {{ language.language_code|upper }}
+                            </div>
+                            {% if language.language_status != 'ACTIVE' %}
+                                <span class="learning-status inactive">
+                                    Đã ngừng cung cấp
+                                </span>
+                            {% elif language.is_current %}
+                                <span class="learning-status current">
+                                    Đang chọn
+                                </span>
+                            {% else %}
+                                <span class="learning-status registered">
+                                    Đã đăng ký
+                                </span>
+                            {% endif %}
+                        </div>
+                        <!-- TÊN VÀ MÔ TẢ NGÔN NGỮ -->
+                        <h3>{{ language.language_name }}</h3>
+                        <p class="learning-language-description">
+                            {{ language.description or
+                            'Ngôn ngữ học tập của bạn trong Flashcard LMS.' }}
+                        </p>
+                        <!-- CHỦ ĐỀ ĐÃ CHỌN -->
+                        <div class="learning-selected-topic">
+                            <span>Chủ đề đã chọn:</span>
+                            {% if language.selected_topic_name %}
+                                <strong>
+                                    {{ language.selected_topic_name }}
+                                </strong>
+                                {% if language.selected_topic_status != 'ACTIVE' %}
+                                    <small class="learning-warning">
+                                        Chủ đề này đã ngừng hoạt động.
+                                        Vui lòng chọn chủ đề khác.
+                                    </small>
+                                {% endif %}
+                            {% else %}
+                                <strong>Chưa chọn chủ đề</strong>
+                            {% endif %}
+                        </div>
+                        <!-- CHUYỂN NGÔN NGỮ HIỆN TẠI -->
+                        <div class="learning-language-card-footer">
+                            {% if language.language_status == 'ACTIVE'
+                                and not language.is_current %}
+                                <form method="POST"
+                                    action="{{ url_for('learner.select_learning_language') }}">
+
+                                    <input type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}">
+
+                                    <input type="hidden"
+                                        name="language_id"
+                                        value="{{ language.language_id }}">
+
+                                    <button type="submit"
+                                            class="learning-button secondary">
+                                        Chọn ngôn ngữ này
+                                    </button>
+                                </form>
+                            {% elif language.language_status == 'ACTIVE'
+                                    and language.is_current %}
+                                <span class="learning-current-label">
+                                    ✓ Ngôn ngữ hiện tại
+                                </span>
+                            {% else %}
+                                <span class="learning-disabled-label">
+                                    Không thể chuyển sang ngôn ngữ này
+                                </span>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="learning-empty-state">
+                <h3>Bạn chưa đăng ký ngôn ngữ nào</h3>
+                <p>
+                    Hãy khám phá các ngôn ngữ bên dưới
+                    và bắt đầu hành trình học tập của bạn.
+                </p>
+            </div>
+        {% endif %}
+    </section>
+
+        <!-- =========================================
+            2. CHỌN CHỦ ĐỀ HỌC TẬP
+        ========================================= -->
+
+        {% if current_language
+            and current_language.language_status == 'ACTIVE' %}
+
+            <section class="learning-section" id="learning-topics">
+
+                <!-- TIÊU ĐỀ -->
+                <div class="learning-section-heading">
+
+                    <div>
+
+                        <span class="learner-eyebrow">
+                            PERSONAL LEARNING TOPICS
+                        </span>
+
+                        <h2>
+                            Chọn chủ đề quan tâm cho
+                            {{ current_language.language_name }}
+                        </h2>
+
+                        <p>
+                            Chọn một chủ đề phù hợp để cá nhân hóa
+                            nội dung học tập của bạn.
+                        </p>
+
+                    </div>
+
+                    <span class="learning-topic-count">
+                        {{ topics_by_language.get(
+                            current_language.language_id, []
+                        )|length }} chủ đề khả dụng
+                    </span>
+
+                </div>
+
+                {% set current_topics =
+                    topics_by_language.get(
+                        current_language.language_id, []
+                    )
+                %}
+
+                {% if current_topics %}
+
+                    <!-- FORM LƯU CHỦ ĐỀ -->
+                    <form method="POST"
+                        action="{{ url_for(
+                            'learner.update_learning_topic',
+                            language_id=current_language.language_id
+                        ) }}"
+                        class="learning-topic-form">
+
+                        <input type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}">
+
+                        <!-- DANH SÁCH CHỦ ĐỀ -->
+                        <div class="learning-topic-grid">
+
+                            {% for topic in current_topics %}
+
+                                <label class="learning-topic-card">
+
+                                    <input type="radio"
+                                        name="topic_id"
+                                        value="{{ topic.topic_id }}"
+                                        {% if current_language.selected_topic_id == topic.topic_id %}
+                                            checked
+                                        {% endif %}>
+
+                                    <span class="learning-topic-check">
+                                        ✓
+                                    </span>
+
+                                    <span class="learning-topic-icon">
+                                        {% if topic.level == 'BEGINNER' %}
+                                            ◈
+                                        {% elif topic.level == 'INTERMEDIATE' %}
+                                            ◆
+                                        {% elif topic.level == 'ADVANCED' %}
+                                            ✦
+                                        {% else %}
+                                            ▤
+                                        {% endif %}
+                                    </span>
+
+                                    <strong class="learning-topic-name">
+                                        {{ topic.topic_name }}
+                                    </strong>
+
+                                    <span class="learning-topic-level">
+
+                                        {% if topic.level %}
+                                            {{ topic.level }}
+                                        {% else %}
+                                            Chủ đề học tập
+                                        {% endif %}
+
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <!-- THÔNG BÁO KHI CHỦ ĐỀ CŨ KHÔNG CÒN ACTIVE -->
+                        {% if current_language.selected_topic_id
+                            and current_language.selected_topic_status != 'ACTIVE' %}
+
+                            <div class="learning-warning-banner">
+
+                                Chủ đề bạn đã chọn trước đó hiện không còn
+                                hoạt động. Hãy chọn một chủ đề ACTIVE khác.
+
+                            </div>
+
+                        {% endif %}
+
+                        <!-- TÓM TẮT VÀ NÚT LƯU -->
+                        <div class="learning-topic-footer">
+
+                            <div class="learning-topic-summary">
+
+                                <strong>
+                                    Chủ đề hiện tại:
+                                </strong>
+
+                                {% if current_language.selected_topic_name
+                                    and current_language.selected_topic_status == 'ACTIVE' %}
+
+                                    {{ current_language.selected_topic_name }}
+
+                                {% else %}
+
+                                    Chưa có chủ đề hợp lệ
+
+                                {% endif %}
+
+                            </div>
+
+                            <button type="submit"
+                                    class="learning-button primary">
+
+                                Lưu lựa chọn
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                {% else %}
+
+                    <div class="learning-empty-state">
+
+                        <h3>Chưa có chủ đề khả dụng</h3>
+
+                        <p>
+                            Hiện tại hệ thống chưa cung cấp chủ đề
+                            đang hoạt động cho ngôn ngữ này.
+                        </p>
+
+                    </div>
+
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+        <!-- =========================================
+            3. THÊM NGÔN NGỮ HỌC TẬP
+        ========================================= -->
+
+        <section class="learning-section" id="available-languages">
+
+            <!-- TIÊU ĐỀ -->
+            <div class="learning-section-heading">
+
+                <div>
+
+                    <span class="learner-eyebrow">
+                        EXPLORE LANGUAGES
+                    </span>
+
+                    <h2>
+                        Thêm ngôn ngữ học tập
+                    </h2>
+
+                    <p>
+                        Khám phá và thêm ngôn ngữ mới vào danh sách
+                        học tập của bạn.
+                    </p>
+
+                </div>
+
+                <span class="learning-topic-count">
+                    {{ available_languages|length }} ngôn ngữ khả dụng
+                </span>
+
+            </div>
+
+            {% if available_languages %}
+
+                <!-- DANH SÁCH NGÔN NGỮ CÓ THỂ THÊM -->
+                <div class="available-language-grid">
+
+                    {% for language in available_languages %}
+
+                        <article class="available-language-card">
+
+                            <!-- THÔNG TIN NGÔN NGỮ -->
+                            <div class="available-language-header">
+
+                                <span class="available-language-symbol">
+                                    {{ language.language_code|upper }}
+                                </span>
+
+                                <span class="available-language-status">
+                                    Có thể thêm
+                                </span>
+
+                            </div>
+
+                            <div class="available-language-info">
+
+                                <h3>
+                                    {{ language.language_name }}
+                                </h3>
+
+                                <p>
+                                    {% if language.description %}
+                                        {{ language.description }}
+                                    {% else %}
+                                        Bắt đầu hành trình học
+                                        {{ language.language_name }} của bạn.
+                                    {% endif %}
+                                </p>
+
+                            </div>
+
+                            <!-- FORM THÊM NGÔN NGỮ -->
+                            <form method="POST"
+                                action="{{ url_for(
+                                    'learner.select_learning_language'
+                                ) }}"
+                                class="available-language-form">
+
+                                <input type="hidden"
+                                    name="csrf_token"
+                                    value="{{ csrf_token() }}">
+
+                                <input type="hidden"
+                                    name="language_id"
+                                    value="{{ language.language_id }}">
+
+                                <button type="submit"
+                                    class="learning-button primary">
+
+                                    + Thêm và bắt đầu học
+
+                                </button>
+
+                            </form>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <!-- KHÔNG CÓ NGÔN NGỮ KHẢ DỤNG -->
+                <div class="learning-empty-state">
+
+                    <h3>
+                        Hiện chưa có ngôn ngữ mới khả dụng
+                    </h3>
+
+                    <p>
+                        Bạn đã thêm các ngôn ngữ hiện được mở
+                        hoặc hệ thống chưa cung cấp ngôn ngữ mới.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,382 @@
+
+/* =========================================
+   LEARNER - COURSE DETAIL AND LESSON PAGES
+========================================= */
+
+.course-page {
+    width: 100%;
+    max-width: 1320px;
+    margin: 0 auto;
+}
+
+/* BREADCRUMB */
+
+.course-page-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+
+    color: #87948b;
+    font-size: 11px;
+}
+
+.course-page-breadcrumb a {
+    color: #42835a;
+    text-decoration: none;
+}
+
+.course-page-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+/* COURSE BANNER */
+
+.course-detail-banner {
+    padding: 30px;
+    margin-bottom: 22px;
+
+    border: 1px solid #e0ebe2;
+    border-radius: 17px;
+
+    background: linear-gradient(120deg, #eaf6ed, #ffffff);
+}
+
+.course-detail-banner h1 {
+    margin: 10px 0;
+
+    color: #294b35;
+    font-size: clamp(24px, 3vw, 32px);
+}
+
+.course-detail-banner p {
+    color: #738278;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.course-detail-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.course-detail-tags span {
+    padding: 6px 10px;
+
+    border-radius: 20px;
+
+    background: #ffffff;
+    color: #47835a;
+
+    font-size: 10px;
+    font-weight: 650;
+}
+
+/* MAIN LAYOUT */
+
+.course-detail-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 20px;
+}
+
+.course-detail-main {
+    min-width: 0;
+}
+
+.course-detail-card,
+.course-enrollment-panel {
+    padding: 22px;
+    margin-bottom: 18px;
+
+    border: 1px solid #e6ece7;
+    border-radius: 14px;
+
+    background: #ffffff;
+}
+
+.course-detail-card h2,
+.course-enrollment-panel h2 {
+    margin: 0 0 16px;
+
+    color: #304d39;
+    font-size: 16px;
+}
+
+/* COURSE INFORMATION */
+
+.course-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.course-info-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.course-info-grid small {
+    color: #89968d;
+    font-size: 10px;
+}
+
+.course-info-grid strong {
+    color: #385b43;
+    font-size: 12px;
+}
+
+/* ENROLLMENT PANEL */
+
+.course-enrollment-panel {
+    position: sticky;
+    top: 22px;
+}
+
+.course-enrollment-panel p {
+    color: #7d8b81;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.course-enrollment-state {
+    display: inline-flex;
+    padding: 7px 11px;
+
+    border-radius: 20px;
+
+    background: #eff3f0;
+    color: #697b6e;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.course-enrollment-state.approved,
+.course-enrollment-state.available {
+    background: #e6f5eb;
+    color: #318053;
+}
+
+.course-enrollment-state.pending {
+    background: #fff4df;
+    color: #a77528;
+}
+
+.course-enrollment-state.rejected {
+    background: #fff0ee;
+    color: #b04f49;
+}
+
+.course-enrollment-primary,
+.course-enrollment-secondary {
+    width: 100%;
+    min-height: 40px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-top: 12px;
+    padding: 10px 13px;
+
+    border: 0;
+    border-radius: 8px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    text-decoration: none;
+
+    cursor: pointer;
+}
+
+.course-enrollment-primary {
+    background: #39845a;
+    color: #ffffff;
+}
+
+.course-enrollment-primary:hover {
+    background: #2e704b;
+}
+
+.course-enrollment-secondary {
+    border: 1px solid #dce8de;
+    background: #ffffff;
+    color: #548063;
+}
+
+.course-enrollment-secondary:hover {
+    background: #f3f8f4;
+}
+
+.course-rejection-reason {
+    padding: 10px;
+    border-radius: 8px;
+    background: #fff5f3;
+}
+
+.course-detail-locked-message {
+    color: #859188;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* LESSON LIST */
+
+.course-detail-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.course-detail-section-heading span {
+    color: #8b988e;
+    font-size: 10px;
+}
+
+.course-lesson-list,
+.course-lesson-flashcard-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.course-lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 13px;
+
+    border: 1px solid #edf1ed;
+    border-radius: 10px;
+
+    color: inherit;
+    text-decoration: none;
+
+    transition: background .2s ease, border-color .2s ease;
+}
+
+.course-lesson-item:hover {
+    border-color: #cfe3d3;
+    background: #f6faf6;
+}
+
+.course-lesson-number {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+    flex: 0 0 34px;
+
+    border-radius: 9px;
+
+    background: #e9f5ec;
+    color: #39845a;
+
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.course-lesson-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.course-lesson-info strong {
+    display: block;
+    color: #36523d;
+    font-size: 12px;
+}
+
+.course-lesson-info small {
+    display: block;
+    margin-top: 4px;
+
+    color: #8a968d;
+    font-size: 10px;
+}
+
+.course-lesson-arrow {
+    color: #43865b;
+}
+
+/* LESSON CONTENT */
+
+.course-theory-content {
+    color: #56685b;
+    font-size: 13px;
+    line-height: 1.9;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* FLASHCARD SETS IN LESSON */
+
+.course-lesson-flashcard {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+
+    padding: 15px;
+
+    border: 1px solid #e9eee9;
+    border-radius: 11px;
+}
+
+.course-lesson-flashcard-info {
+    min-width: 0;
+}
+
+.course-lesson-flashcard h3 {
+    margin: 0 0 6px;
+
+    color: #38563f;
+    font-size: 13px;
+}
+
+.course-lesson-flashcard p,
+.course-lesson-flashcard small {
+    color: #849087;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .course-detail-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .course-enrollment-panel {
+        position: static;
+    }
+}
+
+@media (max-width: 620px) {
+    .course-detail-banner,
+    .course-detail-card,
+    .course-enrollment-panel {
+        padding: 17px;
+    }
+
+    .course-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .course-lesson-flashcard {
+        align-items: stretch;
+        flex-direction: column;
+    }
+}

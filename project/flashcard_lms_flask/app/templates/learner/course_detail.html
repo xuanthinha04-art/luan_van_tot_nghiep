@@ -1,0 +1,315 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+{{ course.course_name }} | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+<link
+    rel="stylesheet"
+    href="{{ url_for(
+        'static',
+        filename='css/learner/course-pages.css'
+    ) }}"
+>
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="course-page">
+
+    <!-- ĐƯỜNG DẪN ĐIỀU HƯỚNG -->
+    <nav class="course-page-breadcrumb" aria-label="Breadcrumb">
+
+        <a href="{{ url_for('learner.dashboard') }}">
+            Tổng quan
+        </a>
+
+        <span>›</span>
+
+        <a href="{{ url_for('learner.discover_courses') }}">
+            Khám phá khóa học
+        </a>
+
+        <span>›</span>
+        <span>{{ course.course_name }}</span>
+
+    </nav>
+
+    <!-- THÔNG TIN CHÍNH CỦA KHÓA HỌC -->
+    <header class="course-detail-banner">
+
+        <span class="learner-eyebrow">
+            COURSE INFORMATION
+        </span>
+
+        <h1>{{ course.course_name }}</h1>
+
+        <p>
+            {{ course.description or 'Khóa học chưa có mô tả.' }}
+        </p>
+
+        <div class="course-detail-tags">
+
+            <span>{{ course.language_name }}</span>
+
+            {% if course.topic_name %}
+                <span>{{ course.topic_name }}</span>
+            {% endif %}
+
+            <span>Đã xuất bản</span>
+
+        </div>
+
+    </header>
+
+    <div class="course-detail-layout">
+
+        <!-- CỘT THÔNG TIN VÀ BÀI HỌC -->
+        <main class="course-detail-main">
+
+            <section class="course-detail-card">
+
+                <h2>Thông tin khóa học</h2>
+
+                <div class="course-info-grid">
+
+                    <div>
+                        <small>Giảng viên</small>
+                        <strong>{{ course.lecturer_name }}</strong>
+                    </div>
+
+                    <div>
+                        <small>Bài học đã xuất bản</small>
+                        <strong>{{ course.lesson_count }}</strong>
+                    </div>
+
+                    <div>
+                        <small>Học viên đã tham gia</small>
+                        <strong>{{ course.learner_count }}</strong>
+                    </div>
+
+                    <div>
+                        <small>Ngôn ngữ</small>
+                        <strong>{{ course.language_name }}</strong>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CHỈ HIỂN THỊ BÀI HỌC KHI ĐÃ ĐƯỢC DUYỆT -->
+            {% if course.enrollment_status == 'APPROVED' %}
+
+            <section class="course-detail-card">
+
+                <div class="course-detail-section-heading">
+
+                    <h2>Nội dung bài học</h2>
+
+                    <span>
+                        {{ lessons|length }} bài học
+                    </span>
+
+                </div>
+
+                {% if lessons %}
+
+                <div class="course-lesson-list">
+
+                    {% for lesson in lessons %}
+
+                    <a
+                        class="course-lesson-item"
+                        href="{{ url_for(
+                            'learner.course_lesson_detail',
+                            course_id=course.course_id,
+                            lesson_id=lesson.lesson_id
+                        ) }}"
+                    >
+
+                        <span class="course-lesson-number">
+                            {{ loop.index }}
+                        </span>
+
+                        <span class="course-lesson-info">
+
+                            <strong>
+                                {{ lesson.lesson_name }}
+                            </strong>
+
+                            <small>
+                                {{ lesson.description
+                                    or 'Xem nội dung bài học' }}
+                            </small>
+
+                        </span>
+
+                        <span class="course-lesson-arrow">
+                            →
+                        </span>
+
+                    </a>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+
+                <div class="learner-empty-state">
+                    Khóa học chưa có bài học được xuất bản.
+                </div>
+
+                {% endif %}
+
+            </section>
+
+            {% else %}
+
+            <section class="course-detail-card">
+
+                <h2>Nội dung khóa học</h2>
+
+                <p class="course-detail-locked-message">
+                    Bạn cần được Giảng viên phê duyệt tham gia
+                    trước khi truy cập nội dung bài học và Flashcard.
+                </p>
+
+            </section>
+
+            {% endif %}
+
+        </main>
+
+        <!-- CỘT TRẠNG THÁI ĐĂNG KÝ -->
+        <aside class="course-enrollment-panel">
+
+            <h2>Trạng thái tham gia</h2>
+
+            {% if course.enrollment_status == 'APPROVED' %}
+
+                <span class="course-enrollment-state approved">
+                    ✓ Đã được phê duyệt
+                </span>
+
+                <p>
+                    Bạn đã có quyền truy cập nội dung khóa học.
+                </p>
+
+                <a
+                    href="{{ url_for('learner.my_courses') }}"
+                    class="course-enrollment-primary"
+                >
+                    Khóa học của tôi
+                </a>
+
+            {% elif course.enrollment_status == 'PENDING' %}
+
+                <span class="course-enrollment-state pending">
+                    ◷ Đang chờ duyệt
+                </span>
+
+                <p>
+                    Yêu cầu tham gia đã được gửi.
+                    Vui lòng chờ Giảng viên xét duyệt.
+                </p>
+
+                {% if course.latest_enrollment_id %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'learner.cancel_course_enrollment',
+                        enrollment_id=course.latest_enrollment_id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="course-enrollment-secondary"
+                        onclick="return confirm(
+                            'Bạn có chắc chắn muốn hủy yêu cầu tham gia?'
+                        )"
+                    >
+                        Hủy yêu cầu
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            {% else %}
+
+                {% if course.enrollment_status == 'REJECTED' %}
+
+                    <span class="course-enrollment-state rejected">
+                        Yêu cầu trước đã bị từ chối
+                    </span>
+
+                    {% if course.rejection_reason %}
+
+                    <p class="course-rejection-reason">
+                        Lý do: {{ course.rejection_reason }}
+                    </p>
+
+                    {% endif %}
+
+                {% elif course.enrollment_status == 'CANCELLED' %}
+
+                    <span class="course-enrollment-state">
+                        Yêu cầu trước đã được hủy
+                    </span>
+
+                {% else %}
+
+                    <span class="course-enrollment-state available">
+                        Đang mở đăng ký
+                    </span>
+
+                {% endif %}
+
+                <p>
+                    Gửi yêu cầu tham gia để Giảng viên phê duyệt
+                    và mở quyền truy cập bài học.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'learner.request_course_enrollment',
+                        course_id=course.course_id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="course-enrollment-primary"
+                    >
+                        Đăng ký tham gia
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </aside>
+
+    </div>
+
+</section>
+
+{% endblock %}

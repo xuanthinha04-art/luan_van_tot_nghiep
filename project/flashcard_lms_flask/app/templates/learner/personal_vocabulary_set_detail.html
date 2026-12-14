@@ -1,0 +1,256 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+    {{ flashcard_set.set_name }} | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for( 'static', filename='css/learner/personal-library.css' ) }}">
+
+<!-- CSS dùng chung cho giao diện tạo Flashcard -->
+<link rel="stylesheet" href="{{ url_for( 'static', filename='css/shared/flashcard-editor.css' ) }}">
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="personal-set-detail-page">
+
+    <!-- THÔNG TIN BỘ TỪ -->
+    <header class="personal-set-detail-header">
+
+        <div>
+
+            <a href="{{ url_for('learner.personal_vocabulary_sets') }}"
+               class="personal-set-back-link">
+                ← Quay lại Thư viện
+            </a>
+
+            <span class="learner-eyebrow">
+                MY PERSONAL FLASHCARDS
+            </span>
+
+            <h1>
+                {{ flashcard_set.set_name }}
+            </h1>
+
+            <p>
+                {{ flashcard_set.description
+                   or 'Quản lý và bổ sung các Flashcard của bạn.' }}
+            </p>
+
+            <div class="personal-set-detail-meta">
+
+                <span>
+                    {{ flashcard_set.language_name }}
+                </span>
+
+                <span>·</span>
+
+                <span>
+                    Bộ từ cá nhân
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="personal-set-detail-stat">
+
+            <strong>{{ active_item_count }}</strong>
+
+            <span>Flashcard đang hoạt động</span>
+
+        </div>
+
+    </header>
+
+    <!-- TẠO BÀI LUYỆN TẬP TỪ BỘ FLASHCARD NÀY -->
+    <div class="personal-set-practice-actions">
+
+        {% if active_item_count > 0 %}
+
+            <a
+                href="{{ url_for(
+                    'learner.practice_index',
+                    set_id=flashcard_set.set_id
+                ) }}"
+                class="personal-set-practice-button"
+            >
+                ✎ Tạo bài luyện tập từ bộ này →
+            </a>
+
+        {% else %}
+
+            <button
+                type="button"
+                class="personal-set-practice-button"
+                disabled
+            >
+                Hãy thêm Flashcard trước khi luyện tập
+            </button>
+
+        {% endif %}
+
+    </div>
+
+    <!-- BIỂU MẪU THÊM FLASHCARD -->
+    <section class="personal-item-form-panel">
+
+
+        <form
+            method="POST"
+            enctype="multipart/form-data"
+            action="{{ url_for(
+                'learner.create_personal_vocabulary_item',
+                set_id=flashcard_set.set_id
+            ) }}"
+            class="personal-item-form">
+
+            <!-- CSRF bảo vệ biểu mẫu -->
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <!-- Giao diện nhập Flashcard dùng chung -->
+            {% include "shared/flashcard_editor.html" %}
+
+            <!-- Nút gửi dữ liệu -->
+            <div class="personal-item-form-actions">
+
+                <button
+                    type="submit"
+                    class="personal-form-button primary"
+                >
+                    Lưu Flashcard
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- DANH SÁCH FLASHCARD -->
+    <section class="personal-items-section">
+
+        <div class="personal-items-heading">
+
+            <div>
+                <span class="learner-eyebrow">
+                    YOUR FLASHCARDS
+                </span>
+
+                <h2>Danh sách Flashcard</h2>
+            </div>
+
+            <span class="personal-library-count">
+                {{ items|length }} thẻ
+            </span>
+
+        </div>
+
+        {% if items %}
+
+            <div class="personal-item-grid">
+
+                {% for item in items %}
+
+                    <article class="personal-item-card">
+
+                        <div class="personal-item-card-header">
+
+                            <span class="personal-item-number">
+                                {{ item.display_order }}
+                            </span>
+
+                            {% if item.status == 'ACTIVE' %}
+
+                                <span class="learning-status current">
+                                    Đang hoạt động
+                                </span>
+
+                            {% else %}
+
+                                <span class="learning-status inactive">
+                                    Ngừng hoạt động
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <h3>
+                            {{ item.term }}
+                        </h3>
+
+                        <div class="personal-item-meaning">
+
+                            <strong>Nghĩa</strong>
+
+                            <p>{{ item.meaning }}</p>
+
+                        </div>
+
+                        {% if item.example %}
+
+                            <div class="personal-item-example">
+
+                                <strong>Ví dụ</strong>
+
+                                <p>{{ item.example }}</p>
+
+                            </div>
+
+                        {% endif %}
+
+                        {% if item.image_url %}
+
+                            <a href="{{ item.image_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="personal-item-image-link">
+                                Xem hình ảnh
+                            </a>
+
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="personal-library-empty">
+
+                <div class="personal-library-empty-icon">
+                    +
+                </div>
+
+                <h3>Chưa có Flashcard nào</h3>
+
+                <p>
+                    Hãy thêm Flashcard đầu tiên vào bộ từ này
+                    bằng biểu mẫu phía trên.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<!-- JavaScript dùng chung cho giao diện tạo Flashcard -->
+<script
+    src="{{ url_for( 'static',  filename='js/shared/flashcard-editor.js' ) }}" defer>
+</script>
+{% endblock %}

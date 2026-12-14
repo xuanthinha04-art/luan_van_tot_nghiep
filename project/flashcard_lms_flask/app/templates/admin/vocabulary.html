@@ -1,0 +1,376 @@
+{% extends "admin/base.html" %}
+
+{% block title %}Quản lý Flashcard chung | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin/admin-vocabulary-sets.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}Quản lý Flashcard chung{% endblock %}
+
+{% block content %}
+<div class="vocabulary-page">
+
+    <!-- TIÊU ĐỀ TRANG -->
+    <div class="vocabulary-page-heading">
+        <div>
+            <span class="admin-eyebrow">COMMON FLASHCARDS</span>
+            <h1>Flashcard trong kho từ vựng chung</h1>
+            <p>
+                Quản lý nội dung từng thẻ từ vựng được sử dụng trong hệ thống.
+            </p>
+        </div>
+
+        <a href="{{ url_for( 'admin.create_vocabulary_item',
+            set_id=set_filter or None ) }}" class="vocabulary-primary-button">
+            ＋ Thêm Flashcard
+        </a>
+    </div>
+
+    <!-- THỐNG KÊ -->
+    <section class="vocabulary-stats-grid"
+             aria-label="Thống kê Flashcard">
+
+        <article class="vocabulary-stat-card">
+            <div class="vocabulary-stat-icon green">▤</div>
+            <span>TỔNG FLASHCARD</span>
+            <strong>{{ stats.total_items or 0 }}</strong>
+            <small>Tất cả thẻ thuộc nguồn COMMON</small>
+        </article>
+
+        <article class="vocabulary-stat-card">
+            <div class="vocabulary-stat-icon blue">✓</div>
+            <span>ĐANG HOẠT ĐỘNG</span>
+            <strong>{{ stats.active_items or 0 }}</strong>
+            <small>Có thể cung cấp cho người học</small>
+        </article>
+
+        <article class="vocabulary-stat-card">
+            <div class="vocabulary-stat-icon orange">Ⅱ</div>
+            <span>ĐÃ ẨN</span>
+            <strong>{{ stats.inactive_items or 0 }}</strong>
+            <small>Được lưu trữ trong hệ thống</small>
+        </article>
+
+    </section>
+
+    <!-- DANH SÁCH FLASHCARD -->
+    <section class="vocabulary-panel">
+
+        <div class="vocabulary-panel-heading">
+            <div>
+                <h2>Danh sách Flashcard</h2>
+                <p>
+                    Tìm kiếm, lọc và quản lý các thẻ từ vựng chung.
+                </p>
+            </div>
+
+            <span class="vocabulary-total-badge">
+                {{ total_filtered }} kết quả
+            </span>
+        </div>
+
+        <!-- BỘ LỌC -->
+        <form method="get"
+              action="{{ url_for('admin.vocabulary') }}"
+              class="vocabulary-filter-form">
+
+            <div class="vocabulary-search-field">
+                <span aria-hidden="true">⌕</span>
+                <input type="search"
+                       name="q"
+                       value="{{ keyword }}"
+                       maxlength="100"
+                       placeholder="Tìm từ, nghĩa hoặc ví dụ..."
+                       aria-label="Tìm kiếm Flashcard">
+            </div>
+
+            <div class="vocabulary-filter-field">
+                <label for="filterSet">Bộ từ vựng</label>
+                <select name="set_id" id="filterSet">
+                    <option value="">Tất cả bộ từ</option>
+
+                    {% for item_set in sets %}
+                        <option value="{{ item_set.set_id }}"
+                            {% if set_filter == item_set.set_id %}selected{% endif %}>
+                            {{ item_set.set_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="vocabulary-filter-field">
+                <label for="filterLanguage">Ngôn ngữ</label>
+                <select name="language_id" id="filterLanguage">
+                    <option value="">Tất cả ngôn ngữ</option>
+
+                    {% for language in languages %}
+                        <option value="{{ language.language_id }}"
+                            {% if language_filter == language.language_id %}selected{% endif %}>
+                            {{ language.language_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="vocabulary-filter-field">
+                <label for="filterTopic">Chủ đề</label>
+                <select name="topic_id" id="filterTopic">
+                    <option value="">Tất cả chủ đề</option>
+
+                    {% for topic in topics %}
+                        <option value="{{ topic.topic_id }}"
+                            {% if topic_filter == topic.topic_id %}selected{% endif %}>
+                            {{ topic.topic_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="vocabulary-filter-field">
+                <label for="filterStatus">Trạng thái</label>
+                <select name="status" id="filterStatus">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="ACTIVE"
+                        {% if status_filter == 'ACTIVE' %}selected{% endif %}>
+                        Đang hoạt động
+                    </option>
+                    <option value="INACTIVE"
+                        {% if status_filter == 'INACTIVE' %}selected{% endif %}>
+                        Đã ẩn
+                    </option>
+                </select>
+            </div>
+
+            <button type="submit" class="vocabulary-filter-button">
+                Lọc kết quả
+            </button>
+
+            <a href="{{ url_for('admin.vocabulary') }}"
+               class="vocabulary-reset-button">
+                Đặt lại
+            </a>
+
+        </form>
+
+        <!-- BẢNG DỮ LIỆU -->
+        {% if items %}
+
+            <div class="vocabulary-table-wrapper">
+                <table class="vocabulary-table">
+
+                    <thead>
+                        <tr>
+                            <th class="column-id">ID</th>
+                            <th>FLASHCARD</th>
+                            <th>NGHĨA</th>
+                            <th>BỘ TỪ VỰNG</th>
+                            <th>NGÔN NGỮ</th>
+                            <th>CHỦ ĐỀ</th>
+                            <th>TRẠNG THÁI</th>
+                            <th>THAO TÁC</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in items %}
+                            <tr>
+
+                                <td class="vocabulary-id-cell">
+                                    #{{ item.item_id }}
+                                </td>
+
+                                <!-- HÌNH ẢNH VÀ THUẬT NGỮ -->
+                                <td>
+                                    <div class="common-vocabulary-item">
+
+                                        {% if item.image_url %}
+                                            <img
+                                                src="{{ item.image_url }}"
+                                                alt="Hình minh họa {{ item.term }}"
+                                                class="common-vocabulary-thumbnail"
+                                                loading="lazy"
+                                            >
+                                        {% else %}
+                                            <div class="common-vocabulary-thumbnail-placeholder">
+                                                ▤
+                                            </div>
+                                        {% endif %}
+
+                                        <div class="common-vocabulary-term">
+                                            <strong>{{ item.term }}</strong>
+                                            <small>
+                                                Ví dụ:
+                                                {{ item.example or 'Chưa có ví dụ' }}
+                                            </small>
+                                        </div>
+
+                                    </div>
+                                </td>
+
+                                <!-- NGHĨA -->
+                                <td class="common-vocabulary-meaning">
+                                    {{ item.meaning }}
+                                </td>
+
+                                <!-- BỘ TỪ -->
+                                <td>
+                                    <strong>{{ item.set_name }}</strong>
+                                    <small class="common-vocabulary-id">
+                                        #{{ item.set_id }}
+                                    </small>
+                                </td>
+
+                                <!-- NGÔN NGỮ -->
+                                <td>
+                                    <div class="vocabulary-language-cell">
+                                        <strong>{{ item.language_name }}</strong>
+                                        <small>{{ item.language_code }}</small>
+                                    </div>
+                                </td>
+
+                                <!-- CHỦ ĐỀ -->
+                                <td>
+                                    <span class="vocabulary-topic-label">
+                                        {{ item.topic_name or 'Không phân loại' }}
+                                    </span>
+                                </td>
+
+                                <!-- TRẠNG THÁI -->
+                                <td>
+                                    {% if item.status == 'ACTIVE' %}
+                                        <span class="vocabulary-status active">
+                                            <i></i> Đang hoạt động
+                                        </span>
+                                    {% else %}
+                                        <span class="vocabulary-status inactive">
+                                            <i></i> Đã ẩn
+                                        </span>
+                                    {% endif %}
+                                </td>
+
+                                <!-- THAO TÁC -->
+                                <td>
+                                    <div class="vocabulary-row-actions">
+
+                                        <a
+                                            href="{{ url_for(
+                                                'admin.edit_vocabulary_item',
+                                                item_id=item.item_id
+                                            ) }}"
+                                            class="vocabulary-action-button edit"
+                                        >
+                                            Sửa
+                                        </a>
+
+                                        <form method="post"
+                                              action="{{ url_for(
+                                                  'admin.toggle_vocabulary_item_status',
+                                                  item_id=item.item_id
+                                              ) }}"
+                                              onsubmit="return confirm('Bạn có chắc chắn muốn thay đổi trạng thái Flashcard này?');">
+
+                                            <input type="hidden"
+                                                   name="csrf_token"
+                                                   value="{{ csrf_token() }}">
+
+                                            {% if item.status == 'ACTIVE' %}
+                                                <button type="submit"
+                                                        class="vocabulary-action-button deactivate">
+                                                    Ẩn
+                                                </button>
+                                            {% else %}
+                                                <button type="submit"
+                                                        class="vocabulary-action-button activate">
+                                                    Kích hoạt
+                                                </button>
+                                            {% endif %}
+
+                                        </form>
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="vocabulary-empty-state">
+                <div class="vocabulary-empty-icon">▤</div>
+                <strong>Chưa tìm thấy Flashcard</strong>
+                <p>
+                    Không có thẻ từ vựng phù hợp với từ khóa hoặc bộ lọc hiện tại.
+                </p>
+                <a href="{{ url_for('admin.vocabulary') }}">
+                    Xóa bộ lọc và xem lại
+                </a>
+            </div>
+
+        {% endif %}
+
+        <!-- PHÂN TRANG -->
+        <div class="vocabulary-pagination">
+
+            <div>
+                Hiển thị
+                <strong>{{ start_number }}–{{ end_number }}</strong>
+                trong tổng số
+                <strong>{{ total_filtered }}</strong>
+                Flashcard
+            </div>
+
+            {% if total_pages > 1 %}
+                <nav class="vocabulary-pagination-actions"
+                     aria-label="Phân trang Flashcard">
+
+                    {% if page > 1 %}
+                        <a class="vocabulary-page-button"
+                           href="{{ url_for(
+                               'admin.vocabulary',
+                               q=keyword or None,
+                               status=status_filter or None,
+                               language_id=language_filter or None,
+                               topic_id=topic_filter or None,
+                               set_id=set_filter or None,
+                               page=page - 1
+                           ) }}">
+                            ← Trước
+                        </a>
+                    {% endif %}
+
+                    <span class="vocabulary-current-page">
+                        Trang {{ page }} / {{ total_pages }}
+                    </span>
+
+                    {% if page < total_pages %}
+                        <a class="vocabulary-page-button"
+                           href="{{ url_for(
+                               'admin.vocabulary',
+                               q=keyword or None,
+                               status=status_filter or None,
+                               language_id=language_filter or None,
+                               topic_id=topic_filter or None,
+                               set_id=set_filter or None,
+                               page=page + 1
+                           ) }}">
+                            Sau →
+                        </a>
+                    {% endif %}
+
+                </nav>
+            {% endif %}
+
+        </div>
+
+    </section>
+</div>
+{% endblock %}

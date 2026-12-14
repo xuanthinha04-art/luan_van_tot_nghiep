@@ -97,8 +97,8 @@
 
 .admin-stats-grid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
 }
 
 .admin-stat-card {
@@ -107,6 +107,8 @@
     border-radius: 13px;
     padding: 19px;
     min-height: 130px;
+    font-size: clamp(18px, 1.5vw, 25px);
+    white-space: nowrap;
 }
 
 .admin-stat-icon {

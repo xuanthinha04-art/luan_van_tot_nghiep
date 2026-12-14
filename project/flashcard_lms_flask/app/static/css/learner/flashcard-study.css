@@ -431,3 +431,34 @@
 [hidden] {
     display: none !important;
 }
+
+/* =========================================
+   OPEN UC06 FROM FLASHCARD STUDY
+========================================= */
+
+.study-practice-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    margin: 0 0 18px 12px;
+    padding: 8px 13px;
+    border: 1px solid #d6e8da;
+    border-radius: 9px;
+    background: #f1f8f2;
+    color: #428257;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.study-practice-link:hover {
+    border-color: #91bd9b;
+    background: #e8f4ea;
+}
+
+@media (max-width: 620px) {
+    .study-practice-link {
+        margin-left: 0;
+    }
+}

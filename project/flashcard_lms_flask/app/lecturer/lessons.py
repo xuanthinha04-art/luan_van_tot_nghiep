@@ -281,6 +281,126 @@ def course_lessons(course_id):
 
 
 
+
+
+# ========================================
+# CHI TIẾT BÀI HỌC
+# ========================================
+@lecturer_bp.get("/lessons/<int:lesson_id>")
+@lecturer_required
+def view_lesson(lesson_id):
+    """Hiển thị nội dung một bài học và các bộ Flashcard đang liên kết."""
+
+    lesson_row = db.session.execute(
+        text("""
+            SELECT
+                lesson_id,
+                course_id,
+                lesson_name,
+                description,
+                theory_content,
+                lesson_order,
+                status
+            FROM lessons
+            WHERE lesson_id = :lesson_id
+            LIMIT 1
+        """),
+        {"lesson_id": lesson_id},
+    ).mappings().first()
+
+    if not lesson_row:
+        abort(404)
+
+    lesson = dict(lesson_row)
+    course = get_course(lesson["course_id"])
+
+    # Kiểm tra quyền sửa: chủ khóa học hoặc giảng viên được cấp quyền EDIT.
+    can_edit_course = course["created_by_user_id"] == current_user.user_id
+    if not can_edit_course:
+        permission = db.session.execute(
+            text("""
+                SELECT permission
+                FROM course_lecturers
+                WHERE course_id = :course_id
+                  AND lecturer_user_id = :user_id
+                LIMIT 1
+            """),
+            {
+                "course_id": lesson["course_id"],
+                "user_id": current_user.user_id,
+            },
+        ).scalar()
+        can_edit_course = permission == "EDIT"
+
+    course_info = db.session.execute(
+        text("""
+            SELECT
+                c.course_id,
+                c.course_name,
+                c.language_id,
+                c.topic_id,
+                c.status AS course_status,
+                l.language_name,
+                t.topic_name
+            FROM courses c
+            JOIN languages l ON l.language_id = c.language_id
+            LEFT JOIN topics t
+                ON t.topic_id = c.topic_id
+               AND t.language_id = c.language_id
+            WHERE c.course_id = :course_id
+            LIMIT 1
+        """),
+        {"course_id": lesson["course_id"]},
+    ).mappings().first()
+
+    if not course_info:
+        abort(404)
+
+    # Chỉ lấy các bộ thực sự được liên kết với bài học này.
+    set_rows = db.session.execute(
+        text("""
+            SELECT
+                vs.set_id,
+                vs.set_name,
+                vs.description,
+                vs.set_type,
+                vs.status AS set_status,
+                vs.language_id,
+                vs.topic_id,
+                l.language_name,
+                t.topic_name,
+                lvs.display_order,
+                (
+                    SELECT COUNT(*)
+                    FROM vocabulary_items vi
+                    WHERE vi.set_id = vs.set_id
+                      AND vi.status = 'ACTIVE'
+                      AND TRIM(vi.term) <> ''
+                      AND TRIM(vi.meaning) <> ''
+                ) AS vocabulary_count
+            FROM lesson_vocabulary_sets lvs
+            JOIN vocabulary_sets vs ON vs.set_id = lvs.set_id
+            JOIN languages l ON l.language_id = vs.language_id
+            LEFT JOIN topics t
+                ON t.topic_id = vs.topic_id
+               AND t.language_id = vs.language_id
+            WHERE lvs.lesson_id = :lesson_id
+            ORDER BY lvs.display_order ASC, vs.set_name ASC
+        """),
+        {"lesson_id": lesson_id},
+    ).mappings().all()
+
+    vocabulary_sets = [dict(row) for row in set_rows]
+
+    return render_template(
+        "lecturer/lesson_detail.html",
+        lesson=lesson,
+        course=course_info,
+        can_edit_course=can_edit_course,
+        vocabulary_sets=vocabulary_sets,
+    )
+
+
 @lecturer_bp.route("/courses/<int:course_id>/lessons/create", methods=["POST"])
 @lecturer_required
 def create_lesson(course_id):

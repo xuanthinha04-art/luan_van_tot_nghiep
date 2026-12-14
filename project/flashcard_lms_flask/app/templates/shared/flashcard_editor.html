@@ -1,0 +1,404 @@
+
+<!-- =========================================
+     TRÌNH SOẠN FLASHCARD DÙNG CHUNG
+     Áp dụng cho Learner, Lecturer và Admin
+========================================= -->
+
+<div class="flashcard-editor" data-flashcard-editor>
+
+    <!-- PHẦN CHỌN PHƯƠNG THỨC NHẬP -->
+    <div class="flashcard-editor-toolbar">
+
+        <div class="flashcard-editor-heading">
+
+            <span class="flashcard-editor-eyebrow">
+                FLASHCARD EDITOR
+            </span>
+
+            <h3>Soạn Flashcard</h3>
+
+            <p>
+                Chọn cách nhập từ vựng phù hợp với bạn.
+            </p>
+
+        </div>
+
+        <div class="flashcard-editor-tabs" role="tablist">
+
+            <button
+                type="button"
+                class="flashcard-editor-tab active"
+                data-editor-tab="manual"
+                aria-selected="true">
+
+                <span>▤</span>
+                Nhập từng thẻ
+
+            </button>
+
+            <button
+                type="button"
+                class="flashcard-editor-tab"
+                data-editor-tab="paste"
+                aria-selected="false">
+
+                <span>▤</span>
+                Dán danh sách
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- =====================================
+         PHƯƠNG THỨC 1: NHẬP TỪNG FLASHCARD
+    ====================================== -->
+
+    <section
+        class="flashcard-editor-panel"
+        data-editor-panel="manual">
+
+        <div class="flashcard-editor-panel-heading">
+
+            <div>
+                <h4>Danh sách thẻ Flashcard</h4>
+
+                <p>
+                    Mỗi thẻ gồm hình ảnh, thuật ngữ,
+                    định nghĩa và ví dụ.
+                </p>
+            </div>
+
+            <span class="flashcard-editor-count"
+                  data-card-count>
+                0 thẻ
+            </span>
+
+        </div>
+
+
+        <!-- NƠI CHỨA CÁC THẺ ĐƯỢC TẠO BẰNG JAVASCRIPT -->
+
+        <div class="flashcard-editor-list"
+             data-card-list>
+        </div>
+
+
+        <!-- NÚT THÊM THẺ -->
+
+        <div class="flashcard-editor-add-area">
+
+            <button
+                type="button"
+                class="flashcard-editor-add-button"
+                data-add-card>
+
+                <span>＋</span>
+                Thêm Flashcard
+
+            </button>
+
+            <p>
+                Bạn có thể thêm nhiều Flashcard
+                trước khi lưu vào bộ từ vựng.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         PHƯƠNG THỨC 2: DÁN DANH SÁCH TỪ VỰNG
+    ====================================== -->
+
+    <section
+        class="flashcard-editor-panel"
+        data-editor-panel="paste"
+        hidden>
+
+        <div class="flashcard-editor-panel-heading">
+
+            <div>
+                <h4>Nhập nhanh nhiều từ vựng</h4>
+
+                <p>
+                    Sao chép dữ liệu từ Excel hoặc tài liệu
+                    rồi dán vào khu vực bên dưới.
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- HƯỚNG DẪN CẤU TRÚC DỮ LIỆU -->
+
+        <div class="flashcard-editor-format">
+
+            <strong>Cấu trúc dữ liệu</strong>
+
+            <div class="flashcard-editor-format-columns">
+
+                <span>Thuật ngữ *</span>
+                <span>Định nghĩa *</span>
+                <span>Ví dụ (tùy chọn)</span>
+
+            </div>
+
+        </div>
+
+
+        <!-- KHU VỰC DÁN DỮ LIỆU -->
+
+        <div class="flashcard-editor-paste-group">
+
+            <label for="flashcardPasteInput">
+                Danh sách từ vựng
+            </label>
+
+            <textarea
+                id="flashcardPasteInput"
+                data-paste-input
+                rows="9"
+                placeholder="programming&#9;lập trình&#9;I enjoy programming.&#10;database&#9;cơ sở dữ liệu&#9;The database stores information.&#10;application&#9;ứng dụng"
+            ></textarea>
+
+            <small>
+                Mỗi dòng tương ứng với một Flashcard.
+                Các cột được phân cách bằng phím Tab.
+            </small>
+
+        </div>
+
+
+        <!-- NÚT CHUYỂN ĐỔI DỮ LIỆU -->
+
+        <div class="flashcard-editor-paste-actions">
+
+            <button
+                type="button"
+                class="flashcard-editor-convert-button"
+                data-parse-paste>
+
+                Chuyển thành Flashcard
+
+            </button>
+
+            <p
+                class="flashcard-editor-feedback"
+                data-editor-feedback
+                role="status"
+                aria-live="polite">
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         MẪU HTML CHO MỘT FLASHCARD
+         JAVASCRIPT SẼ NHÂN BẢN MẪU NÀY
+    ====================================== -->
+
+    <template data-card-template>
+
+        <article
+            class="flashcard-editor-card"
+            draggable="true"
+            data-flashcard-card>
+
+            <!-- THANH TIÊU ĐỀ THẺ -->
+
+            <header class="flashcard-editor-card-header">
+
+                <div class="flashcard-editor-card-title">
+
+                    <span class="flashcard-editor-card-number"
+                          data-card-number>
+                        01
+                    </span>
+
+                    <strong>Flashcard</strong>
+
+                </div>
+
+
+                <!-- CÁC NÚT THAO TÁC -->
+
+                <div class="flashcard-editor-card-actions">
+
+                    <button
+                        type="button"
+                        class="flashcard-editor-move-button"
+                        data-move-up
+                        title="Di chuyển lên"
+                        aria-label="Di chuyển Flashcard lên">
+
+                        ↑
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="flashcard-editor-move-button"
+                        data-move-down
+                        title="Di chuyển xuống"
+                        aria-label="Di chuyển Flashcard xuống">
+
+                        ↓
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="flashcard-editor-drag-button"
+                        data-drag-handle
+                        title="Kéo để sắp xếp"
+                        aria-label="Kéo để thay đổi thứ tự">
+
+                        ⋮⋮
+
+                    </button>
+
+                    <button
+                        type="button"
+                        class="flashcard-editor-delete-button"
+                        data-remove-card
+                        title="Xóa Flashcard"
+                        aria-label="Xóa Flashcard">
+
+                        ×
+
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- NỘI DUNG THẺ -->
+
+            <div class="flashcard-editor-card-body">
+
+                <!-- HÌNH ẢNH VÀ THUẬT NGỮ -->
+
+                <div class="flashcard-editor-main-fields">
+
+
+                    <!-- HÌNH ẢNH -->
+
+                    <div class="flashcard-editor-image-field">
+
+                        <label>Ảnh minh họa</label>
+
+                        <div class="flashcard-editor-image-box">
+
+                            <img
+                                src=""
+                                alt="Ảnh minh họa Flashcard"
+                                data-image-preview
+                                hidden
+                            >
+
+                            <div
+                                class="flashcard-editor-image-placeholder"
+                                data-image-placeholder>
+
+                                <span>＋</span>
+
+                                <strong>Thêm hình ảnh</strong>
+
+                                <small>PNG, JPG hoặc WEBP</small>
+
+                            </div>
+
+                            <input
+                                type="file"
+                                name="images[]"
+                                accept="image/png,image/jpeg,image/webp"
+                                data-image-input
+                            >
+
+                        </div>
+
+                        <button
+                            type="button"
+                            class="flashcard-editor-remove-image"
+                            data-remove-image
+                            hidden>
+
+                            Xóa ảnh
+
+                        </button>
+
+                    </div>
+
+
+                    <!-- THUẬT NGỮ -->
+
+                    <div class="flashcard-editor-term-field">
+
+                        <label>
+                            Thuật ngữ
+                            <span class="form-required">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="terms[]"
+                            maxlength="255"
+                            required
+                            placeholder="Nhập từ hoặc cụm từ..."
+                            data-term
+                        >
+
+                    </div>
+
+                </div>
+
+
+                <!-- ĐỊNH NGHĨA -->
+
+                <div class="flashcard-editor-field">
+
+                    <label>
+                        Định nghĩa
+                        <span class="form-required">*</span>
+                    </label>
+
+                    <textarea
+                        name="meanings[]"
+                        rows="3"
+                        required
+                        placeholder="Nhập nghĩa hoặc giải thích của từ..."
+                        data-meaning
+                    ></textarea>
+
+                </div>
+
+
+                <!-- VÍ DỤ -->
+
+                <div class="flashcard-editor-field">
+
+                    <label>Ví dụ sử dụng</label>
+
+                    <textarea
+                        name="examples[]"
+                        rows="2"
+                        placeholder="Nhập câu ví dụ (không bắt buộc)..."
+                        data-example
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </template>
+
+</div>

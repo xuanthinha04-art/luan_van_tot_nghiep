@@ -1,0 +1,161 @@
+
+.profile-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    color: #304c39;
+}
+
+.profile-heading {
+    margin-bottom: 24px;
+}
+
+.profile-heading > span {
+    color: #63916b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.profile-heading h1 {
+    margin: 8px 0;
+    font-size: 27px;
+}
+
+.profile-heading p {
+    color: #819087;
+    font-size: 13px;
+}
+
+.profile-card,
+.profile-form {
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid #e3ebe4;
+    border-radius: 16px;
+    background: #fff;
+}
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 82px;
+    height: 82px;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #e8f3e9;
+    color: #458158;
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.profile-card h2 {
+    margin: 0 0 6px;
+    font-size: 19px;
+}
+
+.profile-card p {
+    margin: 0 0 7px;
+    color: #809087;
+    font-size: 12px;
+}
+
+.profile-card span {
+    color: #458158;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.profile-form h2 {
+    margin: 0 0 22px;
+    font-size: 17px;
+}
+
+.profile-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.profile-field label,
+.profile-readonly-grid label {
+    color: #526b59;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.profile-field input {
+    width: 100%;
+    min-height: 43px;
+    padding: 10px 12px;
+    border: 1px solid #dce7de;
+    border-radius: 9px;
+    background: #fff;
+    font: inherit;
+}
+
+.profile-field small {
+    color: #89968d;
+    font-size: 11px;
+}
+
+.profile-readonly-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid #e9efea;
+}
+
+.profile-readonly-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.profile-readonly-grid strong {
+    overflow-wrap: anywhere;
+    font-size: 12px;
+}
+
+.profile-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 22px;
+}
+
+.profile-actions button {
+    min-height: 42px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 9px;
+    background: #42875a;
+    color: #fff;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 650px) {
+    .profile-readonly-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-card,
+    .profile-form {
+        padding: 17px;
+    }
+}

@@ -1,0 +1,723 @@
+
+/* =========================================================
+   FLASHCARD EDITOR - CSS DÙNG CHUNG
+   Áp dụng cho Admin, Lecturer và Learner
+   ========================================================= */
+
+/* ---------- 1. KHU VỰC TỔNG THỂ ---------- */
+
+.flashcard-editor {
+    --editor-primary: #27845b;
+    --editor-primary-dark: #176b48;
+    --editor-primary-light: #eaf6ef;
+    --editor-border: #dce9df;
+    --editor-text: #233b2d;
+    --editor-muted: #718078;
+    --editor-danger: #dc5555;
+    --editor-background: #f8fbf9;
+
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+
+    width: 100%;
+    color: var(--editor-text);
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.flashcard-editor *,
+.flashcard-editor *::before,
+.flashcard-editor *::after {
+    box-sizing: border-box;
+}
+
+/* ---------- 2. THANH CÔNG CỤ ---------- */
+
+.flashcard-editor-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.flashcard-editor-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.flashcard-editor-eyebrow {
+    color: var(--editor-primary);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.flashcard-editor-heading h2,
+.flashcard-editor-heading h3 {
+    margin: 0;
+    color: var(--editor-text);
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.flashcard-editor-heading p {
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ---------- 3. TAB CHUYỂN PHƯƠNG THỨC NHẬP ---------- */
+
+.flashcard-editor-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    width: fit-content;
+    max-width: 100%;
+    padding: 5px;
+
+    background: #f0f5f1;
+    border: 1px solid var(--editor-border);
+    border-radius: 12px;
+}
+
+.flashcard-editor-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 42px;
+    padding: 10px 18px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: transparent;
+    color: var(--editor-muted);
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.flashcard-editor-tab:hover {
+    color: var(--editor-primary-dark);
+    background: #e4f1e8;
+}
+
+.flashcard-editor-tab.active,
+.flashcard-editor-tab.is-active {
+    color: #ffffff;
+    background: var(--editor-primary);
+    box-shadow: 0 2px 6px rgba(39, 132, 91, 0.16);
+}
+
+/* ---------- 4. NỘI DUNG MỖI TAB ---------- */
+
+.flashcard-editor-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+
+    min-width: 0;
+    padding: 22px;
+
+    background: #ffffff;
+    border: 1px solid var(--editor-border);
+    border-radius: 16px;
+}
+
+.flashcard-editor-panel[hidden] {
+    display: none !important;
+}
+
+.flashcard-editor-panel-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.flashcard-editor-panel-heading h3 {
+    margin: 0;
+    color: var(--editor-text);
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.flashcard-editor-panel-heading p {
+    margin: 5px 0 0;
+    color: var(--editor-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.flashcard-editor-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 30px;
+    padding: 5px 12px;
+
+    border-radius: 20px;
+    background: var(--editor-primary-light);
+    color: var(--editor-primary-dark);
+
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* ---------- 5. DANH SÁCH THẺ ---------- */
+
+.flashcard-editor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+}
+
+.flashcard-editor-card {
+    overflow: hidden;
+
+    background: #ffffff;
+    border: 1px solid var(--editor-border);
+    border-radius: 14px;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                opacity 0.2s ease;
+}
+
+.flashcard-editor-card:hover {
+    border-color: #b7d8c1;
+    box-shadow: 0 4px 14px rgba(31, 89, 55, 0.06);
+}
+
+.flashcard-editor-card.is-dragging {
+    opacity: 0.45;
+    border: 2px dashed var(--editor-primary);
+}
+
+/* ---------- 6. HEADER CỦA MỖI THẺ ---------- */
+
+.flashcard-editor-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    min-height: 58px;
+    padding: 12px 16px;
+
+    background: #f7faf8;
+    border-bottom: 1px solid var(--editor-border);
+}
+
+.flashcard-editor-card-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.flashcard-editor-card-number {
+    color: var(--editor-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.flashcard-editor-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+/* ---------- 7. CÁC NÚT THAO TÁC THẺ ---------- */
+
+.flashcard-editor-move-button,
+.flashcard-editor-drag-button,
+.flashcard-editor-delete-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+    padding: 0;
+
+    border: 1px solid transparent;
+    border-radius: 8px;
+
+    background: transparent;
+    color: var(--editor-muted);
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.flashcard-editor-move-button:hover,
+.flashcard-editor-drag-button:hover {
+    background: #eaf3ec;
+    color: var(--editor-primary-dark);
+}
+
+.flashcard-editor-delete-button:hover {
+    background: #fff0f0;
+    color: var(--editor-danger);
+}
+
+.flashcard-editor-move-button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.flashcard-editor-drag-button {
+    cursor: grab;
+}
+
+.flashcard-editor-drag-button:active {
+    cursor: grabbing;
+}
+
+/* ---------- 8. PHẦN NHẬP NỘI DUNG THẺ ---------- */
+
+.flashcard-editor-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+}
+
+.flashcard-editor-main-fields {
+    display: grid;
+    grid-template-columns: minmax(150px, 220px) minmax(0, 1fr);
+    gap: 20px;
+}
+
+.flashcard-editor-field,
+.flashcard-editor-term-field,
+.flashcard-editor-image-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.flashcard-editor label {
+    color: var(--editor-text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.flashcard-editor .form-required {
+    color: var(--editor-danger);
+    margin-left: 3px;
+}
+
+/* ---------- 9. Ô NHẬP VÀ TEXTAREA ---------- */
+
+.flashcard-editor input[type="text"],
+.flashcard-editor textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+
+    border: 1px solid #d8e4db;
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: var(--editor-text);
+
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.6;
+
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.flashcard-editor input[type="text"] {
+    min-height: 46px;
+}
+
+.flashcard-editor textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.flashcard-editor input[type="text"]:focus,
+.flashcard-editor textarea:focus {
+    border-color: var(--editor-primary);
+    box-shadow: 0 0 0 3px rgba(39, 132, 91, 0.10);
+}
+
+.flashcard-editor input::placeholder,
+.flashcard-editor textarea::placeholder {
+    color: #a2afa6;
+}
+
+.flashcard-editor input[type="text"]:disabled,
+.flashcard-editor textarea:disabled {
+    background: #f3f6f4;
+    cursor: not-allowed;
+}
+
+/* ---------- 10. KHU VỰC ẢNH ---------- */
+
+.flashcard-editor-image-box {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    width: 100%;
+    min-height: 170px;
+    padding: 12px;
+
+    overflow: hidden;
+
+    background: var(--editor-background);
+    border: 1px dashed #b9d2c0;
+    border-radius: 12px;
+}
+
+.flashcard-editor-image-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 210px;
+    width: 100%;
+    height: 170px;
+
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.flashcard-editor-image-preview[hidden] {
+    display: none !important;
+}
+
+.flashcard-editor-image-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 12px;
+    color: var(--editor-muted);
+    text-align: center;
+}
+
+.flashcard-editor-image-placeholder[hidden] {
+    display: none !important;
+}
+
+.flashcard-editor-image-placeholder p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.flashcard-editor-image-placeholder strong {
+    color: var(--editor-primary-dark);
+    font-size: 13px;
+}
+
+.flashcard-editor-image-field input[type="file"] {
+    width: 100%;
+    max-width: 100%;
+    padding: 8px;
+
+    border: 1px solid var(--editor-border);
+    border-radius: 8px;
+
+    background: #ffffff;
+    color: var(--editor-muted);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.flashcard-editor-remove-image {
+    align-self: flex-start;
+    padding: 6px 0;
+
+    border: none;
+    background: transparent;
+    color: var(--editor-danger);
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+
+    cursor: pointer;
+}
+
+.flashcard-editor-remove-image:hover {
+    text-decoration: underline;
+}
+
+/* ---------- 11. NÚT THÊM THẺ ---------- */
+
+.flashcard-editor-add-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    padding-top: 4px;
+}
+
+.flashcard-editor-add-area p {
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.flashcard-editor-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 10px 20px;
+
+    border: 1px dashed var(--editor-primary);
+    border-radius: 10px;
+
+    background: var(--editor-primary-light);
+    color: var(--editor-primary-dark);
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.flashcard-editor-add-button:hover {
+    background: #dcefe2;
+    border-style: solid;
+}
+
+/* ---------- 12. KHU VỰC DÁN DỮ LIỆU ---------- */
+
+.flashcard-editor-format {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 16px;
+
+    background: #f4faf5;
+    border: 1px solid #dcecdf;
+    border-radius: 12px;
+}
+
+.flashcard-editor-format h4 {
+    margin: 0;
+    color: var(--editor-primary-dark);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.flashcard-editor-format p {
+    margin: 0;
+    color: var(--editor-muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.flashcard-editor-format-columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.flashcard-editor-format-columns span {
+    display: inline-flex;
+    align-items: center;
+
+    padding: 7px 10px;
+
+    border: 1px solid #d6e7da;
+    border-radius: 7px;
+
+    background: #ffffff;
+    color: var(--editor-text);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.flashcard-editor-paste-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.flashcard-editor-paste-group textarea {
+    min-height: 220px;
+    font-family: Consolas, monospace;
+    line-height: 1.8;
+}
+
+.flashcard-editor-paste-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.flashcard-editor-convert-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 44px;
+    padding: 10px 20px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: var(--editor-primary);
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.flashcard-editor-convert-button:hover {
+    background: var(--editor-primary-dark);
+}
+
+/* ---------- 13. THÔNG BÁO ---------- */
+
+.flashcard-editor-feedback {
+    min-height: 20px;
+    color: var(--editor-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.flashcard-editor-feedback.is-success {
+    color: var(--editor-primary-dark);
+}
+
+.flashcard-editor-feedback.is-error {
+    color: var(--editor-danger);
+}
+
+/* ---------- 14. TRẠNG THÁI NÚT ---------- */
+
+.flashcard-editor button:focus-visible {
+    outline: 3px solid rgba(39, 132, 91, 0.25);
+    outline-offset: 2px;
+}
+
+.flashcard-editor button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* ---------- 15. RESPONSIVE TABLET ---------- */
+
+@media (max-width: 768px) {
+    .flashcard-editor-panel {
+        padding: 16px;
+    }
+
+    .flashcard-editor-card-body {
+        padding: 16px;
+    }
+
+    .flashcard-editor-main-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .flashcard-editor-image-field {
+        max-width: 320px;
+    }
+
+    .flashcard-editor-heading h2,
+    .flashcard-editor-heading h3 {
+        font-size: 20px;
+    }
+}
+
+/* ---------- 16. RESPONSIVE MOBILE ---------- */
+
+@media (max-width: 480px) {
+    .flashcard-editor {
+        gap: 16px;
+    }
+
+    .flashcard-editor-tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        width: 100%;
+    }
+
+    .flashcard-editor-tab {
+        padding: 9px 8px;
+        font-size: 12px;
+    }
+
+    .flashcard-editor-panel {
+        padding: 12px;
+        gap: 16px;
+    }
+
+    .flashcard-editor-card-body {
+        padding: 12px;
+    }
+
+    .flashcard-editor-card-header {
+        padding: 10px;
+    }
+
+    .flashcard-editor-card-actions {
+        gap: 2px;
+    }
+
+    .flashcard-editor-move-button,
+    .flashcard-editor-drag-button,
+    .flashcard-editor-delete-button {
+        width: 30px;
+        height: 30px;
+    }
+
+    .flashcard-editor-panel-heading {
+        align-items: flex-start;
+    }
+
+    .flashcard-editor-add-button,
+    .flashcard-editor-convert-button {
+        width: 100%;
+    }
+
+    .flashcard-editor-image-field {
+        max-width: 100%;
+    }
+}

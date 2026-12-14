@@ -1,11 +1,17 @@
-# =====================================================
-# THƯ VIỆN VÀ CÁC THÀNH PHẦN CẦN SỬ DỤNG
-# =====================================================
-
 from math import ceil
 
-from flask import abort, render_template, request
+from flask import (
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
+)
+from flask_login import current_user
 from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.extensions import db
 
@@ -210,12 +216,17 @@ def lecturer_requests():
                 lr.reviewed_at,
 
                 u.full_name,
-                u.email
+                u.email,
+                u.account_status,
+                r.role_name
 
             FROM lecturer_requests lr
 
             JOIN users u
                 ON u.user_id = lr.user_id
+
+            JOIN roles r
+                ON r.role_id = u.role_id
 
             {where_clause}
 
@@ -336,6 +347,8 @@ def lecturer_request_detail(request_id):
                 u.full_name,
                 u.email,
                 u.account_status,
+                u.role_id,
+                r.role_name,
 
                 reviewer.full_name AS reviewer_name
 
@@ -343,6 +356,9 @@ def lecturer_request_detail(request_id):
 
             JOIN users u
                 ON u.user_id = lr.user_id
+
+            JOIN roles r
+                ON r.role_id = u.role_id
 
             LEFT JOIN users reviewer
                 ON reviewer.user_id = lr.reviewed_by_user_id
@@ -411,4 +427,293 @@ def lecturer_request_detail(request_id):
 
         # Danh sách tài liệu minh chứng.
         documents=documents,
+    )
+
+
+# =====================================================
+# CHỨC NĂNG 3: DUYỆT VÀ TỪ CHỐI YÊU CẦU LECTURER
+# =====================================================
+
+MAX_REVIEW_NOTE_LENGTH = 2000
+
+
+def _process_lecturer_request_review(request_id, decision):
+    """
+    Xử lý duyệt hoặc từ chối hồ sơ Lecturer.
+
+    Việc cập nhật role và trạng thái hồ sơ được thực hiện
+    trong cùng một transaction.
+    """
+
+    return_to_detail = request.form.get("return_to") == "detail"
+
+    review_note = request.form.get(
+        "review_note", ""
+    ).strip() or None
+
+    # Hàm xác định trang quay lại sau khi xử lý.
+    def redirect_after_review():
+        if return_to_detail:
+            return redirect(
+                url_for(
+                    "admin.lecturer_request_detail",
+                    request_id=request_id
+                )
+            )
+
+        return redirect(
+            url_for("admin.lecturer_requests")
+        )
+
+    # Kiểm tra nội dung ghi chú.
+    if review_note and len(review_note) > MAX_REVIEW_NOTE_LENGTH:
+        flash(
+            "Ghi chú xét duyệt không được vượt quá 2000 ký tự.",
+            "danger"
+        )
+        return redirect_after_review()
+
+    # Bắt buộc ghi lý do khi từ chối hồ sơ.
+    if decision == "REJECTED" and not review_note:
+        flash(
+            "Vui lòng nhập lý do từ chối hồ sơ.",
+            "warning"
+        )
+        return redirect_after_review()
+
+    try:
+        # -------------------------------------------------
+        # 1. KHÓA VÀ KIỂM TRA HỒ SƠ
+        # -------------------------------------------------
+
+        request_row = db.session.execute(
+            text("""
+                SELECT
+                    request_id,
+                    user_id,
+                    status
+                FROM lecturer_requests
+                WHERE request_id = :request_id
+                LIMIT 1
+                FOR UPDATE
+            """),
+            {"request_id": request_id},
+        ).mappings().first()
+
+        if not request_row:
+            db.session.rollback()
+            abort(404)
+
+        # Không cho phép xử lý hồ sơ đã được duyệt hoặc từ chối.
+        if request_row["status"] != "PENDING":
+            db.session.rollback()
+
+            flash(
+                "Hồ sơ này đã được xử lý trước đó. "
+                "Không thể thực hiện lại.",
+                "warning"
+            )
+
+            return redirect_after_review()
+
+        user_id = request_row["user_id"]
+
+        # -------------------------------------------------
+        # 2. KHÓA VÀ KIỂM TRA TÀI KHOẢN NGƯỜI GỬI
+        # -------------------------------------------------
+
+        user_row = db.session.execute(
+            text("""
+                SELECT
+                    user_id,
+                    role_id,
+                    account_status
+                FROM users
+                WHERE user_id = :user_id
+                LIMIT 1
+                FOR UPDATE
+            """),
+            {"user_id": user_id},
+        ).mappings().first()
+
+        if not user_row:
+            db.session.rollback()
+            abort(404)
+
+        # Lấy tên role hiện tại.
+        current_role = db.session.execute(
+            text("""
+                SELECT role_name
+                FROM roles
+                WHERE role_id = :role_id
+                LIMIT 1
+            """),
+            {"role_id": user_row["role_id"]},
+        ).scalar_one_or_none()
+
+        # Hồ sơ PENDING phải thuộc tài khoản Learner.
+        if current_role != "LEARNER":
+            db.session.rollback()
+
+            flash(
+                "Vai trò tài khoản hiện tại không phải LEARNER. "
+                "Vui lòng kiểm tra lại hồ sơ.",
+                "warning"
+            )
+
+            return redirect_after_review()
+
+        # -------------------------------------------------
+        # 3. XỬ LÝ DUYỆT HOẶC TỪ CHỐI
+        # -------------------------------------------------
+
+        if decision == "APPROVED":
+
+            # Không duyệt tài khoản đang khóa hoặc vô hiệu hóa.
+            if user_row["account_status"] != "ACTIVE":
+                db.session.rollback()
+
+                flash(
+                    "Tài khoản đang bị khóa hoặc vô hiệu hóa. "
+                    "Vui lòng kiểm tra và kích hoạt tài khoản "
+                    "trước khi duyệt.",
+                    "warning"
+                )
+
+                return redirect_after_review()
+
+            # Lấy role_id của Lecturer theo tên vai trò.
+            lecturer_role_id = db.session.execute(
+                text("""
+                    SELECT role_id
+                    FROM roles
+                    WHERE role_name = 'LECTURER'
+                    LIMIT 1
+                """)
+            ).scalar_one_or_none()
+
+            if lecturer_role_id is None:
+                db.session.rollback()
+
+                flash(
+                    "Không tìm thấy vai trò LECTURER trong hệ thống.",
+                    "danger"
+                )
+
+                return redirect_after_review()
+
+            # Chuyển tài khoản từ LEARNER sang LECTURER.
+            db.session.execute(
+                text("""
+                    UPDATE users
+                    SET role_id = :role_id
+                    WHERE user_id = :user_id
+                """),
+                {
+                    "role_id": lecturer_role_id,
+                    "user_id": user_id,
+                },
+            )
+
+            success_message = (
+                "Đã duyệt yêu cầu thành công. "
+                "Tài khoản hiện đã được cấp quyền Giảng viên."
+            )
+
+            success_category = "success"
+
+        elif decision == "REJECTED":
+
+            # Từ chối không thay đổi role và trạng thái tài khoản.
+            success_message = "Đã từ chối yêu cầu trở thành Giảng viên."
+
+            success_category = "warning"
+
+        else:
+            db.session.rollback()
+            abort(400)
+
+        # -------------------------------------------------
+        # 4. CẬP NHẬT THÔNG TIN XÉT DUYỆT
+        # -------------------------------------------------
+
+        update_result = db.session.execute(
+            text("""
+                UPDATE lecturer_requests
+                SET
+                    status = :status,
+                    reviewed_by_user_id = :reviewer_id,
+                    reviewed_at = NOW(),
+                    review_note = :review_note
+                WHERE request_id = :request_id
+                  AND status = 'PENDING'
+            """),
+            {
+                "status": decision,
+                "reviewer_id": current_user.user_id,
+                "review_note": review_note,
+                "request_id": request_id,
+            },
+        )
+
+        if update_result.rowcount != 1:
+            db.session.rollback()
+
+            flash(
+                "Không thể cập nhật hồ sơ. "
+                "Vui lòng tải lại trang và kiểm tra trạng thái.",
+                "warning"
+            )
+
+            return redirect_after_review()
+
+        # -------------------------------------------------
+        # 5. COMMIT TOÀN BỘ TRANSACTION
+        # -------------------------------------------------
+
+        db.session.commit()
+
+        flash(success_message, success_category)
+
+    except SQLAlchemyError:
+        db.session.rollback()
+
+        current_app.logger.exception(
+            "Không thể xét duyệt hồ sơ Lecturer #%s",
+            request_id
+        )
+
+        flash(
+            "Có lỗi Database khi xử lý hồ sơ. Vui lòng thử lại.",
+            "danger"
+        )
+
+    return redirect_after_review()
+
+
+# -----------------------------------------------------
+# ROUTE DUYỆT HỒ SƠ
+# -----------------------------------------------------
+
+@admin_bp.post("/requests/<int:request_id>/approve")
+@admin_required
+def approve_lecturer_request(request_id):
+
+    return _process_lecturer_request_review(
+        request_id,
+        "APPROVED"
+    )
+
+
+# -----------------------------------------------------
+# ROUTE TỪ CHỐI HỒ SƠ
+# -----------------------------------------------------
+
+@admin_bp.post("/requests/<int:request_id>/reject")
+@admin_required
+def reject_lecturer_request(request_id):
+
+    return _process_lecturer_request_review(
+        request_id,
+        "REJECTED"
     )

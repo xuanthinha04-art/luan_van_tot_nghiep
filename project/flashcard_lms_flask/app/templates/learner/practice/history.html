@@ -1,0 +1,210 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+Lịch sử luyện tập | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/learner/practice.css') }}"
+    >
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="practice-page practice-history-page">
+
+    <a
+        href="{{ url_for('learner.practice_index') }}"
+        class="practice-back-link"
+    >
+        ← Quay lại luyện tập
+    </a>
+
+    <header class="practice-heading">
+        <span>PRACTICE HISTORY</span>
+        <h1>Lịch sử luyện tập</h1>
+        <p>
+            Theo dõi các bài luyện tập và kết quả của bạn.
+        </p>
+    </header>
+
+    <section class="practice-panel">
+
+        <div class="practice-history-heading">
+            <div>
+                <h2>Các lần luyện tập</h2>
+                <p class="practice-description">
+                    Hiển thị tối đa 100 lượt làm bài gần nhất.
+                </p>
+            </div>
+
+            <span class="practice-history-count">
+                {{ history|length }} lượt
+            </span>
+        </div>
+
+        {% if history %}
+
+            <div class="practice-history-wrapper">
+
+                <table class="practice-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Bài luyện tập</th>
+                            <th>Nguồn</th>
+                            <th>Dạng câu hỏi</th>
+                            <th>Số câu đúng</th>
+                            <th>Điểm</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in history %}
+
+                            <tr>
+
+                                <td>{{ loop.index }}</td>
+
+                                <td>
+                                    <strong>
+                                        {{ item.assessment_name }}
+                                    </strong>
+                                    <small>
+                                        Lần {{ item.attempt_number }}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    {% if item.source_type == 'PERSONAL' %}
+                                        Cá nhân
+                                    {% elif item.source_type == 'COMMON' %}
+                                        Từ vựng chung
+                                    {% elif item.source_type == 'COURSE' %}
+                                        Khóa học
+                                    {% else %}
+                                        Khác
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if item.question_type == 'MULTIPLE_CHOICE' %}
+                                        Trắc nghiệm
+                                    {% elif item.question_type == 'FILL_IN_BLANK' %}
+                                        Điền từ
+                                    {% elif item.question_type == 'MATCHING' %}
+                                        Ghép từ
+                                    {% else %}
+                                        {{ item.question_type }}
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ item.correct_answers }}
+                                    / {{ item.total_questions }}
+                                </td>
+
+                                <td>
+                                    {% if item.score is not none %}
+                                        {{ "%.2f"|format(item.score) }}
+                                        /
+                                        {{ "%.2f"|format(item.total_points) }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ item.started_at.strftime('%d/%m/%Y %H:%M')
+                                       if item.started_at else '—' }}
+                                </td>
+
+                                <td>
+                                    <span class="practice-status
+                                        {% if item.status == 'GRADED' %}
+                                            completed
+                                        {% elif item.status == 'IN_PROGRESS' %}
+                                            in-progress
+                                        {% else %}
+                                            other
+                                        {% endif %}">
+
+                                        {% if item.status == 'GRADED' %}
+                                            Hoàn thành
+                                        {% elif item.status == 'IN_PROGRESS' %}
+                                            Đang làm
+                                        {% elif item.status == 'WAITING_GRADING' %}
+                                            Chờ chấm
+                                        {% else %}
+                                            {{ item.status }}
+                                        {% endif %}
+
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if item.status == 'GRADED' %}
+
+                                        <a href="{{ url_for(
+                                            'learner.practice_result',
+                                            attempt_id=item.attempt_id
+                                        ) }}">
+                                            Chi tiết
+                                        </a>
+
+                                    {% elif item.status == 'IN_PROGRESS' %}
+
+                                        <a href="{{ url_for(
+                                            'learner.practice_attempt',
+                                            attempt_id=item.attempt_id
+                                        ) }}">
+                                            Tiếp tục
+                                        </a>
+
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        {% else %}
+
+            <div class="practice-empty">
+                <h3>Chưa có lịch sử luyện tập</h3>
+                <p>
+                    Hãy tạo bài luyện tập đầu tiên để theo dõi kết quả.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <div class="practice-result-actions">
+        <a
+            href="{{ url_for('learner.practice_index') }}"
+            class="practice-primary-button"
+        >
+            Tạo bài luyện tập mới →
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

@@ -15,9 +15,13 @@
 
 {% block breadcrumb %}
     <a href="{{ url_for('lecturer.courses') }}">Khóa học của tôi</a>
+
     <span>›</span>
+
     {{ course.course_name }}
+
     <span>›</span>
+
     Quản lý bài học
 {% endblock %}
 
@@ -42,13 +46,23 @@
         </div>
 
         {% if can_edit_course %}
-        <button
-            type="button"
-            class="lesson-primary-button"
-            data-open-dialog="createLessonDialog"
-        >
-            ＋ Tạo bài học mới
-        </button>
+        <div class="flashcard-detail-actions">
+            <a
+                href="{{ url_for('lecturer.courses') }}"
+                class="lesson-primary-button"
+            >
+                ← Quay lại khóa học
+            </a>
+            
+            <button
+                type="button"
+                class="lesson-primary-button"
+                data-open-dialog="createLessonDialog"
+            >
+                ＋ Tạo bài học mới
+            </button>
+        </div>
+        
         {% endif %}
 
     </div>
@@ -380,9 +394,15 @@
                                 </span>
 
                                 <div>
-                                    <strong>
-                                        {{ lesson.lesson_name }}
-                                    </strong>
+                                    <a
+                                        href="{{ url_for(
+                                            'lecturer.view_lesson',
+                                            lesson_id=lesson.lesson_id
+                                        ) }}"
+                                        class="lesson-name-link"
+                                    >
+                                        <strong>{{ lesson.lesson_name }}</strong>
+                                    </a>
 
                                     <small>
                                         ID: LES-{{ lesson.lesson_id }}
@@ -498,56 +518,55 @@
 
                             {% if can_edit_course %}
 
-                              <div class="lesson-action-buttons">
+                            <div class="lesson-action-buttons">
 
-                                  <button
-                                      type="button"
-                                      class="lesson-attach-button"
-                                      data-attach-lesson="{{ lesson.lesson_id }}"
-                                      {% if not vocabulary_sets %}
-                                          disabled
-                                          title="Chưa có bộ Flashcard phù hợp"
-                                      {% endif %}
-                                  >
-                                      ＋ Gắn Flashcard
-                                  </button>
+                                <!-- Chỉnh sửa bài học -->
+                                <a
+                                    href="{{ url_for(
+                                        'lecturer.edit_lesson',
+                                        lesson_id=lesson.lesson_id
+                                    ) }}"
+                                    class="lesson-row-action-link"
+                                >
+                                    Chỉnh sửa
+                                </a>
 
-                                  <button
-                                      type="button"
-                                      class="lesson-create-set-button"
-                                      data-create-set-lesson="{{ lesson.lesson_id }}"
-                                  >
-                                      ＋ Tạo bộ mới
-                                  </button>
+                                <!-- Chỉ hiện nút Ẩn khi bài học đã xuất bản -->
+                                {% if lesson.status == 'PUBLISHED' %}
 
-                                  <a
-                                      href="{{ url_for('lecturer.edit_lesson', lesson_id=lesson.lesson_id) }}"
-                                      class="lesson-row-action-link"
-                                  >
-                                      Chỉnh sửa
-                                  </a>
+                                <form
+                                    method="POST"
+                                    action="{{ url_for(
+                                        'lecturer.hide_lesson',
+                                        lesson_id=lesson.lesson_id
+                                    ) }}"
+                                    onsubmit="return confirm(
+                                        'Bạn có chắc chắn muốn ẩn bài học này?'
+                                    );"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="csrf_token"
+                                        value="{{ csrf_token() }}"
+                                    >
 
-                                  {% if course.status == 'PUBLISHED' and lesson.status != 'PUBLISHED' %}
-                                  <form method="POST" action="{{ url_for('lecturer.publish_lesson', lesson_id=lesson.lesson_id) }}">
-                                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                      <button type="submit" class="lesson-row-action-button publish">Xuất bản bài học</button>
-                                  </form>
-                                  {% elif lesson.status == 'PUBLISHED' %}
-                                  <form method="POST" action="{{ url_for('lecturer.hide_lesson', lesson_id=lesson.lesson_id) }}" onsubmit="return confirm('Bạn muốn ẩn bài học này? Nội dung và tiến độ đã lưu vẫn được giữ lại.');">
-                                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                      <button type="submit" class="lesson-row-action-button hide">Ẩn bài học</button>
-                                  </form>
-                                  {% else %}
-                                  <small class="lesson-row-waiting">Chờ xuất bản khóa học</small>
-                                  {% endif %}
+                                    <button
+                                        type="submit"
+                                        class="lesson-row-action-button hide"
+                                    >
+                                        Ẩn bài học
+                                    </button>
+                                </form>
 
-                              </div>
+                                {% endif %}
 
-                              {% else %}
+                            </div>
 
-                                <span class="lesson-readonly-label">
-                                    Chỉ xem
-                                </span>
+                            {% else %}
+
+                            <span class="lesson-readonly-label">
+                                Chỉ xem
+                            </span>
 
                             {% endif %}
 

@@ -1,0 +1,190 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+{{ lesson.lesson_name }} | {{ course.course_name }}
+{% endblock %}
+
+{% block head %}
+<link
+    rel="stylesheet"
+    href="{{ url_for(
+        'static',
+        filename='css/learner/course-pages.css'
+    ) }}"
+>
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="course-page">
+
+    <!-- BREADCRUMB -->
+    <nav class="course-page-breadcrumb" aria-label="Breadcrumb">
+
+        <a href="{{ url_for('learner.my_courses') }}">
+            Khóa học của tôi
+        </a>
+
+        <span>›</span>
+
+        <a href="{{ url_for(
+            'learner.course_detail',
+            course_id=course.course_id
+        ) }}">
+            {{ course.course_name }}
+        </a>
+
+        <span>›</span>
+        <span>{{ lesson.lesson_name }}</span>
+
+    </nav>
+
+    <!-- THÔNG TIN BÀI HỌC -->
+    <header class="course-detail-banner">
+
+        <span class="learner-eyebrow">
+            LESSON CONTENT
+        </span>
+
+        <h1>{{ lesson.lesson_name }}</h1>
+
+        <p>{{ course.course_name }}</p>
+
+        <div class="course-detail-tags">
+
+            <span>{{ course.language_name }}</span>
+
+            {% if course.topic_name %}
+                <span>{{ course.topic_name }}</span>
+            {% endif %}
+
+            <span>Bài {{ lesson.lesson_order }}</span>
+
+        </div>
+
+    </header>
+
+    <!-- MÔ TẢ -->
+    <section class="course-detail-card">
+
+        <h2>Mô tả bài học</h2>
+
+        <p>
+            {{ lesson.description or 'Bài học chưa có mô tả.' }}
+        </p>
+
+    </section>
+
+    <!-- NỘI DUNG LÝ THUYẾT -->
+    <section class="course-detail-card">
+
+        <h2>Nội dung lý thuyết và tài liệu học</h2>
+
+        {% if lesson.theory_content %}
+
+            <div class="course-theory-content">
+                {{ lesson.theory_content }}
+            </div>
+
+        {% else %}
+
+            <div class="learner-empty-state">
+                Bài học chưa có nội dung lý thuyết.
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- FLASHCARD GẮN VỚI BÀI HỌC -->
+    <section class="course-detail-card">
+
+        <div class="course-detail-section-heading">
+
+            <h2>Bộ Flashcard trong bài học</h2>
+
+            <span>
+                {{ flashcard_sets|length }} bộ
+            </span>
+
+        </div>
+
+        {% if flashcard_sets %}
+
+        <div class="course-lesson-flashcard-list">
+
+            {% for flashcard_set in flashcard_sets %}
+
+            <article class="course-lesson-flashcard">
+
+                <div class="course-lesson-flashcard-info">
+
+                    <h3>
+                        {{ flashcard_set.set_name }}
+                    </h3>
+
+                    <p>
+                        {{ flashcard_set.description
+                            or 'Bộ Flashcard dùng để luyện tập từ vựng.' }}
+                    </p>
+
+                    <small>
+                        {{ flashcard_set.card_count }} từ vựng
+                    </small>
+
+                </div>
+
+                {% if current_language_id == course.language_id %}
+
+                    <a
+                        href="{{ url_for(
+                            'learner.study_flashcards',
+                            set_id=flashcard_set.set_id
+                        ) }}"
+                        class="course-enrollment-primary"
+                    >
+                        Học Flashcard →
+                    </a>
+
+                {% else %}
+
+                    <a
+                        href="{{ url_for('learner.learning_languages') }}"
+                        class="course-enrollment-secondary"
+                    >
+                        Chuyển sang {{ course.language_name }}
+                    </a>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="learner-empty-state">
+            Bài học này chưa có bộ Flashcard.
+        </div>
+
+        {% endif %}
+
+    </section>
+
+    <!-- QUAY LẠI KHÓA HỌC -->
+    <a
+        href="{{ url_for(
+            'learner.course_detail',
+            course_id=course.course_id
+        ) }}"
+        class="learner-outline-button"
+    >
+        ← Quay lại khóa học
+    </a>
+
+</section>
+
+{% endblock %}

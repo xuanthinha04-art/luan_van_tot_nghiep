@@ -18,14 +18,11 @@
 {% endblock %}
 
 {% block breadcrumb %}
-    <a href="{{ url_for('lecturer.courses') }}">Khóa học</a>
-    <span>
-        ›
-    </span>
-    Quản lý Flashcard
-    <span>
-        ›
-    </span>
+    <a href="{{ back_url }}">{{ back_label }}</a>
+    <span> › </span>
+
+    {{ flashcard_set.set_name }}
+    <span> › </span>
     {{ flashcard_set.set_name }}
 {% endblock %}
 
@@ -51,12 +48,35 @@
             </p>
         </div>
 
-        <a
-            href="{{ url_for('lecturer.courses') }}"
-            class="lesson-secondary-button"
-        >
-            ← Quay lại khóa học
-        </a>
+        <div class="flashcard-detail-actions">
+
+            {% if study_items %}
+                <button
+                    type="button"
+                    class="lecturer-study-start-button"
+                    id="lecturerStudyStartButton"
+                >
+                    ▶ Học Flashcard
+                </button>
+            {% else %}
+                <button
+                    type="button"
+                    class="lecturer-study-start-button"
+                    disabled
+                    title="Bộ Flashcard chưa có thẻ hợp lệ đang hoạt động."
+                >
+                    Chưa có thẻ để học
+                </button>
+            {% endif %}
+
+            <a
+                href="{{ back_url }}"
+                class="lesson-secondary-button"
+            >
+                ← {{ back_label }}
+            </a>
+
+        </div>
 
     </div>
 
@@ -225,6 +245,7 @@
                 <thead>
                     <tr>
                         <th>STT</th>
+                        <th>HÌNH ẢNH</th>
                         <th>TỪ VỰNG</th>
                         <th>NGHĨA</th>
                         <th>VÍ DỤ</th>
@@ -242,6 +263,21 @@
                             <span class="lesson-number">
                                 {{ "%02d"|format(loop.index) }}
                             </span>
+                        </td>
+
+                        <td>
+                            {% if item.image_url %}
+                                <img
+                                    src="{{ item.image_url }}"
+                                    alt="Hình minh họa {{ item.term }}"
+                                    class="lecturer-flashcard-thumbnail"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <span class="lecturer-flashcard-no-image">
+                                    Chưa có ảnh
+                                </span>
+                            {% endif %}
                         </td>
 
                         <td>
@@ -306,6 +342,156 @@
 
     </section>
 
+    <!-- =====================================
+        LECTURER FLASHCARD STUDY MODE
+    ====================================== -->
+
+    {% if study_items %}
+    <section
+        class="lecturer-study-panel"
+        id="lecturerStudyPanel"
+        hidden
+        aria-label="Chế độ học Flashcard"
+    >
+
+        <div class="lecturer-study-heading">
+            <div>
+                <span class="lesson-eyebrow">FLASHCARD PREVIEW</span>
+                <h2>Học thử bộ Flashcard</h2>
+                <p>
+                    Chế độ xem thử dành cho giảng viên.
+                    Không lưu tiến độ học tập.
+                </p>
+            </div>
+
+            <button
+                type="button"
+                class="lecturer-study-close"
+                id="lecturerStudyCloseButton"
+            >
+                Đóng
+            </button>
+        </div>
+
+        <!-- TIẾN ĐỘ HIỂN THỊ -->
+        <div class="lecturer-study-progress-row">
+            <span id="lecturerStudyPosition">
+                Thẻ 1 / {{ study_items|length }}
+            </span>
+
+            <span id="lecturerStudyPercentage">0%</span>
+        </div>
+
+        <div class="lecturer-study-progress">
+            <span id="lecturerStudyProgressBar"></span>
+        </div>
+
+        <!-- THẺ FLASHCARD -->
+        <div class="lecturer-study-stage">
+
+            <button
+                type="button"
+                class="lecturer-study-card"
+                id="lecturerStudyCard"
+                aria-label="Lật Flashcard"
+                aria-pressed="false"
+            >
+
+                <!-- MẶT TRƯỚC -->
+                <span class="lecturer-study-face lecturer-study-front">
+
+                    <span class="lecturer-study-face-label">
+                        MẶT TRƯỚC · THUẬT NGỮ
+                    </span>
+
+                    <img
+                        id="lecturerStudyImage"
+                        class="lecturer-study-image"
+                        alt=""
+                        hidden
+                    >
+
+                    <strong id="lecturerStudyTerm"></strong>
+
+                    <span class="lecturer-study-hint">
+                        Nhấn vào thẻ để xem nghĩa
+                    </span>
+
+                </span>
+
+                <!-- MẶT SAU -->
+                <span
+                    class="lecturer-study-face lecturer-study-back"
+                    aria-hidden="true"
+                >
+
+                    <span class="lecturer-study-face-label">
+                        MẶT SAU · Ý NGHĨA
+                    </span>
+
+                    <strong id="lecturerStudyMeaning"></strong>
+
+                    <span
+                        id="lecturerStudyExample"
+                        class="lecturer-study-example"
+                    ></span>
+
+                </span>
+
+            </button>
+
+            <button
+                type="button"
+                class="lecturer-study-flip-button"
+                id="lecturerStudyFlipButton"
+            >
+                ↻ Lật thẻ
+            </button>
+
+        </div>
+
+        <!-- ĐIỀU HƯỚNG -->
+        <div class="lecturer-study-navigation">
+
+            <button
+                type="button"
+                id="lecturerStudyPreviousButton"
+                class="lecturer-study-nav-button"
+            >
+                ← Thẻ trước
+            </button>
+
+            <span class="lecturer-study-keyboard-hint">
+                ← → chuyển thẻ · Space lật thẻ
+            </span>
+
+            <button
+                type="button"
+                id="lecturerStudyNextButton"
+                class="lecturer-study-nav-button primary"
+            >
+                Thẻ tiếp theo →
+            </button>
+
+        </div>
+
+        <!-- DỮ LIỆU HỌC: KHÔNG GHI DATABASE -->
+        <script type="application/json" id="lecturerFlashcardData">{{ study_items|tojson }}</script>
+
+    </section>
+    {% endif %}
+
 </div>
 
 {% endblock %}
+
+{% block scripts %}
+<script
+    src="{{ url_for(
+        'static',
+        filename='js/lecturer/lecturer-flashcard-study.js'
+    ) }}"
+    defer
+></script>
+{% endblock %}
+

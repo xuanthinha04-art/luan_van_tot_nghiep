@@ -1,0 +1,232 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+Kết quả luyện tập | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/learner/practice.css') }}"
+    >
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="practice-page practice-result-page">
+
+    <a
+        href="{{ url_for('learner.practice_index') }}"
+        class="practice-back-link"
+    >
+        ← Quay lại luyện tập
+    </a>
+
+    <header class="practice-heading">
+        <span>PRACTICE RESULT</span>
+        <h1>Kết quả luyện tập</h1>
+        <p>{{ attempt.assessment_name }}</p>
+    </header>
+
+    <section class="practice-result-summary">
+
+        <div class="practice-result-score">
+            <span>Điểm của bạn</span>
+
+            <strong>
+                {{ "%.2f"|format(attempt.score or 0) }}
+                <small>/ {{ "%.2f"|format(attempt.total_points or 0) }}</small>
+            </strong>
+
+            <progress
+                class="practice-result-progress"
+                value="{{ percentage }}"
+                max="100"
+            >
+                {{ percentage }}%
+            </progress>
+
+            <small>{{ percentage }}% hoàn thành</small>
+        </div>
+
+        <div class="practice-result-stat">
+            <strong>{{ attempt.total_questions }}</strong>
+            <span>Tổng số câu</span>
+        </div>
+
+        <div class="practice-result-stat">
+            <strong>{{ attempt.correct_answers }}</strong>
+            <span>Số câu đúng</span>
+        </div>
+
+        <div class="practice-result-stat">
+            <strong>
+                {{ attempt.total_questions - attempt.correct_answers }}
+            </strong>
+            <span>Số câu chưa đúng</span>
+        </div>
+
+    </section>
+
+    <section class="practice-panel practice-result-detail">
+
+        <h2>Chi tiết câu trả lời</h2>
+
+        <p class="practice-description">
+            Xem lại câu trả lời của bạn và đáp án được hệ thống chấm.
+        </p>
+
+        {% for question in questions %}
+
+            <article class="practice-result-question">
+
+                <div class="practice-question-heading">
+
+                    <span class="practice-question-number">
+                        Câu {{ loop.index }}
+                    </span>
+
+                    {% if question.is_correct %}
+                        <span class="practice-result-badge correct">
+                            Đúng
+                        </span>
+                    {% else %}
+                        <span class="practice-result-badge incorrect">
+                            Chưa đúng
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <h3>{{ question.question_content }}</h3>
+
+                <div class="practice-result-answer">
+
+                    {% if attempt.question_type == 'MULTIPLE_CHOICE' %}
+
+                        {% for option in question.options %}
+
+                            <div class="practice-result-option
+                                {% if option.is_correct %}is-correct{% endif %}
+                                {% if option.option_id == question.selected_option_id %}is-selected{% endif %}">
+
+                                <span>{{ option.option_content }}</span>
+
+                                {% if option.is_correct %}
+                                    <strong>Đáp án đúng</strong>
+                                {% elif option.option_id == question.selected_option_id %}
+                                    <strong>Bạn đã chọn</strong>
+                                {% endif %}
+
+                            </div>
+
+                        {% endfor %}
+
+                    {% elif attempt.question_type == 'FILL_IN_BLANK' %}
+
+                        <div class="practice-result-row">
+                            <span>Câu trả lời của bạn</span>
+                            <strong>
+                                {{ question.answer_content or 'Chưa trả lời' }}
+                            </strong>
+                        </div>
+
+                        <div class="practice-result-row expected">
+                            <span>Đáp án được chấp nhận</span>
+
+                            <div>
+                                {% for answer in question.expected_answers %}
+                                    <strong>{{ answer.answer_content }}</strong>
+                                    {% if not loop.last %}<span>, </span>{% endif %}
+                                {% else %}
+                                    Chưa có đáp án được cấu hình.
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                    {% endif %}
+
+                    {% if attempt.question_type == 'MATCHING' %}
+
+                        <div class="practice-result-matching">
+
+                            {% for pair in question.matching_pairs %}
+
+                                <div class="practice-result-match-row">
+
+                                    <span>{{ pair.left_content }}</span>
+
+                                    <span class="practice-result-match-arrow">
+                                        →
+                                    </span>
+
+                                    <div>
+                                        <strong>
+                                            {{ pair.selected_right_content or 'Chưa ghép' }}
+                                        </strong>
+
+                                        {% if pair.selected_right_pair_id == pair.pair_id %}
+                                            <small class="match-correct">
+                                                Chính xác
+                                            </small>
+                                        {% else %}
+                                            <small class="match-incorrect">
+                                                Đáp án: {{ pair.right_content }}
+                                            </small>
+                                        {% endif %}
+                                    </div>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% if question.explanation %}
+                    <div class="practice-result-explanation">
+                        <strong>Giải thích</strong>
+                        <p>{{ question.explanation }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="practice-result-points">
+                    Điểm câu hỏi:
+                    <strong>
+                        {{ "%.2f"|format(question.score or 0) }}
+                        / {{ "%.2f"|format(question.points or 0) }}
+                    </strong>
+                </div>
+
+            </article>
+
+        {% endfor %}
+
+    </section>
+
+    <div class="practice-result-actions">
+
+        <a
+            href="{{ url_for('learner.practice_index') }}"
+            class="practice-secondary-button"
+        >
+            Luyện tập bài mới
+        </a>
+
+        <a
+            href="{{ url_for('learner.practice_history') }}"
+            class="practice-primary-button"
+        >
+            Xem lịch sử luyện tập →
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

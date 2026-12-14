@@ -841,3 +841,148 @@
         padding: 17px 18px;
     }
 }
+
+/* =====================================
+   COMMON VOCABULARY ITEMS
+===================================== */
+
+/* Nút xem Flashcard trong trang danh sách bộ từ */
+.vocabulary-action-button.view {
+    background: #e8f3ed;
+    border: 1px solid #cce5d6;
+    color: #24764e;
+}
+
+.vocabulary-action-button.view:hover {
+    background: #d9eee1;
+}
+
+/* Cho phép các nút thao tác xuống dòng khi thiếu không gian */
+.vocabulary-row-actions {
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+/* Hình ảnh và thuật ngữ trong bảng */
+.common-vocabulary-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 190px;
+}
+
+.common-vocabulary-thumbnail {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    object-fit: cover;
+    border: 1px solid #e3ebe5;
+    border-radius: 9px;
+    background: #f5f8f5;
+}
+
+.common-vocabulary-thumbnail-placeholder {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border: 1px dashed #cbdccf;
+    border-radius: 9px;
+    background: #f1f7f2;
+    color: #39825b;
+    font-size: 20px;
+}
+
+.common-vocabulary-term {
+    min-width: 0;
+}
+
+.common-vocabulary-term strong,
+.common-vocabulary-term small {
+    display: block;
+}
+
+.common-vocabulary-term strong {
+    color: #294b38;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.common-vocabulary-term small {
+    margin-top: 5px;
+    color: #89978e;
+    font-size: 10px;
+    line-height: 1.5;
+    max-width: 220px;
+}
+
+.common-vocabulary-meaning {
+    min-width: 150px;
+    max-width: 230px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.common-vocabulary-id {
+    display: block;
+    margin-top: 4px;
+    color: #89978e;
+    font-size: 10px;
+}
+
+/* Ảnh hiện tại trong form */
+.common-vocabulary-form-image {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-top: 12px;
+    color: #6f8175;
+    font-size: 11px;
+}
+
+.common-vocabulary-form-image img {
+    width: 150px;
+    height: 120px;
+    object-fit: contain;
+    padding: 6px;
+    border: 1px solid #e3ebe5;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+    .common-vocabulary-item {
+        min-width: 150px;
+    }
+
+    .common-vocabulary-thumbnail,
+    .common-vocabulary-thumbnail-placeholder {
+        width: 42px;
+        height: 42px;
+    }
+
+    .common-vocabulary-form-image img {
+        width: 120px;
+        height: 100px;
+    }
+}
+/* =========================================
+   ADMIN - FLASHCARD EDITOR FULL WIDTH
+========================================= */
+
+.vocabulary-form > .flashcard-editor {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Trình soạn Flashcard trong trang tạo bộ COMMON */
+.admin-common-flashcard-editor {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+}

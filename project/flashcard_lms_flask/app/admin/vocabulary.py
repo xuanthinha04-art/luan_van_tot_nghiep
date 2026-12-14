@@ -1,8 +1,11 @@
-
 # =========================================
 # KHAI BÁO THƯ VIỆN
 # =========================================
 
+from app.flashcard_uploads import (
+    save_flashcard_image,
+    delete_flashcard_image,
+)
 from math import ceil
 
 from flask import (
@@ -437,12 +440,15 @@ def vocabulary_sets():
 # 2. TẠO BỘ TỪ CHUNG
 # =========================================
 
+
 @admin_bp.route(
     "/vocabulary/sets/create",
     methods=["GET", "POST"]
 )
 @admin_required
 def create_vocabulary_set():
+    """Tạo bộ từ vựng COMMON kèm các Flashcard ban đầu."""
+
     languages = get_active_languages()
     topics = get_active_topics()
 
@@ -455,6 +461,10 @@ def create_vocabulary_set():
             form_title="Tạo bộ từ vựng chung",
         )
 
+    # ========================================
+    # 1. KIỂM TRA THÔNG TIN BỘ TỪ
+    # ========================================
+
     data, error = validate_set_form()
 
     if error:
@@ -464,6 +474,7 @@ def create_vocabulary_set():
     language_id = parse_positive_id(
         request.form.get("language_id")
     )
+
     topic_raw = request.form.get("topic_id", "").strip()
     topic_id = parse_positive_id(topic_raw) if topic_raw else None
 
@@ -471,52 +482,153 @@ def create_vocabulary_set():
         flash("Vui lòng chọn ngôn ngữ và chủ đề hợp lệ.", "danger")
         return redirect(url_for("admin.create_vocabulary_set"))
 
-    try:
-        # Kiểm tra ngôn ngữ còn hoạt động.
-        language = db.session.execute(
-            text("""
-                SELECT language_id
-                FROM languages
-                WHERE language_id = :language_id
-                  AND status = 'ACTIVE'
-                LIMIT 1
-            """),
-            {"language_id": language_id},
-        ).scalar()
+    # ========================================
+    # 2. NHẬN CÁC FLASHCARD TỪ FORM
+    # ========================================
 
-        if not language:
+    terms = request.form.getlist("terms[]")
+    meanings = request.form.getlist("meanings[]")
+    examples = request.form.getlist("examples[]")
+    uploaded_images = request.files.getlist("images[]")
+
+    if not terms:
+        flash("Vui lòng tạo ít nhất một Flashcard.", "danger")
+        return redirect(url_for("admin.create_vocabulary_set"))
+
+    max_items = current_app.config.get(
+        "MAX_FLASHCARD_ITEMS_PER_REQUEST",
+        100,
+    )
+
+    if len(terms) > max_items:
+        flash(
+            f"Mỗi lần chỉ được tạo tối đa {max_items} Flashcard.",
+            "danger",
+        )
+        return redirect(url_for("admin.create_vocabulary_set"))
+
+    if len(terms) != len(meanings) or len(terms) != len(examples):
+        flash("Dữ liệu Flashcard không đồng nhất.", "danger")
+        return redirect(url_for("admin.create_vocabulary_set"))
+
+    if not uploaded_images:
+        uploaded_images = [None] * len(terms)
+
+    elif len(uploaded_images) != len(terms):
+        flash("Số lượng ảnh không khớp số lượng Flashcard.", "danger")
+        return redirect(url_for("admin.create_vocabulary_set"))
+
+    # ========================================
+    # 3. KIỂM TRA NỘI DUNG VÀ TRÙNG LẶP
+    # ========================================
+
+    flashcard_items = []
+    seen_pairs = set()
+
+    for index, (term, meaning, example) in enumerate(
+        zip(terms, meanings, examples),
+        start=1,
+    ):
+        term = (term or "").strip()
+        meaning = (meaning or "").strip()
+        example = (example or "").strip() or None
+
+        if not term:
             flash(
-                "Ngôn ngữ không tồn tại hoặc đã ngừng hoạt động.",
+                f"Flashcard thứ {index}: vui lòng nhập thuật ngữ.",
                 "danger",
             )
             return redirect(url_for("admin.create_vocabulary_set"))
 
-        # Nếu có chọn chủ đề, phải thuộc đúng ngôn ngữ.
-        if topic_id is not None:
-            topic = db.session.execute(
-                text("""
-                    SELECT topic_id
-                    FROM topics
-                    WHERE topic_id = :topic_id
-                      AND language_id = :language_id
-                      AND status = 'ACTIVE'
-                    LIMIT 1
-                """),
-                {
-                    "topic_id": topic_id,
-                    "language_id": language_id,
-                },
-            ).scalar()
+        if not meaning:
+            flash(
+                f"Flashcard thứ {index}: vui lòng nhập định nghĩa.",
+                "danger",
+            )
+            return redirect(url_for("admin.create_vocabulary_set"))
 
-            if not topic:
-                flash(
-                    "Chủ đề không hợp lệ hoặc không thuộc ngôn ngữ đã chọn.",
-                    "danger",
-                )
-                return redirect(url_for("admin.create_vocabulary_set"))
+        if len(term) > 255:
+            flash(
+                f"Flashcard thứ {index}: thuật ngữ vượt quá 255 ký tự.",
+                "danger",
+            )
+            return redirect(url_for("admin.create_vocabulary_set"))
 
-        # Tạo bộ từ thuộc nguồn COMMON.
-        db.session.execute(
+        pair = (term.casefold(), meaning.casefold())
+
+        if pair in seen_pairs:
+            flash(
+                f"Flashcard thứ {index}: từ và nghĩa bị trùng.",
+                "danger",
+            )
+            return redirect(url_for("admin.create_vocabulary_set"))
+
+        seen_pairs.add(pair)
+
+        flashcard_items.append({
+            "term": term,
+            "meaning": meaning,
+            "example": example,
+            "image": uploaded_images[index - 1],
+        })
+
+    # ========================================
+    # 4. KIỂM TRA NGÔN NGỮ VÀ CHỦ ĐỀ
+    # ========================================
+
+    language_exists = db.session.execute(
+        text("""
+            SELECT language_id
+            FROM languages
+            WHERE language_id = :language_id
+              AND status = 'ACTIVE'
+            LIMIT 1
+        """),
+        {"language_id": language_id},
+    ).scalar()
+
+    if not language_exists:
+        flash("Ngôn ngữ không tồn tại hoặc đã ngừng hoạt động.", "danger")
+        return redirect(url_for("admin.create_vocabulary_set"))
+
+    if topic_id is not None:
+        topic_exists = db.session.execute(
+            text("""
+                SELECT topic_id
+                FROM topics
+                WHERE topic_id = :topic_id
+                  AND language_id = :language_id
+                  AND status = 'ACTIVE'
+                LIMIT 1
+            """),
+            {
+                "topic_id": topic_id,
+                "language_id": language_id,
+            },
+        ).scalar()
+
+        if not topic_exists:
+            flash(
+                "Chủ đề không hợp lệ hoặc không thuộc ngôn ngữ đã chọn.",
+                "danger",
+            )
+            return redirect(url_for("admin.create_vocabulary_set"))
+
+    # ========================================
+    # 5. TẠO BỘ COMMON VÀ CÁC FLASHCARD
+    # ========================================
+
+    saved_images = []
+
+    def cleanup_saved_images():
+        for filename in saved_images:
+            delete_flashcard_image(filename)
+
+        saved_images.clear()
+
+    try:
+        # Tạo bộ từ vựng chung.
+        result = db.session.execute(
             text("""
                 INSERT INTO vocabulary_sets (
                     set_name,
@@ -547,20 +659,95 @@ def create_vocabulary_set():
             },
         )
 
-        db.session.commit()
-        flash("Tạo bộ từ vựng chung thành công.", "success")
-        return redirect(url_for("admin.vocabulary_sets"))
+        new_set_id = result.lastrowid
 
-    except IntegrityError:
+        # Thêm các Flashcard vào bộ vừa tạo.
+        for index, item in enumerate(flashcard_items, start=1):
+
+            filename = save_flashcard_image(item["image"])
+            image_url = None
+
+            if filename:
+                saved_images.append(filename)
+
+                image_url = url_for(
+                    "static",
+                    filename=f"uploads/flashcards/{filename}",
+                )
+
+            db.session.execute(
+                text("""
+                    INSERT INTO vocabulary_items (
+                        set_id,
+                        term,
+                        meaning,
+                        example,
+                        image_url,
+                        display_order,
+                        status
+                    )
+                    VALUES (
+                        :set_id,
+                        :term,
+                        :meaning,
+                        :example,
+                        :image_url,
+                        :display_order,
+                        'ACTIVE'
+                    )
+                """),
+                {
+                    "set_id": new_set_id,
+                    "term": item["term"],
+                    "meaning": item["meaning"],
+                    "example": item["example"],
+                    "image_url": image_url,
+                    "display_order": index,
+                },
+            )
+
+        # Chỉ commit sau khi cả bộ và toàn bộ thẻ đã lưu thành công.
+        db.session.commit()
+        saved_images.clear()
+
+        flash(
+            f"Đã tạo bộ từ vựng chung với "
+            f"{len(flashcard_items)} Flashcard.",
+            "success",
+        )
+
+        return redirect(
+            url_for("admin.vocabulary", set_id=new_set_id)
+        )
+
+    except ValueError as exc:
         db.session.rollback()
-        flash("Dữ liệu bộ từ không hợp lệ hoặc liên kết không tồn tại.", "danger")
+        cleanup_saved_images()
+
+        flash(str(exc), "danger")
+        return redirect(url_for("admin.create_vocabulary_set"))
 
     except SQLAlchemyError:
         db.session.rollback()
-        current_app.logger.exception("Lỗi khi tạo bộ từ COMMON")
-        flash("Không thể tạo bộ từ vựng chung.", "danger")
+        cleanup_saved_images()
 
-    return redirect(url_for("admin.create_vocabulary_set"))
+        current_app.logger.exception(
+            "Lỗi khi tạo bộ COMMON và các Flashcard."
+        )
+
+        flash("Không thể tạo bộ từ vựng chung.", "danger")
+        return redirect(url_for("admin.create_vocabulary_set"))
+
+    except Exception:
+        db.session.rollback()
+        cleanup_saved_images()
+
+        current_app.logger.exception(
+            "Lỗi không xác định khi tạo bộ COMMON."
+        )
+
+        flash("Đã xảy ra lỗi khi tạo bộ từ vựng chung.", "danger")
+        return redirect(url_for("admin.create_vocabulary_set"))
 
 # =========================================
 # 3. CHỈNH SỬA BỘ TỪ CHUNG
@@ -885,44 +1072,96 @@ def vocabulary():
 )
 @admin_required
 def create_vocabulary_item():
+    """
+    Admin thêm nhiều Flashcard vào một bộ COMMON.
+
+    Mỗi Flashcard gồm:
+    - Thuật ngữ.
+    - Nghĩa.
+    - Ví dụ không bắt buộc.
+    - Ảnh không bắt buộc.
+    """
+
     common_sets = get_active_common_sets()
 
+    # Lấy bộ từ được chọn để giữ lựa chọn khi quay lại biểu mẫu.
+    selected_set_id = parse_positive_id(
+        request.args.get("set_id")
+    )
+
+    # =========================================
+    # 1. HIỂN THỊ BIỂU MẪU
+    # =========================================
+
     if request.method == "GET":
+        selected_set = None
+
+        if selected_set_id:
+            selected_set = get_common_set(selected_set_id)
+
+            if (
+                not selected_set
+                or selected_set["status"] != "ACTIVE"
+                or selected_set["language_status"] != "ACTIVE"
+                or (
+                    selected_set["topic_id"] is not None
+                    and selected_set["topic_status"] != "ACTIVE"
+                )
+            ):
+                flash(
+                    "Bộ từ không tồn tại hoặc đã ngừng hoạt động.",
+                    "warning",
+                )
+                return redirect(
+                    url_for("admin.vocabulary_sets")
+                )
+
         return render_template(
             "admin/vocabulary_form.html",
             item=None,
             common_sets=common_sets,
-            form_title="Thêm từ vựng chung",
+            form_title="Thêm Flashcard vào bộ từ chung",
+            selected_set_id=selected_set_id,
+            selected_set=selected_set,
         )
 
-    if not common_sets:
-        flash(
-            "Chưa có bộ từ chung đang hoạt động. Hãy tạo bộ từ trước.",
-            "warning",
-        )
-        return redirect(url_for("admin.vocabulary_sets"))
+    # =========================================
+    # 2. KIỂM TRA BỘ TỪ ĐƯỢC CHỌN
+    # =========================================
 
-    data, error = validate_item_form()
-
-    if error:
-        flash(error, "danger")
-        return redirect(url_for("admin.create_vocabulary_item"))
-
-    set_id = parse_positive_id(request.form.get("set_id"))
+    set_id = parse_positive_id(
+        request.form.get("set_id")
+    )
 
     if not set_id:
-        flash("Vui lòng chọn bộ từ vựng hợp lệ.", "danger")
-        return redirect(url_for("admin.create_vocabulary_item"))
+        flash(
+            "Vui lòng chọn bộ từ vựng hợp lệ.",
+            "danger",
+        )
+        return redirect(
+            url_for("admin.create_vocabulary_item")
+        )
+
+    # Theo dõi ảnh đã lưu để xóa nếu Database gặp lỗi.
+    saved_images = []
+
+    def cleanup_saved_images():
+        """Xóa các ảnh đã lưu nếu không thể hoàn tất giao dịch."""
+
+        for filename in saved_images:
+            delete_flashcard_image(filename)
+
+        saved_images.clear()
 
     try:
         vocabulary_set = get_common_set(set_id)
 
-        # Chỉ thêm từ vào bộ COMMON còn hoạt động
-        # và có ngôn ngữ/chủ đề hợp lệ.
         if not vocabulary_set:
-            flash("Không tìm thấy bộ từ vựng chung.", "danger")
-            return redirect(url_for("admin.create_vocabulary_item"))
+            raise ValueError(
+                "Không tìm thấy bộ từ vựng chung."
+            )
 
+        # Chỉ cho phép thêm vào bộ COMMON còn hoạt động.
         if (
             vocabulary_set["status"] != "ACTIVE"
             or vocabulary_set["language_status"] != "ACTIVE"
@@ -931,25 +1170,132 @@ def create_vocabulary_item():
                 and vocabulary_set["topic_status"] != "ACTIVE"
             )
         ):
-            flash(
-                "Bộ từ, ngôn ngữ hoặc chủ đề đã ngừng hoạt động.",
-                "danger",
+            raise ValueError(
+                "Bộ từ, ngôn ngữ hoặc chủ đề đã ngừng hoạt động."
             )
-            return redirect(url_for("admin.create_vocabulary_item"))
 
-        # Không cho thêm bản ghi trùng cả từ và nghĩa trong cùng bộ.
-        if item_duplicate_exists(
-            set_id,
-            data["term"],
-            data["meaning"],
+        # =========================================
+        # 3. NHẬN DỮ LIỆU TỪ BIỂU MẪU
+        # =========================================
+
+        terms = request.form.getlist("terms[]")
+        meanings = request.form.getlist("meanings[]")
+        examples = request.form.getlist("examples[]")
+
+        uploaded_images = request.files.getlist("images[]")
+
+        max_items = current_app.config[
+            "MAX_FLASHCARD_ITEMS_PER_REQUEST"
+        ]
+
+        if not terms:
+            raise ValueError(
+                "Vui lòng nhập ít nhất một Flashcard."
+            )
+
+        if len(terms) > max_items:
+            raise ValueError(
+                f"Mỗi lần chỉ được thêm tối đa {max_items} Flashcard."
+            )
+
+        if (
+            len(terms) != len(meanings)
+            or len(terms) != len(examples)
         ):
-            flash(
-                "Từ và nghĩa này đã tồn tại trong bộ từ đã chọn.",
-                "danger",
+            raise ValueError(
+                "Dữ liệu Flashcard không đồng nhất. "
+                "Vui lòng tải lại trang và thử lại."
             )
-            return redirect(url_for("admin.create_vocabulary_item"))
 
-        # Tự động xác định thứ tự tiếp theo.
+        if not uploaded_images:
+            uploaded_images = [None] * len(terms)
+
+        elif len(uploaded_images) != len(terms):
+            raise ValueError(
+                "Số lượng ảnh không khớp với số lượng Flashcard."
+            )
+
+        # =========================================
+        # 4. KIỂM TRA NỘI DUNG FLASHCARD
+        # =========================================
+
+        flashcard_items = []
+
+        for index, (term, meaning, example) in enumerate(
+            zip(terms, meanings, examples),
+            start=1
+        ):
+            term = (term or "").strip()
+            meaning = (meaning or "").strip()
+            example = (example or "").strip() or None
+
+            if not term:
+                raise ValueError(
+                    f"Flashcard thứ {index}: "
+                    "Vui lòng nhập thuật ngữ."
+                )
+
+            if not meaning:
+                raise ValueError(
+                    f"Flashcard thứ {index}: "
+                    "Vui lòng nhập nghĩa."
+                )
+
+            if len(term) > 255:
+                raise ValueError(
+                    f"Flashcard thứ {index}: "
+                    "Thuật ngữ không được vượt quá 255 ký tự."
+                )
+
+            flashcard_items.append({
+                "term": term,
+                "meaning": meaning,
+                "example": example,
+            })
+
+        # =========================================
+        # 5. KIỂM TRA FLASHCARD TRÙNG LẶP
+        # =========================================
+
+        seen_pairs = set()
+
+        for index, item in enumerate(
+            flashcard_items,
+            start=1
+        ):
+            term = item["term"]
+            meaning = item["meaning"]
+
+            pair = (
+                term.strip().lower(),
+                meaning.strip().lower(),
+            )
+
+            # Kiểm tra trùng với dữ liệu đã có trong Database.
+            if item_duplicate_exists(
+                set_id,
+                term,
+                meaning,
+            ):
+                raise ValueError(
+                    f"Flashcard thứ {index}: "
+                    "Thuật ngữ và nghĩa này đã tồn tại trong bộ từ."
+                )
+
+            # Kiểm tra trùng giữa các Flashcard vừa nhập.
+            if pair in seen_pairs:
+                raise ValueError(
+                    f"Flashcard thứ {index}: "
+                    "Bị trùng thuật ngữ và nghĩa với một thẻ khác "
+                    "trong lần nhập này."
+                )
+
+            seen_pairs.add(pair)
+
+        # =========================================
+        # 6. XÁC ĐỊNH THỨ TỰ FLASHCARD
+        # =========================================
+
         next_order = db.session.execute(
             text("""
                 SELECT COALESCE(MAX(display_order), 0) + 1
@@ -957,58 +1303,121 @@ def create_vocabulary_item():
                 WHERE set_id = :set_id
             """),
             {"set_id": set_id},
-        ).scalar()
+        ).scalar() or 1
 
-        # Lưu mục từ mới.
-        db.session.execute(
-            text("""
-                INSERT INTO vocabulary_items (
-                    set_id,
-                    term,
-                    meaning,
-                    example,
-                    image_url,
-                    display_order,
-                    status
-                )
-                VALUES (
-                    :set_id,
-                    :term,
-                    :meaning,
-                    :example,
-                    :image_url,
-                    :display_order,
-                    'ACTIVE'
-                )
-            """),
-            {
-                **data,
-                "set_id": set_id,
-                "display_order": next_order,
-            },
-        )
+        # =========================================
+        # 7. LƯU ẢNH VÀ THÊM FLASHCARD
+        # =========================================
 
+        for index, item in enumerate(flashcard_items):
+
+            uploaded_file = uploaded_images[index]
+
+            # Lưu ảnh nếu người dùng đã chọn.
+            filename = save_flashcard_image(
+                uploaded_file
+            )
+
+            image_url = None
+
+            if filename:
+                saved_images.append(filename)
+
+                image_url = url_for(
+                    "static",
+                    filename=f"uploads/flashcards/{filename}"
+                )
+
+            # Thêm Flashcard vào Database.
+            db.session.execute(
+                text("""
+                    INSERT INTO vocabulary_items (
+                        set_id,
+                        term,
+                        meaning,
+                        example,
+                        image_url,
+                        display_order,
+                        status
+                    )
+                    VALUES (
+                        :set_id,
+                        :term,
+                        :meaning,
+                        :example,
+                        :image_url,
+                        :display_order,
+                        'ACTIVE'
+                    )
+                """),
+                {
+                    "set_id": set_id,
+                    "term": item["term"],
+                    "meaning": item["meaning"],
+                    "example": item["example"],
+                    "image_url": image_url,
+                    "display_order": next_order + index,
+                },
+            )
+
+        # Chỉ commit khi tất cả Flashcard đều được thêm thành công.
         db.session.commit()
-        flash("Thêm từ vựng thành công.", "success")
-        return redirect(
-            url_for("admin.vocabulary", set_id=set_id)
+
+        flash(
+            f"Đã thêm thành công {len(flashcard_items)} Flashcard.",
+            "success",
         )
 
-    except IntegrityError:
-        db.session.rollback()
-        flash(
-            "Không thể thêm từ do dữ liệu bị trùng hoặc không hợp lệ.",
-            "danger",
+        # Database đã commit, không được xóa ảnh nữa.
+        saved_images.clear()
+
+        return redirect(
+            url_for(
+                "admin.vocabulary",
+                set_id=set_id
+            )
         )
+
+    except ValueError as exc:
+        db.session.rollback()
+        cleanup_saved_images()
+
+        flash(str(exc), "danger")
 
     except SQLAlchemyError:
         db.session.rollback()
-        current_app.logger.exception(
-            "Lỗi khi thêm mục từ vào bộ COMMON %s", set_id
-        )
-        flash("Không thể thêm từ vựng. Vui lòng thử lại.", "danger")
+        cleanup_saved_images()
 
-    return redirect(url_for("admin.create_vocabulary_item"))
+        current_app.logger.exception(
+            "Không thể thêm Flashcard vào bộ COMMON %s",
+            set_id
+        )
+
+        flash(
+            "Không thể lưu Flashcard. Vui lòng thử lại.",
+            "danger",
+        )
+
+    except Exception:
+        db.session.rollback()
+        cleanup_saved_images()
+
+        current_app.logger.exception(
+            "Lỗi không xác định khi thêm Flashcard vào bộ COMMON %s",
+            set_id
+        )
+
+        flash(
+            "Đã xảy ra lỗi khi thêm Flashcard. Vui lòng thử lại.",
+            "danger",
+        )
+
+    return redirect(
+        url_for(
+            "admin.create_vocabulary_item",
+            set_id=set_id
+        )
+    )
 
 # =========================================
 # 7. CHỈNH SỬA MỤC TỪ COMMON

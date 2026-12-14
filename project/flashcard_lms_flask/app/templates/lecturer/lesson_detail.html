@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết bài học | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lecturer/lecturer-lessons.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lecturer/lecturer-flashcards.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lecturer/lesson-detail.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('lecturer.courses') }}">
+        Khóa học của tôi
+    </a>
+
+    <span>›</span>
+
+    <a href="{{ url_for('lecturer.course_lessons', course_id=course.course_id) }}">
+        Quản lý bài học
+    </a>
+    <span>›</span>
+
+    <span>
+        Chi tiết bài học
+    </span>
+{% endblock %}
+
+{% block content %}
+<div class="lesson-detail-page">
+    <header class="lesson-detail-header">
+        <div>
+            <div class="lesson-detail-kicker">
+                LESSON CONTENT
+            </div>
+            <h1 class="lesson-detail-title">
+                {{ lesson.lesson_name }}
+            </h1>
+            <p class="lesson-detail-muted">
+                {{ course.course_name }}
+                {% if course.language_name %} · {{ course.language_name }}{% endif %}
+                {% if course.topic_name %} · {{ course.topic_name }}{% endif %}
+            </p>
+            <p class="lesson-detail-status-row">
+                <span class="lesson-detail-status">
+                    {{ lesson.status }}
+                </span>
+                <span class="lesson-detail-muted"> · Bài {{ lesson.lesson_order }}</span>
+            </p>
+        </div>
+        <div class="lesson-detail-actions">
+            <a class="lesson-detail-button"
+               href="{{ url_for('lecturer.course_lessons', course_id=course.course_id) }}">
+                ← Quản lý bài học
+            </a>
+            {% if can_edit_course %}
+            <a class="lesson-detail-button primary"
+               href="{{ url_for('lecturer.edit_lesson', lesson_id=lesson.lesson_id) }}">
+                Chỉnh sửa bài học
+            </a>
+            {% if can_edit_course
+                and course.course_status == 'PUBLISHED'
+                and lesson.status != 'PUBLISHED' %}
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'lecturer.publish_lesson',
+                        lesson_id=lesson.lesson_id
+                    ) }}"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="lesson-detail-button primary"
+                    >
+                        Xuất bản bài học
+                    </button>
+                </form>
+
+                {% endif %}
+            {% endif %}
+        </div>
+    </header>
+
+    {% if lesson.description %}
+    <section class="lesson-detail-card">
+        <h2 class="lesson-detail-section-title">
+            Mô tả bài học
+        </h2>
+        <div class="lesson-content">
+            {{ lesson.description }}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="lesson-detail-card">
+        <h2 class="lesson-detail-section-title">
+            1. Nội dung lý thuyết / tài liệu học
+        </h2>
+        {% if lesson.theory_content %}
+            <div class="lesson-content">
+                {{ lesson.theory_content }}
+            </div>
+        {% else %}
+            <div class="lesson-empty-state">
+                Bài học chưa có nội dung lý thuyết. 
+                Giảng viên có thể bổ sung trong phần Chỉnh sửa bài học.
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="lesson-detail-card">
+        <div class="lesson-detail-section-heading">
+            <h2 class="lesson-detail-section-title">
+                2. Bộ Flashcard trong bài học
+            </h2>
+            <span class="lesson-detail-muted">
+                {{ vocabulary_sets|length }} bộ
+            </span>
+        </div>
+
+        {% if vocabulary_sets %}
+        <div class="lesson-flashcard-grid">
+            {% for vocabulary_set in vocabulary_sets %}
+            <article class="lesson-flashcard-card">
+                <h3>{{ vocabulary_set.set_name }}</h3>
+                <div class="lesson-flashcard-meta">
+                    {{ vocabulary_set.language_name or 'Chưa rõ ngôn ngữ' }}
+                    {% if vocabulary_set.topic_name %} · {{ vocabulary_set.topic_name }}{% endif %}
+                    · {{ vocabulary_set.vocabulary_count }} từ
+                </div>
+                <div class="lesson-flashcard-actions">
+                    <a class="lesson-detail-button primary"
+                       href="{{ url_for('lecturer.view_flashcard_set', set_id=vocabulary_set.set_id, from_lesson_id=lesson.lesson_id) }}">
+                        Xem bộ Flashcard
+                    </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lesson-empty-state">
+            Bài học chưa có bộ Flashcard nào.
+        </div>
+        {% endif %}
+
+        {% if can_edit_course %}
+        <div class="lesson-detail-create-action">
+            <a class="lesson-detail-button primary"
+               href="{{ url_for('lecturer.create_vocabulary_set', lesson_id=lesson.lesson_id) }}">
+                + Tạo bộ Flashcard cho bài học
+            </a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

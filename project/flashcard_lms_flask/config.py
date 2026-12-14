@@ -16,6 +16,41 @@ class Config:
         "connect_args": {"charset": "utf8mb4"},
     }
 
+    # ========================================
+    # CẤU HÌNH TẢI ẢNH FLASHCARD
+    # ========================================
+
+    # Thư mục lưu ảnh Flashcard trên máy chủ.
+    BASE_DIR = os.path.abspath(os.path.dirname(__file__))
+
+    FLASHCARD_UPLOAD_FOLDER = os.path.join(
+        BASE_DIR,
+        "app",
+        "static",
+        "uploads",
+        "flashcards"
+    )
+
+    # Giới hạn tổng dung lượng một lần gửi biểu mẫu: 25 MB.
+    MAX_CONTENT_LENGTH = 25 * 1024 * 1024
+
+    # Giới hạn dung lượng một ảnh: 4 MB.
+    MAX_FLASHCARD_IMAGE_SIZE = 4 * 1024 * 1024
+    
+    # Giới hạn tối đa 20 triệu điểm ảnh để hạn chế ảnh quá lớn.
+    MAX_FLASHCARD_IMAGE_PIXELS = 20_000_000
+
+    # Số Flashcard tối đa được gửi trong một lần.
+    MAX_FLASHCARD_ITEMS_PER_REQUEST = 30
+
+    # Chỉ chấp nhận các định dạng ảnh thông dụng.
+    ALLOWED_FLASHCARD_IMAGE_EXTENSIONS = {
+        "jpg",
+        "jpeg",
+        "png",
+        "webp"
+    }
+
     DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
     DB_PORT = os.getenv("DB_PORT", "3306")
     DB_NAME = os.getenv("DB_NAME", "flashcard_lms")

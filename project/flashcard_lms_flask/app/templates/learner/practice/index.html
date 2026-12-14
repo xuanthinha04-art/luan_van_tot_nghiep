@@ -1,0 +1,357 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+Luyện tập từ vựng | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+    {{ super() }}
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='css/learner/practice.css'
+        ) }}"
+    >
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="practice-page">
+    <header class="practice-heading">
+        <span>
+            VOCABULARY PRACTICE
+        </span>
+        <h1>
+            Luyện tập từ vựng
+        </h1>
+        <p>
+            Tạo bài luyện tập từ các bộ Flashcard mà bạn có quyền truy cập.
+        </p>
+    </header>
+
+    <!-- THIẾT LẬP BÀI LUYỆN TẬP -->
+    <section class="practice-panel">
+
+        <h2>Tạo bài luyện tập mới</h2>
+
+        <p class="practice-description">
+            Chọn bộ từ vựng, dạng câu hỏi và số lượng câu muốn luyện tập.
+        </p>
+
+        <form
+            method="POST"
+            action="{{ url_for('learner.create_practice') }}"
+            class="practice-form"
+        >
+
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="{{ csrf_token() }}"
+            >
+
+            <!-- CHỌN NGUỒN FLASHCARD -->
+            <div class="practice-field">
+
+                <div class="practice-field">
+
+                    <label for="practiceSet">
+                        Nguồn từ vựng
+                    </label>
+
+                    {% if selected_set_id %}
+
+                        {% for source in vocabulary_sets %}
+
+                            {% if source.set_id == selected_set_id %}
+
+                                <!-- Nguồn được cố định khi đi từ trang chi tiết bộ từ -->
+                                <select
+                                    id="practiceSet"
+                                    class="practice-source-fixed"
+                                    disabled
+                                    aria-disabled="true"
+                                >
+                                    <option
+                                        value="{{ source.set_id }}"
+                                        data-item-count="{{ source.item_count }}"
+                                        selected
+                                    >
+                                        {{ source.set_name }}
+                                        -
+                                        {% if source.set_type == 'PERSONAL' %}
+                                            Bộ từ cá nhân
+                                        {% elif source.set_type == 'COMMON' %}
+                                            Từ vựng chung
+                                        {% else %}
+                                            Flashcard khóa học
+                                        {% endif %}
+                                        ({{ source.item_count }} từ)
+                                    </option>
+                                </select>
+
+                                <!-- Select disabled không gửi dữ liệu, vì vậy cần hidden input -->
+                                <input
+                                    type="hidden"
+                                    name="set_id"
+                                    value="{{ source.set_id }}"
+                                >
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                    {% else %}
+
+                        <!-- Mở trang luyện tập trực tiếp: được chọn nguồn -->
+                        <select
+                            name="set_id"
+                            id="practiceSet"
+                            required
+                        >
+
+                            <option value="">
+                                -- Chọn bộ Flashcard --
+                            </option>
+
+                            {% for source in vocabulary_sets %}
+
+                                <option
+                                    value="{{ source.set_id }}"
+                                    data-item-count="{{ source.item_count }}"
+                                >
+                                    {{ source.set_name }}
+                                    -
+                                    {% if source.set_type == 'PERSONAL' %}
+                                        Bộ từ cá nhân
+                                    {% elif source.set_type == 'COMMON' %}
+                                        Từ vựng chung
+                                    {% else %}
+                                        Flashcard khóa học
+                                    {% endif %}
+                                    ({{ source.item_count }} từ)
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    {% endif %}
+
+                    <small>
+                        {% if selected_set_id %}
+                            Bộ Flashcard được cố định theo trang bạn vừa chọn.
+                        {% else %}
+                            Bạn có thể chọn bộ cá nhân, bộ chung hoặc bộ khóa học đã được duyệt.
+                        {% endif %}
+                    </small>
+
+                </div>
+
+                {% if not vocabulary_sets %}
+                    <small>
+                        Bạn chưa có bộ từ vựng hợp lệ để luyện tập.
+                    </small>
+                {% endif %}
+
+            </div>
+
+            <!-- CHỌN DẠNG CÂU HỎI -->
+            <div class="practice-field">
+
+                <label for="questionType">
+                    Dạng câu hỏi
+                </label>
+
+                <select
+                    name="question_type"
+                    id="questionType"
+                    required
+                >
+
+                    <option value="MULTIPLE_CHOICE">
+                        Trắc nghiệm
+                    </option>
+
+                    <option value="FILL_IN_BLANK">
+                        Điền từ
+                    </option>
+
+                    <option value="MATCHING">
+                        Ghép từ với nghĩa
+                    </option>
+
+                </select>
+
+                <small>
+                    Mỗi bài luyện tập chỉ sử dụng một dạng câu hỏi.
+                </small>
+
+            </div>
+
+            <!-- CHỌN SỐ LƯỢNG CÂU -->
+            <div class="practice-auto-count">
+
+                <span>SỐ LƯỢNG CÂU HỎI</span>
+
+                <strong id="practiceCountInfo">
+                    Hệ thống sẽ sử dụng toàn bộ Flashcard hợp lệ trong bộ.
+                </strong>
+
+                <small>
+                    Bạn không cần chọn số lượng câu hỏi.
+                </small>
+
+            </div>
+
+            <div class="practice-form-actions">
+
+                <button
+                    type="submit"
+                    {% if not vocabulary_sets %}disabled{% endif %}
+                >
+                    Tạo bài luyện tập
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- LỊCH SỬ LUYỆN TẬP -->
+    <section class="practice-panel">
+
+        <h2>Lịch sử luyện tập gần đây</h2>
+
+        <p class="practice-description">
+            Theo dõi kết quả các lần luyện tập trước đây của bạn.
+        </p>
+
+        {% if history %}
+
+            <div class="practice-history-wrapper">
+
+                <table class="practice-history-table">
+
+                    <thead>
+                        <tr>
+                            <th>Bài luyện tập</th>
+                            <th>Dạng câu hỏi</th>
+                            <th>Điểm</th>
+                            <th>Ngày thực hiện</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in history %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ item.assessment_name }}
+                                    </strong>
+                                </td>
+
+                                <td>
+                                    {% if item.question_type == 'MULTIPLE_CHOICE' %}
+                                        Trắc nghiệm
+                                    {% elif item.question_type == 'FILL_IN_BLANK' %}
+                                        Điền từ
+                                    {% else %}
+                                        Ghép từ
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if item.score is not none %}
+                                        {{ "%.2f"|format(item.score) }}
+                                        /
+                                        {{ "%.2f"|format(item.total_points) }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {{ item.started_at.strftime('%d/%m/%Y %H:%M')
+                                       if item.started_at else '—' }}
+                                </td>
+
+                                <td>
+                                    <span class="practice-status">
+                                        {% if item.status == 'GRADED' %}
+                                            Đã hoàn thành
+                                        {% elif item.status == 'IN_PROGRESS' %}
+                                            Đang làm
+                                        {% elif item.status == 'WAITING_GRADING' %}
+                                            Chờ chấm
+                                        {% else %}
+                                            {{ item.status }}
+                                        {% endif %}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    {% if item.status == 'GRADED' %}
+                                        <a href="{{ url_for(
+                                            'learner.practice_result',
+                                            attempt_id=item.attempt_id
+                                        ) }}">
+                                            Xem kết quả
+                                        </a>
+                                    {% elif item.status == 'IN_PROGRESS' %}
+                                        <a href="{{ url_for(
+                                            'learner.practice_attempt',
+                                            attempt_id=item.attempt_id
+                                        ) }}">
+                                            Tiếp tục
+                                        </a>
+                                    {% endif %}
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="practice-history-link">
+                <a href="{{ url_for('learner.practice_history') }}">
+                    Xem toàn bộ lịch sử →
+                </a>
+            </div>
+
+        {% else %}
+
+            <div class="practice-empty">
+                Bạn chưa có lịch sử luyện tập nào.
+                Hãy tạo bài luyện tập đầu tiên!
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+</section>
+{% endblock %}
+{% block scripts %}
+    {{ super() }}
+
+    <script
+        src="{{ url_for('static', filename='js/learner/practice.js') }}"
+        defer
+    ></script>
+{% endblock %}

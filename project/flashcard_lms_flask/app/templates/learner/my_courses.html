@@ -1,0 +1,120 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+Khóa học của tôi | Flashcard LMS
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="learner-library my-courses-page">
+
+    <header class="learner-section-heading">
+        <div>
+            <span class="learner-eyebrow">MY COURSES</span>
+
+            <h1>Khóa học của tôi</h1>
+
+            <p>
+                Các khóa học bạn đã được Giảng viên phê duyệt tham gia.
+            </p>
+        </div>
+
+        <a
+            href="{{ url_for('learner.discover_courses') }}"
+            class="learner-outline-button"
+        >
+            + Khám phá khóa học
+        </a>
+    </header>
+
+    <div class="my-courses-summary">
+        <strong>{{ courses|length }}</strong>
+        <span>Khóa học đã tham gia</span>
+    </div>
+
+    {% if courses %}
+
+    <div class="learner-set-grid">
+
+        {% for course in courses %}
+
+        <article class="learner-set-card my-course-card">
+
+            <div class="learner-set-card-top">
+
+                <span class="learner-set-icon">
+                    ▣
+                </span>
+
+                <span class="my-course-status">
+                    Đã được duyệt
+                </span>
+
+            </div>
+
+            <h3>{{ course.course_name }}</h3>
+
+            <p class="learner-set-description">
+                {{ course.description or 'Khóa học chưa có mô tả.' }}
+            </p>
+
+            <div class="learner-set-meta">
+                <span>{{ course.language_name }}</span>
+
+                {% if course.topic_name %}
+                    <span>· {{ course.topic_name }}</span>
+                {% endif %}
+            </div>
+
+            <p class="learner-course-name">
+                Giảng viên: {{ course.lecturer_name }}
+            </p>
+
+            <div class="my-course-statistics">
+
+                <span>
+                    <strong>{{ course.lesson_count }}</strong>
+                    bài học đã xuất bản
+                </span>
+
+                <span>
+                    <strong>{{ course.flashcard_set_count }}</strong>
+                    bộ Flashcard
+                </span>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="learner-empty-state">
+
+        <span class="learner-empty-icon">▣</span>
+
+        <h3>Bạn chưa tham gia khóa học nào</h3>
+
+        <p>
+            Khi Giảng viên phê duyệt yêu cầu tham gia,
+            khóa học sẽ xuất hiện tại đây.
+        </p>
+
+        <a
+            href="{{ url_for('learner.discover_courses') }}"
+            class="learner-outline-button"
+        >
+            Khám phá khóa học →
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

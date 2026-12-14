@@ -50,16 +50,37 @@
                 <span>Tổng quan Giảng viên</span>
             </a>
 
-            <a class="nav-link {% if request.endpoint in ['lecturer.courses', 'lecturer.create_course', 'lecturer.edit_course'] %}active{% endif %}"
-               href="{{ url_for('lecturer.courses') }}">
+            <a
+                class="nav-link
+                {% if request.endpoint in [
+                    'lecturer.courses',
+                    'lecturer.create_course',
+                    'lecturer.edit_course',
+                    'lecturer.course_lessons',
+                    'lecturer.view_lesson',
+                    'lecturer.edit_lesson'
+                ] %}
+                    active
+                {% endif %}"
+                href="{{ url_for('lecturer.courses') }}"
+            >
                 <span class="nav-icon">▤</span>
-                <span>Khóa học của tôi</span>
+                Khóa học của tôi
             </a>
 
-            <a class="nav-link {% if request.endpoint in ['lecturer.course_lessons', 'lecturer.create_lesson', 'lecturer.attach_vocabulary_set'] %}active{% endif %}"
-               href="{{ url_for('lecturer.courses') }}">
+            <a
+                class="nav-link
+                {% if request.endpoint in [
+                    'lecturer.flashcard_sets',
+                    'lecturer.create_vocabulary_set',
+                    'lecturer.view_flashcard_set'
+                ] %}
+                    active
+                {% endif %}"
+                href="{{ url_for('lecturer.flashcard_sets') }}"
+            >
                 <span class="nav-icon">◫</span>
-                <span>Quản lý bài học</span>
+                Quản lý bộ Flashcard
             </a>
 
             <a class="nav-link {% if request.endpoint in ['lecturer.enrollments', 'lecturer.review_enrollment'] %}active{% endif %}"
@@ -72,6 +93,19 @@
                href="{{ url_for('lecturer.students') }}">
                 <span class="nav-icon">♙</span>
                 <span>Danh sách học viên</span>
+            </a>
+
+            <!-- Trang mua gói AI Premium -->
+            <a class="nav-link {% if request.endpoint in [
+                    'learner.ai_packages',
+                    'learner.create_ai_checkout',
+                    'learner.demo_payment',
+                    'learner.simulate_momo_payment'
+                ] %}active{% endif %}"
+                href="{{ url_for('learner.ai_packages') }}"
+            >
+                <span class="nav-icon">✦</span>
+                <span>Gói AI</span>
             </a>
 
             <!-- Các chức năng sẽ triển khai ở những bước sau -->

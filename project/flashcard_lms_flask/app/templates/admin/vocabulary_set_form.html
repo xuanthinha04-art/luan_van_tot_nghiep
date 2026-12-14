@@ -6,6 +6,32 @@
     {{ super() }}
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/admin/admin-vocabulary-sets.css') }}">
+    {% if not vocabulary_set %}
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='css/shared/flashcard-editor.css'
+        ) }}"
+    >
+    {% endif %}
+    {% if not vocabulary_set %}
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='css/shared/ai-vocabulary-button.css'
+        ) }}"
+    >
+
+    <script
+        src="{{ url_for(
+            'static',
+            filename='js/shared/ai-vocabulary-button.js'
+        ) }}"
+        defer
+    ></script>
+    {% endif %}
 {% endblock %}
 
 {% block breadcrumb %}{{ form_title }}{% endblock %}
@@ -34,8 +60,12 @@
                 <p>Nhập các thông tin cần thiết cho bộ từ vựng.</p>
             </div>
         </div>
+        
+        {% if not vocabulary_set %}
+            {% include "shared/ai_vocabulary_button.html" %}
+        {% endif %}
 
-        <form method="post" class="vocabulary-form">
+        <form method="post" enctype="multipart/form-data" class="vocabulary-form" >
             <input type="hidden"
                    name="csrf_token"
                    value="{{ csrf_token() }}">
@@ -115,9 +145,19 @@
                 <textarea id="description"
                           name="description"
                           rows="5"
-                          placeholder="Mô tả nội dung, phạm vi hoặc mục tiêu của bộ từ...">{{ vocabulary_set.description if vocabulary_set and vocabulary_set.description else '' }}</textarea>
+                          placeholder="Mô tả nội dung, phạm vi hoặc mục tiêu của bộ từ...">
+                          {{ vocabulary_set.description if vocabulary_set and vocabulary_set.description else '' }}</textarea>
                 <small>Không bắt buộc. Có thể để trống nếu chưa có mô tả.</small>
             </div>
+            {% if not vocabulary_set %}
+
+            <div class="admin-common-flashcard-editor">
+
+                {% include "shared/flashcard_editor.html" %}
+
+            </div>
+
+            {% endif %}
 
             {% if vocabulary_set %}
                 <div class="vocabulary-current-status full-width">
@@ -155,42 +195,14 @@
 </div>
 
 {% if not vocabulary_set %}
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const languageSelect = document.getElementById("language_id");
-    const topicSelect = document.getElementById("topic_id");
 
-    if (!languageSelect || !topicSelect) {
-        return;
-    }
-
-    function filterTopicsByLanguage() {
-        const selectedLanguageId = languageSelect.value;
-
-        Array.from(topicSelect.options).forEach(function (option) {
-            if (!option.value) {
-                option.hidden = false;
-                option.disabled = false;
-                return;
-            }
-
-            const matchesLanguage =
-                option.dataset.languageId === selectedLanguageId;
-
-            option.hidden = !matchesLanguage;
-            option.disabled = !matchesLanguage;
-        });
-
-        const selectedOption = topicSelect.selectedOptions[0];
-
-        if (selectedOption && selectedOption.value && selectedOption.disabled) {
-            topicSelect.value = "";
-        }
-    }
-
-    languageSelect.addEventListener("change", filterTopicsByLanguage);
-    filterTopicsByLanguage();
-});
+<script
+    src="{{ url_for( 'static', filename='js/shared/flashcard-editor.js' ) }}" defer>
 </script>
+
+<script src="{{ url_for( 'static',
+        filename='js/admin/admin-vocabulary-set-form.js' ) }}" defer >
+</script>
+
 {% endif %}
 {% endblock %}

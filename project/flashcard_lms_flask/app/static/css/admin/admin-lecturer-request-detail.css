@@ -230,3 +230,187 @@
     .lecturer-detail-grid, .lecturer-review-info { grid-template-columns: 1fr; }
     .lecturer-detail-item:nth-child(odd), .lecturer-review-info > div:nth-child(odd) { border-right: 0; }
 }
+/* =========================================
+   KHU VỰC XÉT DUYỆT LECTURER
+   ========================================= */
+
+.lecturer-review-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.lecturer-review-action-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    padding: 20px;
+
+    background: #f1f8f3;
+    border: 1px solid #d7eadc;
+    border-radius: 12px;
+}
+
+.lecturer-review-action-card.reject {
+    background: #fff8f7;
+    border-color: #f1dddd;
+}
+
+.lecturer-review-action-card h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #294735;
+}
+
+.lecturer-review-action-card p,
+.lecturer-review-warning p,
+.lecturer-review-completed p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #718078;
+}
+
+.lecturer-review-action-card form {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.lecturer-review-action-card label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #294735;
+}
+
+.lecturer-review-action-card textarea {
+    width: 100%;
+    padding: 12px;
+
+    border: 1px solid #d7e2da;
+    border-radius: 9px;
+
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.lecturer-review-action-card textarea:focus {
+    outline: none;
+    border-color: #27845b;
+    box-shadow: 0 0 0 3px rgba(39, 132, 91, 0.1);
+}
+
+.lecturer-review-warning {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 18px;
+
+    background: #fff8e9;
+    border: 1px solid #f0dfb7;
+    border-radius: 10px;
+}
+
+.lecturer-review-warning strong {
+    color: #8b611d;
+    font-size: 14px;
+}
+
+.lecturer-review-completed {
+    padding: 18px;
+
+    background: #f2f6f3;
+    border: 1px solid #dce8df;
+    border-radius: 10px;
+}
+
+.lecturer-review-completed strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #315c41;
+}
+
+.lecturer-review-actions .form-required {
+    color: #dc5555;
+}
+/* =========================================
+   NÚT XÉT DUYỆT LECTURER
+   ========================================= */
+
+.request-approve-button,
+.request-reject-button,
+.request-unlock-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 42px;
+    padding: 10px 18px;
+
+    border: 1px solid transparent;
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* Nút duyệt */
+.request-approve-button {
+    background: #25845b;
+    color: #ffffff;
+    border-color: #25845b;
+}
+
+.request-approve-button:hover {
+    background: #176b48;
+    border-color: #176b48;
+}
+
+/* Nút từ chối */
+.request-reject-button {
+    background: #fff0f0;
+    color: #bd4141;
+    border-color: #f1caca;
+}
+
+.request-reject-button:hover {
+    background: #ffe3e3;
+    border-color: #eabbbb;
+}
+
+/* Nút mở khóa */
+.request-unlock-button {
+    background: #fff7e7;
+    color: #96651a;
+    border-color: #f0dfb7;
+}
+
+.request-unlock-button:hover {
+    background: #ffedcc;
+    border-color: #e8d09a;
+}
+
+/* Hiệu ứng khi sử dụng bàn phím */
+.lecturer-review-actions button:focus-visible,
+.lecturer-review-actions a:focus-visible {
+    outline: 3px solid rgba(39, 132, 91, 0.2);
+    outline-offset: 3px;
+}
+
+/* Đảm bảo form không làm nút bị co lại */
+.lecturer-review-action-card form button {
+    width: fit-content;
+    max-width: 100%;
+}

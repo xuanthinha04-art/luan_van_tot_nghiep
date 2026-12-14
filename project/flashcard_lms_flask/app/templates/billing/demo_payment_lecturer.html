@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh toán MoMo Demo | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/shared/ai-payments.css') }}"
+    >
+{% endblock %}
+
+{% block content %}
+    {% include "billing/_demo_payment_content.html" %}
+{% endblock %}

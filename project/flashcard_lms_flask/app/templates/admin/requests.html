@@ -132,7 +132,13 @@
                                 {% endif %}
                             </td>
                             <td>
-                                <a href="{{ url_for('admin.lecturer_request_detail', request_id=item.request_id) }}" class="request-detail-button">
+                                <a
+                                    href="{{ url_for(
+                                        'admin.lecturer_request_detail',
+                                        request_id=item.request_id
+                                    ) }}"
+                                    class="request-detail-button"
+                                >
                                     Chi tiết
                                 </a>
                             </td>

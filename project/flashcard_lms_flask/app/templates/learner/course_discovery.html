@@ -1,0 +1,369 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}Khám phá khóa học | Flashcard LMS{% endblock %}
+
+{% block head %}
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/learner/course-discovery.css') }}"
+>
+<script
+    src="{{ url_for('static', filename='js/learner/course-discovery.js') }}"
+    defer
+></script>
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="course-discovery-page">
+
+    <!-- BREADCRUMB -->
+    <div class="course-discovery-breadcrumb">
+        <a href="{{ url_for('learner.dashboard') }}">Học tập</a>
+        <span>›</span>
+        <span>Khám phá khóa học</span>
+    </div>
+
+    <!-- HEADER -->
+    <header class="course-discovery-header">
+
+        <div>
+            <span class="learner-eyebrow">EXPLORE COURSES</span>
+
+            <h1>Khám phá khóa học</h1>
+
+            <p>
+                Tìm khóa học phù hợp và gửi yêu cầu tham gia
+                để bắt đầu học cùng Giảng viên.
+            </p>
+        </div>
+
+        <div class="course-discovery-summary">
+
+            <span class="course-summary-pill">
+                <strong>{{ total_course_count }}</strong>
+                Tổng khóa học đã công bố
+            </span>
+
+            <span class="course-summary-pill open">
+                <strong>{{ open_course_count }}</strong>
+                Khóa học đang mở đăng ký
+            </span>
+
+        </div>
+
+    </header>
+
+    <!-- FILTER PANEL -->
+    <form
+        method="GET"
+        action="{{ url_for('learner.discover_courses') }}"
+        class="course-filter-panel"
+        id="courseFilterForm"
+    >
+
+        <!-- SEARCH -->
+        <div class="course-search-row">
+
+            <span class="course-search-icon">⌕</span>
+
+            <input
+                type="search"
+                name="q"
+                value="{{ q }}"
+                placeholder="Tìm kiếm khóa học..."
+                aria-label="Tìm kiếm khóa học"
+            >
+
+            {% if q %}
+            <a
+                href="{{ url_for('learner.discover_courses') }}"
+                class="course-search-clear"
+                aria-label="Xóa từ khóa"
+            >×</a>
+            {% endif %}
+
+        </div>
+
+        <!-- FILTERS -->
+        <div class="course-filter-grid">
+
+            <div class="course-filter-field">
+                <label for="courseLanguage">NGÔN NGỮ</label>
+
+                <select
+                    name="language_id"
+                    id="courseLanguage"
+                >
+                    <option value="">Tất cả ngôn ngữ</option>
+
+                    {% for language in languages %}
+                    <option
+                        value="{{ language.language_id }}"
+                        {% if selected_language_id == language.language_id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ language.language_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="course-filter-field">
+                <label for="courseTopic">CHỦ ĐỀ</label>
+
+                <select
+                    name="topic_id"
+                    id="courseTopic"
+                >
+                    <option value="">Tất cả chủ đề</option>
+
+                    {% for topic in topics %}
+                    <option
+                        value="{{ topic.topic_id }}"
+                        data-language-id="{{ topic.language_id }}"
+                        {% if selected_topic_id == topic.topic_id %}
+                            selected
+                        {% endif %}
+                    >
+                        {{ topic.topic_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="course-filter-field">
+                <label for="courseEnrollmentStatus">
+                    TRẠNG THÁI ĐĂNG KÝ
+                </label>
+
+                <select
+                    name="enrollment_status"
+                    id="courseEnrollmentStatus"
+                >
+                    <option value="">Tất cả trạng thái</option>
+
+                    <option
+                        value="AVAILABLE"
+                        {% if selected_status == 'AVAILABLE' %}selected{% endif %}
+                    >
+                        Đang mở đăng ký
+                    </option>
+
+                    <option
+                        value="PENDING"
+                        {% if selected_status == 'PENDING' %}selected{% endif %}
+                    >
+                        Đang chờ duyệt
+                    </option>
+
+                    <option
+                        value="APPROVED"
+                        {% if selected_status == 'APPROVED' %}selected{% endif %}
+                    >
+                        Đã tham gia
+                    </option>
+
+                    <option
+                        value="REJECTED"
+                        {% if selected_status == 'REJECTED' %}selected{% endif %}
+                    >
+                        Đã từ chối
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- FILTER ACTIONS -->
+        <div class="course-filter-actions">
+
+            <div class="course-filter-selected">
+                {% if selected_language_id or selected_topic_id or selected_status %}
+                    Đang áp dụng bộ lọc:
+                    {% if selected_language_id %}
+                        <span>Ngôn ngữ</span>
+                    {% endif %}
+                    {% if selected_topic_id %}
+                        <span>Chủ đề</span>
+                    {% endif %}
+                    {% if selected_status %}
+                        <span>Trạng thái đăng ký</span>
+                    {% endif %}
+                {% else %}
+                    Bạn có thể kết hợp nhiều điều kiện lọc.
+                {% endif %}
+            </div>
+
+            <div class="course-filter-buttons">
+
+                <a
+                    href="{{ url_for('learner.discover_courses') }}"
+                    class="course-reset-button"
+                >
+                    ↻ Đặt lại
+                </a>
+
+                <button type="submit" class="course-apply-button">
+                    ▽ Áp dụng
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <!-- RESULT -->
+    <div class="course-result-heading">
+        <h2>Danh sách khóa học</h2>
+
+        <span>
+            Hiển thị {{ courses|length }}
+            khóa học phù hợp
+        </span>
+    </div>
+
+    {% if courses %}
+
+    <div class="course-discovery-grid">
+
+        {% for course in courses %}
+
+        <article class="course-discovery-card">
+
+            <!-- COURSE COVER -->
+            <div class="course-card-cover cover-{{ loop.index0 % 3 }}">
+
+                <span class="course-cover-brand">
+                    FLASHCARD LMS
+                </span>
+
+                <div class="course-cover-main">
+                    <span>{{ course.language_name[:2]|upper }}</span>
+                    <strong>{{ course.course_name }}</strong>
+                </div>
+
+                <div class="course-cover-decoration">
+                    ✦
+                </div>
+
+                {% if course.enrollment_status == 'APPROVED' %}
+                    <span class="course-status-badge enrolled">
+                        ● Đã tham gia
+                    </span>
+                {% elif course.enrollment_status == 'PENDING' %}
+                    <span class="course-status-badge pending">
+                        ◷ Đang chờ duyệt
+                    </span>
+                {% elif course.enrollment_status == 'REJECTED' %}
+                    <span class="course-status-badge rejected">
+                        Đã từ chối
+                    </span>
+                {% else %}
+                    <span class="course-status-badge available">
+                        ● Đang mở đăng ký
+                    </span>
+                {% endif %}
+
+            </div>
+
+            <!-- COURSE INFORMATION -->
+            <div class="course-card-body">
+
+                <div class="course-card-tags">
+                    <span>{{ course.language_name }}</span>
+
+                    {% if course.topic_name %}
+                        <span>{{ course.topic_name }}</span>
+                    {% endif %}
+                </div>
+
+                <h3>{{ course.course_name }}</h3>
+
+                <div class="course-card-lecturer">
+                    {{ course.lecturer_name }}
+                </div>
+
+                <p class="course-card-description">
+                    {{ course.description or 'Khóa học chưa có mô tả.' }}
+                </p>
+
+                <div class="course-card-statistics">
+
+                    <span>
+                        ♙ {{ course.learner_count }} học viên
+                    </span>
+
+                    <span>
+                        ▤ {{ course.lesson_count }} bài học
+                    </span>
+
+                    <span>
+                        ◈ {{ course.card_count }} Flashcard
+                    </span>
+
+                </div>
+
+                <div class="course-card-footer">
+
+                    <span class="course-card-enrollment">
+                        {% if course.enrollment_status == 'APPROVED' %}
+                            Đã tham gia
+                        {% elif course.enrollment_status == 'PENDING' %}
+                            Chờ duyệt
+                        {% elif course.enrollment_status == 'REJECTED' %}
+                            Đã từ chối
+                        {% else %}
+                            Có thể đăng ký
+                        {% endif %}
+                    </span>
+
+                    <a
+                        href="{{ url_for(
+                            'learner.course_detail',
+                            course_id=course.course_id
+                        ) }}"
+                        class="course-detail-button"
+                    >
+                        Xem chi tiết →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="learner-empty-state course-empty-state">
+
+        <span class="learner-empty-icon">▣</span>
+
+        <h3>Chưa tìm thấy khóa học phù hợp</h3>
+
+        <p>
+            Hãy thử thay đổi từ khóa hoặc điều kiện lọc.
+        </p>
+
+        <a
+            href="{{ url_for('learner.discover_courses') }}"
+            class="learner-outline-button"
+        >
+            Đặt lại bộ lọc
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

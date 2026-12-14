@@ -1,0 +1,146 @@
+.set-form-page { max-width:1000px; margin:0 auto; padding:24px; }
+.set-form-card { background:#fff; border:1px solid #e5e9e7; border-radius:16px; padding:24px; }
+.set-form-title { margin:0 0 7px; color:#193d30; }
+.set-form-hint { color:#718078; margin:0 0 20px; }
+.set-form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.set-form-field { display:flex; flex-direction:column; gap:7px; }
+.set-form-field.full { grid-column:1/-1; }
+.set-form-field label { font-weight:700; color:#304b3c; }
+.set-form-field input, .set-form-field select, .set-form-field textarea {
+    width:100%; border:1px solid #d8e2dc; border-radius:9px; padding:11px 12px; font:inherit; box-sizing:border-box;
+}
+.set-form-field textarea { min-height:230px; resize:vertical; line-height:1.6; }
+.set-form-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:18px; }
+.set-form-button { border:1px solid #d8e2dc; border-radius:9px; padding:10px 15px; text-decoration:none; color:#294c3c; background:#fff; font-weight:700; cursor:pointer; }
+.set-form-button.primary { background:#2f805d; color:#fff; border-color:#2f805d; }
+.set-form-fixed { background:#f4f8f5; border-radius:9px; padding:12px; color:#335c46; }
+@media(max-width:650px) { .set-form-page {padding:14px;} .set-form-grid {grid-template-columns:1fr;} .set-form-field.full {grid-column:auto;} }
+
+/* =====================================
+   THÔNG TIN BỘ FLASHCARD
+===================================== */
+
+.set-form-info-panel {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+
+    padding: 22px;
+
+    background: #ffffff;
+    border: 1px solid #e1eae3;
+    border-radius: 14px;
+}
+
+.set-form-info-heading {
+    padding-bottom: 16px;
+    border-bottom: 1px solid #e8eee9;
+}
+
+.set-form-info-heading h2 {
+    margin: 0 0 6px;
+    color: #24543a;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.set-form-info-heading p {
+    margin: 0;
+    color: #849087;
+    font-size: 13px;
+}
+
+.set-form-info-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.set-form-info-field label {
+    color: #33463a;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.set-form-info-field label span {
+    color: #dc5555;
+}
+
+.set-form-info-field input,
+.set-form-info-field select,
+.set-form-info-field textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 14px;
+
+    border: 1px solid #dce6df;
+    border-radius: 9px;
+
+    background: #ffffff;
+    color: #314b3a;
+
+    font-family: inherit;
+    font-size: 14px;
+
+    outline: none;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.set-form-info-field input,
+.set-form-info-field select {
+    min-height: 44px;
+}
+
+.set-form-info-field textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.set-form-info-field input:focus,
+.set-form-info-field select:focus,
+.set-form-info-field textarea:focus {
+    border-color: #39835e;
+    box-shadow: 0 0 0 3px rgba(57, 131, 94, 0.1);
+}
+
+.set-form-info-field small {
+    color: #89948d;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.set-form-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.set-form-info-readonly {
+    display: flex;
+    align-items: center;
+
+    min-height: 44px;
+    padding: 12px 14px;
+
+    border: 1px solid #e0eae3;
+    border-radius: 9px;
+
+    background: #f1f7f3;
+    color: #39835e;
+
+    font-size: 14px;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .set-form-info-panel {
+        padding: 15px;
+    }
+
+    .set-form-info-grid {
+        grid-template-columns: 1fr;
+    }
+}

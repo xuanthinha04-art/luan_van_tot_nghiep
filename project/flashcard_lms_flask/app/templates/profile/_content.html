@@ -1,0 +1,102 @@
+
+<link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/profile/profile.css') }}"
+>
+
+<section class="profile-page">
+    <header class="profile-heading">
+        <span>PERSONAL PROFILE</span>
+        <h1>Thông tin cá nhân</h1>
+        <p>Quản lý thông tin của tài khoản đang đăng nhập.</p>
+    </header>
+
+    <section class="profile-card">
+        <div class="profile-avatar">
+            {% if profile.avatar_url %}
+                <img src="{{ profile.avatar_url }}" alt="Ảnh đại diện">
+            {% else %}
+                {{ profile.full_name[:1]|upper }}
+            {% endif %}
+        </div>
+
+        <div>
+            <h2>{{ profile.full_name }}</h2>
+            <p>{{ profile.email }}</p>
+            <span>{{ profile.role_name }}</span>
+        </div>
+    </section>
+
+    <form
+        method="POST"
+        enctype="multipart/form-data"
+        class="profile-form"
+    >
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <h2>Thông tin tài khoản</h2>
+
+        <div class="profile-field">
+            <label for="full_name">Họ và tên *</label>
+            <input
+                type="text"
+                id="full_name"
+                name="full_name"
+                maxlength="100"
+                value="{{ profile.full_name }}"
+                required
+            >
+        </div>
+
+        <div class="profile-field">
+            <label for="phone_number">Số điện thoại</label>
+            <input
+                type="tel"
+                id="phone_number"
+                name="phone_number"
+                maxlength="20"
+                value="{{ profile.phone_number or '' }}"
+                placeholder="0912345678"
+            >
+        </div>
+
+        <div class="profile-field">
+            <label for="avatar">Ảnh đại diện</label>
+            <input
+                type="file"
+                id="avatar"
+                name="avatar"
+                accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp"
+            >
+            <small>PNG, JPG hoặc WEBP. Tối đa 2 MB.</small>
+        </div>
+
+        <div class="profile-readonly-grid">
+            <div>
+                <label>Email đăng nhập</label>
+                <strong>{{ profile.email }}</strong>
+            </div>
+
+            <div>
+                <label>Vai trò</label>
+                <strong>{{ profile.role_name }}</strong>
+            </div>
+
+            <div>
+                <label>Ngày tạo tài khoản</label>
+                <strong>
+                    {{ profile.registered_at.strftime('%d/%m/%Y %H:%M')
+                       if profile.registered_at else '—' }}
+                </strong>
+            </div>
+        </div>
+
+        <div class="profile-actions">
+            <button type="submit">Lưu thay đổi</button>
+        </div>
+    </form>
+</section>

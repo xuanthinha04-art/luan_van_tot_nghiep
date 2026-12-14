@@ -1,0 +1,212 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+{{ attempt.assessment_name }} | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/learner/practice.css') }}"
+    >
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="practice-page practice-attempt-page">
+
+    <a
+        href="{{ url_for('learner.practice_index') }}"
+        class="practice-back-link"
+    >
+        ← Quay lại trang luyện tập
+    </a>
+
+    <header class="practice-heading">
+        <span>VOCABULARY PRACTICE</span>
+
+        <h1>{{ attempt.assessment_name }}</h1>
+
+        <p>
+            {% if attempt.question_type == 'MULTIPLE_CHOICE' %}
+                Dạng câu hỏi: Trắc nghiệm
+            {% elif attempt.question_type == 'FILL_IN_BLANK' %}
+                Dạng câu hỏi: Điền từ
+            {% else %}
+                Dạng câu hỏi: Ghép từ với nghĩa
+            {% endif %}
+        </p>
+    </header>
+
+    <div class="practice-attempt-summary">
+        <div>
+            <strong>{{ attempt.total_questions }}</strong>
+            <span>Tổng số câu hỏi</span>
+        </div>
+
+        <div>
+            <strong>{{ attempt.attempt_number }}</strong>
+            <span>Lần luyện tập</span>
+        </div>
+    </div>
+
+    <form
+        method="POST"
+        action="{{ url_for('learner.submit_practice', attempt_id=attempt.attempt_id) }}"
+        id="practiceAttemptForm"
+    >
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <div class="practice-question-list">
+
+            {% for question in questions %}
+
+                <article class="practice-question-card">
+
+                    <div class="practice-question-heading">
+
+                        <span class="practice-question-number">
+                            Câu {{ loop.index }}
+                        </span>
+
+                        <span class="practice-question-points">
+                            {{ question.points }} điểm
+                        </span>
+
+                    </div>
+
+                    <h3 class="practice-question-content">
+                        {{ question.question_content }}
+                    </h3>
+
+                    {% if attempt.question_type == 'MULTIPLE_CHOICE' %}
+
+                        <!-- TRẮC NGHIỆM -->
+
+                        <div class="practice-option-list">
+
+                            {% for option in question.options %}
+
+                                <label class="practice-option">
+
+                                    <input
+                                        type="radio"
+                                        name="answer_{{ question.question_id }}"
+                                        value="{{ option.option_id }}"
+                                        required
+                                    >
+
+                                    <span class="practice-option-letter">
+                                        {{ 'ABCD'[loop.index0] if loop.index0 < 4 else loop.index }}
+                                    </span>
+
+                                    <span class="practice-option-content">
+                                        {{ option.option_content }}
+                                    </span>
+
+                                </label>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% elif attempt.question_type == 'FILL_IN_BLANK' %}
+
+                        <!-- ĐIỀN TỪ -->
+
+                        <div class="practice-answer-field">
+
+                            <label for="answer_{{ question.question_id }}">
+                                Nhập câu trả lời của bạn
+                            </label>
+
+                            <input
+                                type="text"
+                                id="answer_{{ question.question_id }}"
+                                name="answer_{{ question.question_id }}"
+                                maxlength="1000"
+                                placeholder="Nhập từ hoặc cụm từ..."
+                                autocomplete="off"
+                                required
+                            >
+
+                        </div>
+
+                    {% endif %}
+
+                    {% if attempt.question_type == 'MATCHING' %}
+
+                        <!-- GHÉP TỪ VỚI NGHĨA -->
+
+                        <div class="practice-matching-list">
+
+                            {% for pair in question.matching_pairs %}
+
+                                <div class="practice-matching-row">
+
+                                    <div class="practice-matching-term">
+                                        {{ pair.left_content }}
+                                    </div>
+
+                                    <div class="practice-matching-arrow">
+                                        →
+                                    </div>
+
+                                    <select
+                                        name="match_{{ question.question_id }}_{{ pair.pair_id }}"
+                                        required
+                                    >
+
+                                        <option value="">
+                                            -- Chọn nghĩa --
+                                        </option>
+
+                                        {% for meaning in question.matching_options %}
+
+                                            <option value="{{ meaning }}">
+                                                {{ meaning }}
+                                            </option>
+
+                                        {% endfor %}
+
+                                    </select>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    {% endif %}
+
+                </article>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="practice-submit-panel">
+
+            <p>
+                Hãy kiểm tra câu trả lời trước khi nộp.
+                Sau khi nộp, bạn không thể chỉnh sửa lượt làm này.
+            </p>
+
+            <button type="submit" class="practice-primary-button">
+                Nộp bài và xem kết quả →
+            </button>
+
+        </div>
+
+    </form>
+
+</section>
+
+{% endblock %}

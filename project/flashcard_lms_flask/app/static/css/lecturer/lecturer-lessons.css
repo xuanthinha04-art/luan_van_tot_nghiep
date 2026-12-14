@@ -1045,3 +1045,19 @@ LEC-04 - LESSON MANAGEMENT PAGE
         grid-template-columns: 1fr;
     }
 }
+/* Liên kết tên bài học đến trang chi tiết */
+.lesson-name-link {
+    display: inline-block;
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.lesson-name-link:hover {
+    color: #27825c;
+    text-decoration: underline;
+}
+
+.lesson-name-link strong {
+    cursor: pointer;
+}

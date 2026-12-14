@@ -190,6 +190,14 @@
 
                                 <td>
                                     <div class="vocabulary-row-actions">
+                                        <!-- Xem các Flashcard trong bộ -->
+                                        <a href="{{ url_for( 'admin.vocabulary',
+                                            set_id=item_set.set_id ) }}"
+                                            class="vocabulary-action-button edit">
+                                            Xem Flashcard
+                                        </a>
+
+                                        <!-- Chỉnh sửa thông tin bộ từ -->
                                         <a href="{{ url_for(
                                                 'admin.edit_vocabulary_set',
                                                 set_id=item_set.set_id

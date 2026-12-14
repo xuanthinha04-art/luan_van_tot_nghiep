@@ -40,42 +40,30 @@
 
 ## Cách cập nhật trên máy Windows
 
-1. Sao lưu thư mục project hiện tại hoặc tạo Git commit trước khi thay đổi.
-2. Giải nén bản ZIP cập nhật và chép các thư mục `app/`, `docs/`, cùng `README.md`, `requirements.txt`, `config.py` vào project hiện tại.
-3. **Giữ lại file `.env` đang dùng trên máy của bạn.** Bản ZIP cập nhật không chứa `.env` và `.venv`.
-4. Mở Terminal tại thư mục project, kích hoạt môi trường ảo và cài các thư viện nếu cần:
+1. Mở Terminal tại thư mục project, kích hoạt môi trường ảo và cài các thư viện nếu cần:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-5. Kiểm tra cú pháp Python:
+2. Kiểm tra cú pháp Python:
 
 ```powershell
 python -m compileall app
 ```
 
-6. Kiểm tra các route:
+3. Kiểm tra các route:
 
 ```powershell
 flask --app run.py routes
 ```
 
-Các route mới quan trọng gồm:
-- `/lecturer/lessons/<lesson_id>/edit`
-- `/lecturer/lessons/<lesson_id>/publish`
-- `/lecturer/lessons/<lesson_id>/hide`
-- `/learner/dashboard`
-- `/learner/flashcards/<set_id>`
-- `/learner/flashcards/<set_id>/review`
-
-7. Chạy ứng dụng:
+4. Chạy ứng dụng:
 
 ```powershell
 flask --app run.py run --debug
 ```
-8. Chạy lại môi trường ảo
 
 ## Danh sách kiểm thử thủ công
 

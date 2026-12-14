@@ -199,4 +199,184 @@
     </div>
 </section>
 
+
+<!-- KHU VỰC THAO TÁC XÉT DUYỆT -->
+<section class="lecturer-detail-panel lecturer-review-actions">
+
+    <div class="lecturer-detail-panel-heading">
+        <div>
+            <h2>Quyết định xét duyệt</h2>
+            <p>Admin xác nhận hoặc từ chối yêu cầu trở thành Giảng viên.</p>
+        </div>
+    </div>
+
+    {% if lecturer_request.status == 'PENDING' %}
+
+        {% if lecturer_request.account_status == 'ACTIVE'
+              and lecturer_request.role_name == 'LEARNER' %}
+
+            <!-- FORM DUYỆT -->
+            <div class="lecturer-review-action-card">
+                <h3>Duyệt yêu cầu</h3>
+
+                <p>
+                    Tài khoản đang hoạt động và có vai trò Learner.
+                    Khi duyệt, hệ thống sẽ chuyển vai trò thành Lecturer.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'admin.approve_lecturer_request',
+                        request_id=lecturer_request.request_id
+                    ) }}"
+                    data-confirm="Bạn chắc chắn muốn duyệt hồ sơ này và cấp quyền Giảng viên?"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="return_to"
+                        value="detail"
+                    >
+
+                    <label for="approveReviewNote">
+                        Ghi chú của Admin (không bắt buộc)
+                    </label>
+
+                    <textarea
+                        id="approveReviewNote"
+                        name="review_note"
+                        rows="3"
+                        maxlength="2000"
+                        placeholder="Nhập ghi chú xét duyệt nếu cần..."
+                    ></textarea>
+
+                    <button
+                        type="submit"
+                        class="request-approve-button"
+                    >
+                        ✓ Duyệt và cấp quyền Giảng viên
+                    </button>
+                </form>
+            </div>
+
+        {% else %}
+
+            <!-- TÀI KHOẢN CHƯA ĐỦ ĐIỀU KIỆN DUYỆT -->
+            <div class="lecturer-review-warning">
+
+                {% if lecturer_request.account_status == 'LOCKED' %}
+
+                    <strong>Tài khoản hiện đang bị khóa.</strong>
+
+                    <p>
+                        Admin cần mở khóa tài khoản trước khi có thể duyệt.
+                        Việc duyệt hồ sơ không tự động mở khóa tài khoản.
+                    </p>
+
+                    <a
+                        href="{{ url_for(
+                            'admin.account_detail',
+                            user_id=lecturer_request.user_id
+                        ) }}"
+                        class="request-unlock-button"
+                    >
+                        Mở khóa tài khoản
+                    </a>
+
+                {% elif lecturer_request.account_status == 'DEACTIVATED' %}
+
+                    <strong>Tài khoản đã bị vô hiệu hóa.</strong>
+
+                    <p>
+                        Không thể cấp quyền Lecturer cho tài khoản này.
+                        Admin cần kiểm tra trạng thái tài khoản.
+                    </p>
+
+                {% else %}
+
+                    <strong>Vai trò hoặc trạng thái tài khoản không hợp lệ.</strong>
+
+                    <p>
+                        Tài khoản cần có vai trò LEARNER và trạng thái ACTIVE
+                        mới đủ điều kiện được duyệt.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+        <!-- FORM TỪ CHỐI -->
+        <div class="lecturer-review-action-card reject">
+            <h3>Từ chối yêu cầu</h3>
+
+            <p>
+                Vui lòng ghi rõ lý do để người gửi biết kết quả xét duyệt.
+            </p>
+
+            <form
+                method="POST"
+                action="{{ url_for(
+                    'admin.reject_lecturer_request',
+                    request_id=lecturer_request.request_id
+                ) }}"
+                data-confirm="Bạn chắc chắn muốn từ chối hồ sơ này?"
+            >
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="return_to"
+                    value="detail"
+                >
+
+                <label for="rejectReviewNote">
+                    Lý do từ chối <span class="form-required">*</span>
+                </label>
+
+                <textarea
+                    id="rejectReviewNote"
+                    name="review_note"
+                    rows="4"
+                    maxlength="2000"
+                    required
+                    placeholder="Nhập lý do từ chối hồ sơ..."
+                ></textarea>
+
+                <button
+                    type="submit"
+                    class="request-reject-button"
+                >
+                    Từ chối yêu cầu
+                </button>
+            </form>
+        </div>
+
+    {% else %}
+
+        <div class="lecturer-review-completed">
+            <strong>Hồ sơ đã được xử lý.</strong>
+            <p>
+                Trạng thái hiện tại:
+                {{ 'Đã duyệt' if lecturer_request.status == 'APPROVED' else 'Đã từ chối' }}.
+                Không thể thực hiện xét duyệt lại.
+            </p>
+        </div>
+
+    {% endif %}
+
+</section>
+
+
 {% endblock %}

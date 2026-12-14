@@ -1,0 +1,130 @@
+<div class="ai-packages-page">
+
+    <header class="ai-packages-heading">
+        <span class="ai-eyebrow">AI PREMIUM MEMBERSHIP</span>
+        <h1>Các gói AI Premium</h1>
+        <p>
+            Mở khóa các tính năng AI và nâng cao trải nghiệm học từ vựng.
+        </p>
+    </header>
+
+    <section class="ai-package-benefits">
+        <h2>Tất cả gói trả phí đều bao gồm</h2>
+
+        <div class="ai-benefit-grid">
+            <div>Gợi ý từ vựng cá nhân hóa</div>
+            <div>Ôn tập thông minh bằng AI</div>
+            <div>Tạo bài tập bằng AI</div>
+            <div>Luyện hội thoại với AI</div>
+        </div>
+    </section>
+
+    <div class="ai-package-grid">
+
+        {% for package in packages %}
+
+            <article class="ai-package-card">
+
+                <div class="ai-package-card-heading">
+                    <span class="ai-package-duration">
+                        {{ package.duration_months }} tháng
+                    </span>
+
+                    <h2>{{ package.package_name }}</h2>
+
+                    <p>{{ package.description or '' }}</p>
+                </div>
+
+                <div class="ai-package-price">
+                    <strong>
+                        {{ "{:,.0f}".format(package.price) }} ₫
+                    </strong>
+
+                    <span>
+                        Thời hạn {{ package.duration_months }} tháng
+                    </span>
+                </div>
+
+                <div class="ai-package-limits">
+
+                    <h3>Hạn mức AI mỗi tháng</h3>
+
+                    {% for limit in package.limits %}
+
+                        <div class="ai-limit-item">
+
+                            <span>
+                                {% if limit.feature_code == 'VOCAB_SUGGESTION' %}
+                                    Gợi ý từ vựng
+                                {% elif limit.feature_code == 'SMART_REVISION' %}
+                                    Ôn tập thông minh
+                                {% elif limit.feature_code == 'AI_EXERCISE' %}
+                                    Tạo bài tập AI
+                                {% elif limit.feature_code == 'AI_CONVERSATION' %}
+                                    Luyện hội thoại AI
+                                {% else %}
+                                    {{ limit.feature_code }}
+                                {% endif %}
+                            </span>
+
+                            <strong>
+                                {{ "{:,.0f}".format(limit.quota_amount) }}
+                                {{ limit.quota_unit }}
+                            </strong>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'learner.create_ai_checkout',
+                        package_id=package.package_id
+                    ) }}"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="idempotency_key"
+                        value="{{ package.checkout_key }}"
+                    >
+
+                    <button
+                        type="submit"
+                        class="ai-package-buy-button"
+                    >
+                        Chọn gói và thanh toán
+                    </button>
+
+                </form>
+
+            </article>
+
+        {% else %}
+
+            <div class="ai-package-empty">
+                Hiện chưa có gói AI nào khả dụng.
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="ai-demo-notice">
+        <strong>Thông báo thanh toán</strong>
+        <p>
+            Đây là môi trường mô phỏng thanh toán MoMo phục vụ kiểm thử đồ án.
+            Không phát sinh giao dịch tiền thật.
+        </p>
+    </div>
+
+</div>

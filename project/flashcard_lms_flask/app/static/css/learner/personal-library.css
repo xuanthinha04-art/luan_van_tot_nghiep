@@ -1,0 +1,1027 @@
+
+/* =========================================
+   NGƯỜI HỌC - THƯ VIỆN TỪ VỰNG CÁ NHÂN
+========================================= */
+
+/* Bố cục trang */
+
+.personal-library-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #294536;
+}
+
+/* Phần tiêu đề */
+
+.personal-library-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+    padding: 30px 34px;
+    border: 1px solid #e0eee2;
+    border-radius: 20px;
+    background: linear-gradient(
+        110deg,
+        #edf7ef,
+        #f8fcf8 65%,
+        #e8f4ea
+    );
+}
+
+.personal-library-header h1 {
+    margin: 10px 0 8px;
+    color: #234b31;
+    font-size: clamp(25px, 3vw, 34px);
+}
+
+.personal-library-header p {
+    margin: 0;
+    color: #718276;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Thông tin ngôn ngữ */
+
+.personal-library-language {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 13px 17px;
+    border: 1px solid #d8eadb;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.personal-library-language span {
+    color: #829087;
+    font-size: 10px;
+}
+
+.personal-library-language strong {
+    color: #438b5a;
+    font-size: 13px;
+}
+
+/* Khu vực danh sách */
+
+.personal-library-section {
+    padding: 26px;
+    border: 1px solid #e5eee7;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(41, 77, 54, 0.035);
+}
+
+/* Tiêu đề danh sách */
+
+.personal-library-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 22px;
+}
+
+.personal-library-section-heading h2 {
+    margin: 7px 0;
+    color: #294d36;
+    font-size: 19px;
+}
+
+.personal-library-section-heading p {
+    margin: 0;
+    color: #7b8c80;
+    font-size: 11px;
+}
+
+.personal-library-count {
+    padding: 8px 12px;
+    border: 1px solid #e1eee3;
+    border-radius: 20px;
+    background: #f2f8f3;
+    color: #52845e;
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Ô tìm kiếm */
+
+.personal-library-search {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.personal-library-search input {
+    flex: 1;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 13px;
+    border: 1px solid #e2eae3;
+    border-radius: 9px;
+    outline: none;
+    color: #294536;
+    font: inherit;
+    font-size: 11px;
+}
+
+.personal-library-search input:focus {
+    border-color: #7cb38a;
+    box-shadow: 0 0 0 3px rgba(67, 139, 90, 0.1);
+}
+
+.personal-library-search button {
+    padding: 0 18px;
+    border: 1px solid #438b5a;
+    border-radius: 9px;
+    background: #438b5a;
+    color: #ffffff;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* Lưới bộ từ cá nhân */
+
+.personal-set-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+/* Thẻ bộ từ */
+
+.personal-set-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 215px;
+    padding: 19px;
+    border: 1px solid #e5eee7;
+    border-radius: 14px;
+    background: #ffffff;
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
+}
+
+.personal-set-card:hover {
+    border-color: #b8d8be;
+    box-shadow: 0 8px 22px rgba(41, 77, 54, 0.07);
+    transform: translateY(-2px);
+}
+
+/* Phần đầu thẻ */
+
+.personal-set-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.personal-set-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: #e8f4ea;
+    color: #438b5a;
+}
+
+.personal-set-icon i {
+    font-size: 18px;
+    font-style: normal;
+}
+
+.personal-set-type {
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #eaf5ec;
+    color: #438b5a;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+/* Tên và mô tả bộ từ */
+
+.personal-set-card h3 {
+    margin: 17px 0 7px;
+    color: #345a3e;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.personal-set-description {
+    margin: 0;
+    color: #829087;
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+/* Thông tin ngôn ngữ và chủ đề */
+
+.personal-set-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 13px;
+    color: #87958b;
+    font-size: 9px;
+}
+
+/* Phần cuối thẻ */
+
+.personal-set-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 15px;
+    border-top: 1px solid #edf2ee;
+    color: #87958b;
+    font-size: 10px;
+}
+
+.personal-set-card-footer strong {
+    color: #438b5a;
+    font-size: 13px;
+}
+
+/* Trạng thái chưa có dữ liệu */
+
+.personal-library-empty {
+    padding: 42px 20px;
+    border: 1px dashed #dce9df;
+    border-radius: 14px;
+    background: #fbfdfb;
+    text-align: center;
+}
+
+.personal-library-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 45px;
+    height: 45px;
+    margin: 0 auto 13px;
+    border-radius: 14px;
+    background: #eaf5ec;
+    color: #438b5a;
+    font-size: 21px;
+}
+
+.personal-library-empty h3 {
+    margin: 0 0 8px;
+    color: #42634a;
+    font-size: 15px;
+}
+
+.personal-library-empty p {
+    max-width: 430px;
+    margin: 0 auto;
+    color: #7b8c80;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   1. NÚT TẠO BỘ TỪ MỚI TRONG THƯ VIỆN
+========================================= */
+
+/* Bố cục số lượng bộ từ và nút tạo mới */
+
+.personal-library-heading-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+/* Nút tạo bộ từ mới */
+
+.personal-library-create-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 37px;
+    padding: 9px 15px;
+
+    border: 1px solid #438b5a;
+    border-radius: 9px;
+
+    background: #438b5a;
+    color: #ffffff;
+
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+
+    transition: background 0.2s ease,
+                box-shadow 0.2s ease,
+                transform 0.2s ease;
+}
+
+.personal-library-create-button:hover {
+    background: #326e45;
+    box-shadow: 0 4px 12px rgba(67, 139, 90, 0.18);
+    transform: translateY(-1px);
+}
+
+/* =========================================
+   2. TRANG TẠO BỘ TỪ CÁ NHÂN
+========================================= */
+
+/* Bố cục tổng thể */
+
+.personal-set-form-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #294536;
+}
+
+/* Phần tiêu đề */
+
+.personal-set-form-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+
+    padding: 30px 34px;
+
+    border: 1px solid #e0eee2;
+    border-radius: 20px;
+
+    background: linear-gradient(
+        110deg,
+        #edf7ef,
+        #f8fcf8 65%,
+        #e8f4ea
+    );
+}
+
+.personal-set-form-header h1 {
+    margin: 10px 0 8px;
+    color: #234b31;
+    font-size: clamp(25px, 3vw, 32px);
+}
+
+.personal-set-form-header p {
+    margin: 0;
+    color: #718276;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Khung biểu mẫu */
+
+.personal-set-form-panel {
+    width: min(100%, 850px);
+    margin: 0 auto;
+    padding: 30px;
+
+    border: 1px solid #e5eee7;
+    border-radius: 18px;
+
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(41, 77, 54, 0.035);
+}
+
+/* Tiêu đề biểu mẫu */
+
+.personal-set-form-heading {
+    margin-bottom: 25px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf2ee;
+}
+
+.personal-set-form-heading h2 {
+    margin: 0 0 8px;
+    color: #294d36;
+    font-size: 19px;
+}
+
+.personal-set-form-heading p {
+    margin: 0;
+    color: #829087;
+    font-size: 11px;
+}
+
+.form-required {
+    color: #d76b5c;
+    font-weight: 800;
+}
+
+/* Các nhóm trường nhập */
+
+.personal-set-form {
+    display: flex;
+    flex-direction: column;
+    gap: 21px;
+}
+
+.personal-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.personal-form-group label {
+    color: #405d47;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Ô nhập và danh sách chọn */
+
+.personal-form-group input,
+.personal-form-group select,
+.personal-form-group textarea {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+
+    padding: 12px 14px;
+
+    border: 1px solid #dfe9e1;
+    border-radius: 9px;
+
+    outline: none;
+
+    background: #ffffff;
+    color: #294536;
+
+    font-family: inherit;
+    font-size: 12px;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+/* Trường chỉ đọc */
+
+.personal-form-group input[readonly] {
+    background: #f1f7f2;
+    color: #438b5a;
+    font-weight: 700;
+    cursor: default;
+}
+
+/* Trạng thái khi chọn hoặc nhập */
+
+.personal-form-group input:focus,
+.personal-form-group select:focus,
+.personal-form-group textarea:focus {
+    border-color: #75ad81;
+    box-shadow: 0 0 0 3px rgba(67, 139, 90, 0.1);
+}
+
+/* Nội dung gợi ý dưới trường nhập */
+
+.personal-form-group small {
+    color: #8a988e;
+    font-size: 10px;
+    line-height: 1.6;
+}
+
+/* Điều chỉnh vùng nhập mô tả */
+
+.personal-form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+/* =========================================
+   3. CÁC NÚT THAO TÁC CỦA BIỂU MẪU
+========================================= */
+
+.personal-set-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 11px;
+
+    margin-top: 7px;
+    padding-top: 20px;
+
+    border-top: 1px solid #edf2ee;
+}
+
+/* Quy tắc chung cho hai nút */
+
+.personal-form-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 42px;
+    padding: 10px 20px;
+
+    border-radius: 9px;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    text-decoration: none;
+    cursor: pointer;
+
+    transition: background 0.2s ease,
+                color 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+/* Nút hủy */
+
+.personal-form-button.secondary {
+    border: 1px solid #dfe9e1;
+    background: #ffffff;
+    color: #718276;
+}
+
+.personal-form-button.secondary:hover {
+    border-color: #b9cfbe;
+    background: #f5faf6;
+    color: #438b5a;
+}
+
+/* Nút tạo bộ từ */
+
+.personal-form-button.primary {
+    border: 1px solid #438b5a;
+    background: #438b5a;
+    color: #ffffff;
+}
+
+.personal-form-button.primary:hover {
+    border-color: #326e45;
+    background: #326e45;
+    box-shadow: 0 4px 12px rgba(67, 139, 90, 0.17);
+}
+
+/* Trạng thái khi dùng bàn phím */
+
+.personal-form-button:focus-visible,
+.personal-library-create-button:focus-visible {
+    outline: 3px solid rgba(67, 139, 90, 0.22);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   4. GIAO DIỆN ĐIỆN THOẠI
+========================================= */
+
+@media (max-width: 620px) {
+
+    .personal-library-heading-actions {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .personal-set-form-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .personal-set-form-panel {
+        padding: 20px;
+    }
+
+    .personal-set-form-actions {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .personal-form-button {
+        width: 100%;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .personal-set-form-header {
+        padding: 17px;
+    }
+
+    .personal-set-form-panel {
+        padding: 15px;
+    }
+
+    .personal-set-form-heading h2 {
+        font-size: 17px;
+    }
+
+}
+
+/* =========================================
+   5. TRANG CHI TIẾT BỘ TỪ CÁ NHÂN
+========================================= */
+
+/* Bố cục trang */
+
+.personal-set-detail-page {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: #294536;
+}
+
+/* Phần đầu trang */
+
+.personal-set-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 22px;
+
+    padding: 30px 34px;
+
+    border: 1px solid #e0eee2;
+    border-radius: 20px;
+
+    background: linear-gradient(
+        110deg,
+        #edf7ef,
+        #f8fcf8 65%,
+        #e8f4ea
+    );
+}
+
+/* Liên kết quay lại */
+
+.personal-set-back-link {
+    display: inline-block;
+    margin-bottom: 17px;
+    color: #438b5a;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.personal-set-back-link:hover {
+    color: #326e45;
+    text-decoration: underline;
+}
+
+/* Tên bộ từ */
+
+.personal-set-detail-header h1 {
+    margin: 9px 0;
+    color: #234b31;
+    font-size: clamp(24px, 3vw, 32px);
+}
+
+.personal-set-detail-header p {
+    margin: 0;
+    color: #718276;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Thông tin ngôn ngữ */
+
+.personal-set-detail-meta {
+    display: flex;
+    gap: 8px;
+    margin-top: 13px;
+    color: #718276;
+    font-size: 10px;
+}
+
+/* Thống kê số lượng thẻ */
+
+.personal-set-detail-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+
+    min-width: 135px;
+    padding: 17px;
+
+    border: 1px solid #d8eadb;
+    border-radius: 13px;
+
+    background: #ffffff;
+}
+
+.personal-set-detail-stat strong {
+    color: #438b5a;
+    font-size: 27px;
+}
+
+.personal-set-detail-stat span {
+    color: #829087;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* =========================================
+   6. BIỂU MẪU THÊM FLASHCARD
+========================================= */
+
+/* Khung biểu mẫu */
+
+.personal-item-form-panel {
+    padding: 27px;
+
+    border: 1px solid #e5eee7;
+    border-radius: 18px;
+
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(41, 77, 54, 0.035);
+}
+
+/* Tiêu đề biểu mẫu */
+
+.personal-item-form-heading {
+    margin-bottom: 22px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf2ee;
+}
+
+.personal-item-form-heading h2 {
+    margin: 8px 0;
+    color: #294d36;
+    font-size: 19px;
+}
+
+.personal-item-form-heading p {
+    margin: 0;
+    color: #829087;
+    font-size: 11px;
+}
+
+/* Bố cục biểu mẫu */
+
+.personal-item-form {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+/* Các nút thao tác */
+
+.personal-item-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: 5px;
+    padding-top: 18px;
+    border-top: 1px solid #edf2ee;
+}
+
+/* =========================================
+   7. DANH SÁCH FLASHCARD
+========================================= */
+
+/* Phần tiêu đề */
+
+.personal-items-section {
+    padding: 27px;
+
+    border: 1px solid #e5eee7;
+    border-radius: 18px;
+
+    background: #ffffff;
+}
+
+.personal-items-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.personal-items-heading h2 {
+    margin: 8px 0 0;
+    color: #294d36;
+    font-size: 19px;
+}
+
+/* Lưới thẻ Flashcard */
+
+.personal-item-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+/* Thẻ Flashcard */
+
+.personal-item-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    min-width: 0;
+    padding: 19px;
+
+    border: 1px solid #e5eee7;
+    border-radius: 13px;
+
+    background: #ffffff;
+
+    transition: border-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.personal-item-card:hover {
+    border-color: #b8d8be;
+    box-shadow: 0 6px 17px rgba(41, 77, 54, 0.06);
+}
+
+/* Phần đầu thẻ */
+
+.personal-item-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.personal-item-number {
+    display: grid;
+    place-items: center;
+
+    width: 30px;
+    height: 30px;
+
+    border-radius: 9px;
+    background: #e8f4ea;
+    color: #438b5a;
+
+    font-size: 11px;
+    font-weight: 800;
+}
+
+/* Từ vựng */
+
+.personal-item-card h3 {
+    margin: 0;
+    color: #345a3e;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+/* Nghĩa và ví dụ */
+
+.personal-item-meaning,
+.personal-item-example {
+    padding: 11px 12px;
+    border-radius: 9px;
+    background: #f7faf7;
+}
+
+.personal-item-meaning strong,
+.personal-item-example strong {
+    color: #52845e;
+    font-size: 10px;
+}
+
+.personal-item-meaning p,
+.personal-item-example p {
+    margin: 5px 0 0;
+    color: #64776a;
+    font-size: 11px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+/* Liên kết hình ảnh */
+
+.personal-item-image-link {
+    align-self: flex-start;
+    color: #438b5a;
+    font-size: 10px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.personal-item-image-link:hover {
+    text-decoration: underline;
+}
+
+/* =========================================
+   8. ĐIỀU CHỈNH CHO ĐIỆN THOẠI
+========================================= */
+
+@media (max-width: 620px) {
+
+    .personal-set-detail-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 22px;
+    }
+
+    .personal-set-detail-stat {
+        align-items: flex-start;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .personal-item-form-panel,
+    .personal-items-section {
+        padding: 19px;
+    }
+
+    .personal-item-form-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .personal-item-form-actions .personal-form-button {
+        width: 100%;
+    }
+
+    .personal-item-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 380px) {
+
+    .personal-set-detail-header {
+        padding: 17px;
+    }
+
+    .personal-item-form-panel,
+    .personal-items-section {
+        padding: 15px;
+    }
+
+}
+/* Liên kết mở chi tiết bộ từ */
+
+.personal-set-card h3 a {
+    color: #345a3e;
+    text-decoration: none;
+}
+
+.personal-set-card h3 a:hover {
+    color: #438b5a;
+    text-decoration: underline;
+}
+
+/* =========================================
+   UC06 - PRACTICE FROM PERSONAL VOCABULARY
+========================================= */
+
+.personal-set-practice-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 0 0 20px;
+}
+
+.personal-set-practice-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 43px;
+    padding: 10px 19px;
+    border: 0;
+    border-radius: 9px;
+    background: #478b5e;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.personal-set-practice-button:hover:not(:disabled) {
+    background: #36784c;
+}
+
+.personal-set-practice-button:disabled {
+    background: #aab8ac;
+    cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+    .personal-set-practice-actions {
+        justify-content: stretch;
+    }
+
+    .personal-set-practice-button {
+        width: 100%;
+    }
+}

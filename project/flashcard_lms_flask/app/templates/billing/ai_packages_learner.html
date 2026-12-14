@@ -1,0 +1,15 @@
+{% extends "learner/base.html" %}
+
+{% block title %}Các gói AI | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/shared/ai-payments.css') }}"
+    >
+{% endblock %}
+
+{% block learner_content %}
+    {% include "billing/_ai_packages_content.html" %}
+{% endblock %}

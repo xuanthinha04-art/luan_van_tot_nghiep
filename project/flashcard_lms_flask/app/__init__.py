@@ -12,7 +12,11 @@ from .auth.models import AuthUser
 from .auth.routes import auth_bp, load_auth_user
 from .lecturer.routes import lecturer_bp
 from .learner.routes import learner_bp
+# Nạp các route thanh toán AI vào Learner Blueprint.
+from .learner import payments as learner_payments
 from app.admin import admin_bp
+
+from .profile import profile_bp
 
 
 def create_app(config_class=Config):
@@ -39,6 +43,7 @@ def create_app(config_class=Config):
     app.register_blueprint(lecturer_bp)
     app.register_blueprint(learner_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(profile_bp)
 
     @app.get("/")
     def index():

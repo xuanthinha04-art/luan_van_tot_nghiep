@@ -1,0 +1,207 @@
+
+/* ==========================================
+   AI VOCABULARY BUTTON
+========================================== */
+
+.ai-set-widget {
+    width: 100%;
+    margin: 16px 0;
+}
+
+.ai-set-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 9px;
+
+    min-height: 44px;
+    padding: 9px 16px;
+
+    border: 1px solid #b9a7eb;
+    border-radius: 10px;
+
+    background: #f6f2ff;
+    color: #7151b5;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.ai-set-button:hover {
+    background: #eee7ff;
+    border-color: #9275d0;
+    transform: translateY(-1px);
+}
+
+.ai-set-button-icon {
+    font-size: 20px;
+    line-height: 1;
+}
+
+.ai-set-status {
+    padding: 4px 8px;
+    border-radius: 20px;
+
+    background: #ece4ff;
+    color: #7656b9;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* ==========================================
+   AI DIALOG
+========================================== */
+
+.ai-set-dialog {
+    width: min(460px, calc(100% - 32px));
+    max-width: 460px;
+
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+
+    background: #ffffff;
+    color: #294536;
+
+    box-shadow: 0 20px 65px rgba(30, 55, 40, .2);
+}
+
+.ai-set-dialog::backdrop {
+    background: rgba(24, 39, 30, .48);
+    backdrop-filter: blur(3px);
+}
+
+.ai-set-dialog-content {
+    position: relative;
+    padding: 32px;
+    text-align: center;
+}
+
+.ai-set-dialog-close {
+    position: absolute;
+    top: 13px;
+    right: 15px;
+
+    width: 34px;
+    height: 34px;
+
+    border: 0;
+    border-radius: 50%;
+
+    background: #f2f5f2;
+    color: #64736a;
+
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.ai-set-dialog-icon {
+    display: grid;
+    place-items: center;
+
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 15px;
+
+    border-radius: 17px;
+
+    background: #f0eaff;
+    color: #7959c2;
+
+    font-size: 32px;
+}
+
+.ai-set-dialog-eyebrow {
+    color: #8a76bf;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.2px;
+}
+
+.ai-set-dialog-content h2 {
+    margin: 10px 0 12px;
+
+    color: #294536;
+    font-size: 22px;
+}
+
+.ai-set-dialog-badge {
+    display: inline-block;
+    padding: 6px 11px;
+
+    border-radius: 20px;
+
+    background: #fff3dc;
+    color: #a87524;
+
+    font-size: 10px;
+    font-weight: 750;
+}
+
+.ai-set-dialog-content > p {
+    margin: 18px 0;
+
+    color: #748178;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ai-set-dialog-notice {
+    padding: 15px;
+    border: 1px solid #e9e1fb;
+    border-radius: 11px;
+
+    background: #faf8ff;
+    text-align: left;
+}
+
+.ai-set-dialog-notice strong {
+    color: #684ba9;
+    font-size: 13px;
+}
+
+.ai-set-dialog-notice p {
+    margin: 7px 0 0;
+
+    color: #727a76;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ai-set-dialog-confirm {
+    width: 100%;
+    min-height: 43px;
+    margin-top: 20px;
+
+    border: 0;
+    border-radius: 9px;
+
+    background: #347c58;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 650;
+
+    cursor: pointer;
+}
+
+.ai-set-dialog-confirm:hover {
+    background: #286746;
+}
+
+@media (max-width: 480px) {
+    .ai-set-dialog-content {
+        padding: 25px 19px;
+    }
+
+    .ai-set-button {
+        width: 100%;
+    }
+}

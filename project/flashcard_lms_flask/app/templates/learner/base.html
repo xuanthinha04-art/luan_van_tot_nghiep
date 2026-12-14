@@ -1,62 +1,333 @@
 <!doctype html>
 <html lang="vi">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}Khu vực người học | Flashcard LMS{% endblock %}</title>
+
+    <title>
+        {% block title %}Khu vực Người học | Flashcard LMS{% endblock %}
+    </title>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/learner/learner.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/learner/learner-sidebar.css') }}">
+
     {% block head %}{% endblock %}
 </head>
+
 <body class="learner-body">
+
 <div class="learner-shell">
-    <header class="learner-topbar">
-        <a class="learner-brand" href="{{ url_for('learner.dashboard') }}">
+
+    <!-- SIDEBAR -->
+    <aside class="learner-sidebar">
+
+        <!-- LOGO -->
+        <a class="learner-sidebar-brand"
+           href="{{ url_for('learner.dashboard') }}">
+
             <span class="learner-brand-mark">F</span>
-            <span>
+
+            <span class="learner-brand-copy">
                 <strong>Flashcard LMS</strong>
                 <small>KHU VỰC NGƯỜI HỌC</small>
             </span>
+
         </a>
-        <nav class="learner-main-nav" aria-label="Điều hướng chính">
-            <a href="{{ url_for('learner.dashboard') }}"
-               class="{% if request.endpoint == 'learner.dashboard' %}active{% endif %}">
-                Thư viện Flashcard
-            </a>
-            <a href="{{ url_for('learner.dashboard') }}#learning">Học tập</a>
+
+        <!-- MENU -->
+        <nav class="learner-sidebar-nav"
+             aria-label="Điều hướng Người học">
+
+            <div class="learner-nav-section">
+
+                <span class="learner-nav-heading">
+                    KHÔNG GIAN HỌC TẬP
+                </span>
+
+                <a
+                    id="learnerDashboardNav"
+                    href="{{ url_for('learner.dashboard') }}"
+                    class="learner-sidebar-link"
+                >
+                    <span class="learner-nav-icon">▦</span>
+                    <span class="learner-nav-label">Tổng quan học tập</span>
+                </a>
+
+                <a
+                    href="{{ url_for('learner.personal_vocabulary_sets') }}"
+                    class="learner-sidebar-link
+                    {% if request.endpoint in [
+                        'learner.personal_vocabulary_sets',
+                        'learner.create_personal_vocabulary_set',
+                        'learner.personal_vocabulary_set_detail'
+                    ] %}active{% endif %}"
+                >
+                    <span class="learner-nav-icon">▣</span>
+                    <span class="learner-nav-label">Bộ Flashcard của tôi</span>
+                </a>
+
+                <a
+                    id="learnerCommonVocabularyNav"
+                    href="{{ url_for('learner.dashboard') }}#learning"
+                    class="learner-sidebar-link"
+                >
+                    <span class="learner-nav-icon">▤</span>
+                    <span class="learner-nav-label">Kho từ vựng chung</span>
+                </a>
+
+                <a
+                    href="{{ url_for('learner.my_courses') }}"
+                    class="learner-sidebar-link
+                    {% if request.endpoint == 'learner.my_courses' %}
+                        active
+                    {% endif %}"
+                >
+                    <span class="learner-nav-icon">▱</span>
+                    <span class="learner-nav-label">Khóa học của tôi</span>
+                </a>
+
+                <a
+                    href="{{ url_for('learner.discover_courses') }}"
+                    class="learner-sidebar-link
+                    {% if request.endpoint == 'learner.discover_courses' %}
+                        active
+                    {% endif %}"
+                >
+                    <span class="learner-nav-icon">⌕</span>
+                    <span class="learner-nav-label">Tìm khóa học</span>
+                </a>
+
+            </div>
+
+            <div class="learner-nav-section">
+
+                <span class="learner-nav-heading">
+                    TIỆN ÍCH HỌC TẬP
+                </span>
+
+                <span class="learner-sidebar-link is-disabled"
+                      aria-disabled="true">
+                    <span class="learner-nav-icon">✧</span>
+                    <span class="learner-nav-label">Sổ từ vựng thông minh</span>
+                    <small class="learner-coming-soon">Sau</small>
+                </span>
+
+                <span class="learner-sidebar-link is-disabled"
+                      aria-disabled="true">
+                    <span class="learner-nav-icon">▦</span>
+                    <span class="learner-nav-label">Lịch ôn tập</span>
+                    <small class="learner-coming-soon">Sau</small>
+                </span>
+
+                <span class="learner-sidebar-link is-disabled"
+                      aria-disabled="true">
+                    <span class="learner-nav-icon">✎</span>
+                    <span class="learner-nav-label">Luyện tập và kiểm tra</span>
+                    <small class="learner-coming-soon">Sau</small>
+                </span>
+
+                <span class="learner-sidebar-link is-disabled"
+                      aria-disabled="true">
+                    <span class="learner-nav-icon">✦</span>
+                    <span class="learner-nav-label">Trợ lý học tập AI</span>
+                    <small class="learner-coming-soon">Sau</small>
+                </span>
+
+                <a
+                    href="{{ url_for('learner.ai_packages') }}"
+                    class="learner-sidebar-link
+                    {% if request.endpoint == 'learner.ai_packages' %}
+                        active
+                    {% endif %}"
+                >
+                    <span class="learner-nav-icon">◇</span>
+                    <span class="learner-nav-label">Gói AI</span>
+                </a>
+
+            </div>
+
+            <div class="learner-nav-section">
+
+                <span class="learner-nav-heading">
+                    TÀI KHOẢN
+                </span>
+
+                <a
+                    href="{{ url_for('learner.learning_languages') }}"
+                    class="learner-sidebar-link
+                    {% if request.endpoint == 'learner.learning_languages' %}
+                        active
+                    {% endif %}"
+                >
+                    <span class="learner-nav-icon">◎</span>
+                    <span class="learner-nav-label">Ngôn ngữ và chủ đề</span>
+                </a>
+
+            </div>
+
         </nav>
-        <div class="learner-account">
-            <span class="learner-account-name">{{ current_user.full_name }}</span>
-            <span class="learner-avatar">{{ current_user.full_name[:1]|upper }}</span>
+
+        <!-- SIDEBAR FOOTER -->
+        <div class="learner-sidebar-footer">
+
+            <div class="learner-sidebar-user">
+
+                <span class="learner-avatar">
+                    {{ current_user.full_name[:1]|upper }}
+                </span>
+
+                <span class="learner-sidebar-user-copy">
+                    <strong>{{ current_user.full_name }}</strong>
+                    <small>Người học</small>
+                </span>
+
+            </div>
+
             <form method="POST" action="{{ url_for('auth.logout') }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="learner-logout">Đăng xuất</button>
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit" class="learner-sidebar-logout">
+                    <span class="learner-nav-icon">⇥</span>
+                    <span class="learner-nav-label">Đăng xuất</span>
+                </button>
             </form>
+
         </div>
-    </header>
 
-    <main class="learner-main">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                <div class="learner-flashes">
-                    {% for category, message in messages %}
-                        <div class="flash flash-{{ category }}">{{ message }}</div>
-                    {% endfor %}
-                </div>
-            {% endif %}
-        {% endwith %}
+    </aside>
 
-        {% block learner_content %}{% endblock %}
-    </main>
+    <!-- WORKSPACE -->
+    <div class="learner-workspace">
 
-    <footer class="learner-footer">
-        <span>Flashcard LMS</span>
-        <span>Học từ vựng theo cách của bạn</span>
-    </footer>
+        <header class="learner-workspace-header">
+            <span class="learner-workspace-caption">
+                FLASHCARD LMS · KHU VỰC NGƯỜI HỌC
+            </span>
+
+            <div class="learner-account">
+                <span class="learner-account-name">
+                    {{ current_user.full_name }}
+                </span>
+
+                <span class="learner-avatar">
+                    {{ current_user.full_name[:1]|upper }}
+                </span>
+            </div>
+        </header>
+
+        <main class="learner-main">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="learner-flashes">
+                        {% for category, message in messages %}
+                            <div class="flash flash-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block learner_content %}{% endblock %}
+
+        </main>
+
+        <footer class="learner-footer">
+            <span>Flashcard LMS</span>
+            <span>Học từ vựng theo cách của bạn</span>
+        </footer>
+
+    </div>
+
 </div>
+
 {% block scripts %}{% endblock %}
+
+<!-- XỬ LÝ TRẠNG THÁI ACTIVE CỦA MENU LEARNER -->
+<script>
+(function () {
+    "use strict";
+
+    const dashboardLink = document.getElementById(
+        "learnerDashboardNav"
+    );
+
+    const commonVocabularyLink = document.getElementById(
+        "learnerCommonVocabularyNav"
+    );
+
+    // Kiểm tra các phần tử menu trước khi xử lý.
+    if (!dashboardLink || !commonVocabularyLink) {
+        console.error(
+            "Không tìm thấy menu Dashboard hoặc Kho từ vựng chung."
+        );
+        return;
+    }
+
+    // Lấy đường dẫn trực tiếp từ href đã được Flask tạo.
+    const dashboardPath = new URL(
+        dashboardLink.href,
+        window.location.origin
+    ).pathname;
+
+    function updateSidebarActive() {
+
+        const isDashboardPage =
+            window.location.pathname === dashboardPath;
+
+        const isCommonVocabularyPage =
+            isDashboardPage &&
+            window.location.hash.toLowerCase() === "#learning";
+
+        // Dashboard chỉ sáng khi không ở khu vực Kho từ vựng chung.
+        dashboardLink.classList.toggle(
+            "active",
+            isDashboardPage && !isCommonVocabularyPage
+        );
+
+        // Kho từ vựng chung chỉ sáng khi URL có #learning.
+        commonVocabularyLink.classList.toggle(
+            "active",
+            isCommonVocabularyPage
+        );
+    }
+
+    // Khi tải trang.
+    updateSidebarActive();
+
+    // Khi thay đổi hash.
+    window.addEventListener(
+        "hashchange",
+        updateSidebarActive
+    );
+
+    // Khi quay lại hoặc tiến tới trang.
+    window.addEventListener(
+        "popstate",
+        updateSidebarActive
+    );
+
+    // Khi trang được khôi phục từ bộ nhớ trình duyệt.
+    window.addEventListener(
+        "pageshow",
+        updateSidebarActive
+    );
+
+})();
+</script>
+
 </body>
 </html>

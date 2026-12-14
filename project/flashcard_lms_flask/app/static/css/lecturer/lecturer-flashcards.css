@@ -113,3 +113,298 @@
         padding: 15px;
     }
 }
+
+
+/* ==========================================
+   DETAIL ACTIONS
+========================================== */
+
+.flashcard-detail-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.lecturer-study-start-button {
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid #397f58;
+    border-radius: 9px;
+    background: #397f58;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lecturer-study-start-button:hover:not(:disabled) {
+    background: #286b46;
+}
+
+.lecturer-study-start-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+/* ==========================================
+   FLASHCARD IMAGE IN TABLE
+========================================== */
+
+.lecturer-flashcard-thumbnail {
+    width: 65px;
+    height: 52px;
+    object-fit: cover;
+    border: 1px solid #e1e9e3;
+    border-radius: 8px;
+    background: #f6f9f6;
+}
+
+.lecturer-flashcard-no-image {
+    color: #9aa69d;
+    font-size: 10px;
+}
+
+/* ==========================================
+   STUDY PANEL
+========================================== */
+
+.lecturer-study-panel {
+    margin-top: 26px;
+    padding: 25px;
+    background: #ffffff;
+    border: 1px solid #e5ece6;
+    border-radius: 15px;
+}
+
+.lecturer-study-panel[hidden] {
+    display: none !important;
+}
+
+.lecturer-study-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.lecturer-study-heading h2 {
+    margin: 6px 0;
+    color: #294e36;
+    font-size: 19px;
+}
+
+.lecturer-study-heading p {
+    margin: 0;
+    color: #87958b;
+    font-size: 11px;
+}
+
+.lecturer-study-close {
+    padding: 8px 13px;
+    border: 1px solid #dce7df;
+    border-radius: 8px;
+    background: #fff;
+    color: #56715e;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ==========================================
+   STUDY PROGRESS
+========================================== */
+
+.lecturer-study-progress-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 25px;
+    margin-bottom: 9px;
+    color: #718078;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.lecturer-study-progress {
+    height: 7px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: #e8efe9;
+}
+
+.lecturer-study-progress span {
+    display: block;
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: #4b9364;
+    transition: width .25s ease;
+}
+
+/* ==========================================
+   FLIP CARD
+========================================== */
+
+.lecturer-study-stage {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 30px 0 10px;
+}
+
+.lecturer-study-card {
+    position: relative;
+    width: min(100%, 660px);
+    height: 350px;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: transparent;
+    cursor: pointer;
+    perspective: 1200px;
+    text-align: center;
+}
+
+.lecturer-study-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    padding: 25px;
+    border: 1px solid #e1eae2;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow: 0 14px 35px rgba(37, 75, 48, .08);
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    transition: transform .45s ease;
+}
+
+.lecturer-study-front {
+    transform: rotateY(0);
+}
+
+.lecturer-study-back {
+    transform: rotateY(180deg);
+    background: linear-gradient(145deg, #f4faf5, #fff);
+}
+
+.lecturer-study-card.is-flipped .lecturer-study-front {
+    transform: rotateY(-180deg);
+}
+
+.lecturer-study-card.is-flipped .lecturer-study-back {
+    transform: rotateY(0);
+}
+
+.lecturer-study-face-label {
+    color: #80a28a;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+}
+
+.lecturer-study-face strong {
+    max-width: 100%;
+    color: #294e36;
+    font-size: clamp(25px, 4vw, 38px);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.lecturer-study-image {
+    max-width: 190px;
+    max-height: 130px;
+    object-fit: contain;
+    border-radius: 10px;
+}
+
+.lecturer-study-hint {
+    color: #9aa79e;
+    font-size: 10px;
+}
+
+.lecturer-study-example {
+    max-width: 520px;
+    color: #7c8c80;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.lecturer-study-flip-button {
+    margin-top: 15px;
+    border: 0;
+    background: transparent;
+    color: #43835a;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* ==========================================
+   STUDY NAVIGATION
+========================================== */
+
+.lecturer-study-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: min(100%, 660px);
+    margin: 15px auto 0;
+}
+
+.lecturer-study-nav-button {
+    min-height: 39px;
+    padding: 9px 15px;
+    border: 1px solid #dce8de;
+    border-radius: 9px;
+    background: #fff;
+    color: #52735a;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.lecturer-study-nav-button.primary {
+    border-color: #4a8d5c;
+    background: #4a8d5c;
+    color: #fff;
+}
+
+.lecturer-study-nav-button:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.lecturer-study-keyboard-hint {
+    color: #9aa69e;
+    font-size: 9px;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .lecturer-study-panel {
+        padding: 15px;
+    }
+
+    .lecturer-study-card {
+        height: 300px;
+    }
+
+    .lecturer-study-navigation {
+        flex-wrap: wrap;
+    }
+
+    .lecturer-study-keyboard-hint {
+        width: 100%;
+        order: 3;
+    }
+
+    .flashcard-detail-actions {
+        width: 100%;
+    }
+}

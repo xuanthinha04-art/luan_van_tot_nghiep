@@ -1,0 +1,286 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{{ form_title }} | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admin/admin-vocabulary-sets.css') }}">
+
+    {% if not item %}
+        <link rel="stylesheet"
+              href="{{ url_for('static', filename='css/shared/flashcard-editor.css') }}">
+    {% endif %}
+{% endblock %}
+
+{% block breadcrumb %}{{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="vocabulary-page">
+
+    <!-- TIÊU ĐỀ TRANG -->
+    <div class="vocabulary-page-heading vocabulary-form-page-heading">
+        <div>
+            <span class="admin-eyebrow">COMMON FLASHCARDS</span>
+
+            <h1>{{ form_title }}</h1>
+
+            <p>
+                {% if item %}
+                    Cập nhật nội dung một Flashcard trong kho từ vựng chung.
+                {% else %}
+                    Thêm một hoặc nhiều Flashcard vào kho từ vựng chung.
+                {% endif %}
+            </p>
+        </div>
+    </div>
+
+    <section class="vocabulary-form-panel">
+
+        <!-- =====================================
+             CHẾ ĐỘ CHỈNH SỬA MỘT FLASHCARD
+        ====================================== -->
+
+        {% if item %}
+
+            <div class="vocabulary-form-panel-heading">
+                <div class="vocabulary-form-heading-icon">▤</div>
+
+                <div>
+                    <h2>Chỉnh sửa Flashcard</h2>
+                    <p>Cập nhật thuật ngữ, nghĩa, ví dụ và hình ảnh.</p>
+                </div>
+            </div>
+
+            <form method="POST"
+                  class="vocabulary-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- BỘ TỪ VỰNG -->
+                <div class="vocabulary-form-field full-width">
+                    <label>Bộ từ vựng</label>
+
+                    <div class="vocabulary-readonly-field">
+                        <strong>{{ item.set_name }}</strong>
+                        <span>#{{ item.set_id }}</span>
+                    </div>
+
+                    <small>
+                        Flashcard được giữ nguyên trong bộ từ hiện tại.
+                    </small>
+                </div>
+
+                <!-- THUẬT NGỮ -->
+                <div class="vocabulary-form-field full-width">
+                    <label for="term">
+                        Thuật ngữ <span>*</span>
+                    </label>
+
+                    <input type="text"
+                           id="term"
+                           name="term"
+                           value="{{ item.term }}"
+                           maxlength="255"
+                           required
+                           autofocus
+                           placeholder="Nhập từ hoặc cụm từ...">
+                </div>
+
+                <!-- NGHĨA -->
+                <div class="vocabulary-form-field full-width">
+                    <label for="meaning">
+                        Định nghĩa / Nghĩa <span>*</span>
+                    </label>
+
+                    <textarea id="meaning"
+                              name="meaning"
+                              rows="4"
+                              required
+                              placeholder="Nhập nghĩa hoặc giải thích của từ...">{{ item.meaning }}</textarea>
+                </div>
+
+                <!-- VÍ DỤ -->
+                <div class="vocabulary-form-field full-width">
+                    <label for="example">Ví dụ sử dụng</label>
+
+                    <textarea id="example"
+                              name="example"
+                              rows="3"
+                              placeholder="Nhập câu ví dụ (không bắt buộc)...">{{ item.example or '' }}</textarea>
+                </div>
+
+                <!-- ĐƯỜNG DẪN HÌNH ẢNH -->
+                <div class="vocabulary-form-field full-width">
+                    <label for="image_url">Đường dẫn hình ảnh</label>
+
+                    <input type="text"
+                           id="image_url"
+                           name="image_url"
+                           value="{{ item.image_url or '' }}"
+                           maxlength="500"
+                           placeholder="Nhập URL hoặc đường dẫn ảnh...">
+
+                    {% if item.image_url %}
+                        <div class="vocabulary-current-image">
+                            <p>Hình ảnh hiện tại:</p>
+
+                            <img src="{{ item.image_url }}"
+                                 alt="Hình minh họa {{ item.term }}"
+                                 loading="lazy"
+                                 style="max-width: 220px; max-height: 180px; object-fit: contain;">
+                        </div>
+                    {% endif %}
+
+                    <small>
+                        Để trống nếu không muốn lưu đường dẫn hình ảnh.
+                    </small>
+                </div>
+
+                <!-- TRẠNG THÁI -->
+                <div class="vocabulary-current-status full-width">
+                    <span>Trạng thái hiện tại</span>
+
+                    {% if item.status == 'ACTIVE' %}
+                        <span class="vocabulary-status active">
+                            <i></i> Đang hoạt động
+                        </span>
+                    {% else %}
+                        <span class="vocabulary-status inactive">
+                            <i></i> Đã ẩn
+                        </span>
+                    {% endif %}
+                </div>
+
+                <!-- NÚT THAO TÁC -->
+                <div class="vocabulary-form-actions full-width">
+
+                    <a href="{{ url_for(
+                        'admin.vocabulary',
+                        set_id=item.set_id
+                    ) }}"
+                       class="vocabulary-secondary-button">
+                        Quay lại danh sách
+                    </a>
+
+                    <button type="submit"
+                            class="vocabulary-primary-button">
+                        Lưu thay đổi
+                    </button>
+
+                </div>
+
+            </form>
+
+        {% else %}
+
+        <!-- =====================================
+             CHẾ ĐỘ THÊM NHIỀU FLASHCARD
+        ====================================== -->
+
+            <div class="vocabulary-form-panel-heading">
+                <div class="vocabulary-form-heading-icon">▤</div>
+
+                <div>
+                    <h2>Thêm nhiều Flashcard</h2>
+                    <p>
+                        Chọn bộ từ vựng, sau đó soạn một hoặc nhiều thẻ
+                        trước khi lưu.
+                    </p>
+                </div>
+            </div>
+
+            <form method="POST"
+                  class="vocabulary-form"
+                  enctype="multipart/form-data">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <!-- CHỌN BỘ TỪ COMMON -->
+                {% if selected_set %}
+
+                    <div class="vocabulary-form-field full-width">
+                        <label>Bộ từ vựng</label>
+
+                        <div class="vocabulary-readonly-field">
+                            <strong>{{ selected_set.set_name }}</strong>
+                            <span>#{{ selected_set.set_id }}</span>
+                        </div>
+
+                        <!-- Gửi ID bộ từ lên Backend -->
+                        <input type="hidden"
+                            name="set_id"
+                            value="{{ selected_set.set_id }}">
+
+                        <small>
+                            Flashcard sẽ được thêm vào bộ từ này.
+                            Bạn không cần chọn lại.
+                        </small>
+                    </div>
+
+                {% else %}
+
+                    <!-- Giữ danh sách chọn bộ từ như hiện tại -->
+                    <div class="vocabulary-form-field full-width">
+                        <label for="set_id">
+                            Bộ từ vựng <span>*</span>
+                        </label>
+
+                        <select id="set_id" name="set_id" required>
+                            <option value="">-- Chọn bộ từ vựng --</option>
+
+                            {% for item_set in common_sets %}
+                                <option value="{{ item_set.set_id }}">
+                                    {{ item_set.set_name }}
+                                    - {{ item_set.language_name }}
+                                    {% if item_set.topic_name %}
+                                        - {{ item_set.topic_name }}
+                                    {% endif %}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                {% endif %}
+
+                <!-- TRÌNH SOẠN FLASHCARD DÙNG CHUNG -->
+                {% include "shared/flashcard_editor.html" %}
+
+                <!-- NÚT THAO TÁC -->
+                <div class="vocabulary-form-actions full-width">
+
+                    <a href="{{ url_for('admin.vocabulary_sets') }}"
+                       class="vocabulary-secondary-button">
+                        Hủy
+                    </a>
+
+                    <button type="submit"
+                            class="vocabulary-primary-button"
+                            {% if not common_sets %}disabled{% endif %}>
+                        Lưu tất cả Flashcard
+                    </button>
+
+                </div>
+
+            </form>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<!-- JavaScript chỉ cần tải khi thêm mới nhiều Flashcard -->
+{% if not item %}
+    <script src="{{ url_for(
+        'static',
+        filename='js/shared/flashcard-editor.js'
+    ) }}"></script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý bộ Flashcard | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lecturer/lecturer-flashcards.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lecturer/flashcard-sets.css') }}">
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('lecturer.dashboard') }}">
+        Tổng quan Giảng viên
+    </a>
+    <span>›</span>
+    <span>
+        Quản lý bộ Flashcard
+    </span>
+{% endblock %}
+
+{% block content %}
+<div class="lecturer-set-page">
+    <header class="lecturer-set-header">
+        <div>
+            <div class="lecturer-set-kicker">
+                FLASHCARD MANAGEMENT
+            </div>
+            <h1 class="lecturer-set-title">
+                Quản lý bộ Flashcard
+            </h1>
+            <p class="lecturer-set-muted">
+                Các bộ Flashcard do bạn tạo và hiện chưa được sử dụng trong bài học.
+            </p>
+        </div>
+        <a class="lecturer-set-create" 
+            href="{{ url_for('lecturer.create_vocabulary_set') }}">
+            + Tạo bộ mới
+        </a>
+    </header>
+
+    <section class="lecturer-set-list">
+        <div class="lecturer-set-muted lecturer-set-summary"> 
+            {{ vocabulary_sets|length }} bộ Flashcard độc lập
+        </div>
+        {% if vocabulary_sets %}
+        <div class="lecturer-set-grid">
+            {% for vocabulary_set in vocabulary_sets %}
+            <article class="lecturer-set-card">
+                <h2>
+                    {{ vocabulary_set.set_name }}
+                </h2>
+                <div class="lecturer-set-muted">
+                    {{ vocabulary_set.language_name }}
+                    {% if vocabulary_set.topic_name %} · {{ vocabulary_set.topic_name }}{% endif %}
+                    · {{ vocabulary_set.vocabulary_count }} từ
+                </div>
+                {% if vocabulary_set.description %}
+                <p class="lecturer-set-muted">
+                    {{ vocabulary_set.description }}
+                </p>
+                {% endif %}
+                <div class="lecturer-set-actions">
+                    <a class="lecturer-set-link" 
+                        href="{{ url_for('lecturer.view_flashcard_set', set_id=vocabulary_set.set_id) }}">
+                    Xem chi tiết
+                </a>
+                    <a class="lecturer-set-link" 
+                        href="{{ url_for('lecturer.view_flashcard_set', set_id=vocabulary_set.set_id) }}">
+                    Học thử
+                </a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="lecturer-set-empty">
+            <strong>
+                Chưa có bộ Flashcard độc lập.
+            </strong>
+            <p>
+                Bộ Flashcard được tạo tại đây sẽ không tự động gắn vào bài học nào.
+            </p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

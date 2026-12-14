@@ -1,0 +1,164 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+    Tạo bộ từ vựng cá nhân | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/learner/personal-library.css') }}">
+
+<link
+    rel="stylesheet"
+    href="{{ url_for(
+        'static',
+        filename='css/shared/ai-vocabulary-button.css'
+    ) }}"
+>
+
+<script
+    src="{{ url_for(
+        'static',
+        filename='js/shared/ai-vocabulary-button.js'
+    ) }}"
+    defer
+></script>
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="personal-set-form-page">
+
+    <!-- TIÊU ĐỀ TRANG -->
+    <header class="personal-set-form-header">
+
+        <div>
+            <span class="learner-eyebrow">
+                CREATE PERSONAL VOCABULARY
+            </span>
+
+            <h1>Tạo bộ từ mới</h1>
+
+            <p>
+                Tạo bộ từ vựng riêng để lưu trữ và phục vụ quá trình học tập.
+            </p>
+        </div>
+
+        <div class="personal-library-language">
+            <span>Ngôn ngữ hiện tại</span>
+            <strong>{{ current_language.language_name }}</strong>
+        </div>
+
+    </header>
+
+    <!-- BIỂU MẪU TẠO BỘ TỪ -->
+    <section class="personal-set-form-panel">
+
+        <div class="personal-set-form-heading">
+            <h2>Thông tin bộ từ vựng</h2>
+            <p>
+                Các trường có dấu <span class="form-required">*</span>
+                là bắt buộc.
+            </p>
+        </div>
+
+        {% include "shared/ai_vocabulary_button.html" %}
+
+        <form method="POST"
+              action="{{ url_for('learner.create_personal_vocabulary_set') }}"
+              class="personal-set-form">
+
+            <!-- MÃ BẢO VỆ BIỂU MẪU -->
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <!-- TÊN BỘ TỪ -->
+            <div class="personal-form-group">
+
+                <label for="set_name">
+                    Tên bộ từ vựng
+                    <span class="form-required">*</span>
+                </label>
+
+                <input
+                    type="text"
+                    id="set_name"
+                    name="set_name"
+                    maxlength="150"
+                    required
+                    autofocus
+                    placeholder="Ví dụ: Tiếng Anh giao tiếp hằng ngày"
+                    value="{{ request.form.get('set_name', '') }}"
+                >
+
+                <small>
+                    Tối đa 150 ký tự. Hãy đặt tên dễ nhận biết và quản lý.
+                </small>
+
+            </div>
+
+            <!-- NGÔN NGỮ -->
+            <div class="personal-form-group">
+
+                <label for="language_name">
+                    Ngôn ngữ học tập
+                </label>
+
+                <input
+                    type="text"
+                    id="language_name"
+                    value="{{ current_language.language_name }}"
+                    readonly
+                >
+
+                <small>
+                    Bộ từ sẽ tự động thuộc ngôn ngữ hiện tại của bạn.
+                    Muốn tạo bộ từ cho ngôn ngữ khác, hãy chuyển ngôn ngữ trước.
+                </small>
+
+            </div>
+
+            <!-- MÔ TẢ -->
+            <div class="personal-form-group">
+
+                <label for="description">
+                    Mô tả bộ từ
+                </label>
+
+                <textarea
+                    id="description"
+                    name="description"
+                    rows="5"
+                    placeholder="Mô tả mục đích hoặc nội dung của bộ từ..."
+                >{{ request.form.get('description', '') }}</textarea>
+
+                <small>
+                    Không bắt buộc. Bạn có thể bổ sung hoặc chỉnh sửa sau.
+                </small>
+
+            </div>
+
+            <!-- CÁC NÚT THAO TÁC -->
+            <div class="personal-set-form-actions">
+
+                <a href="{{ url_for('learner.personal_vocabulary_sets') }}"
+                   class="personal-form-button secondary">
+                    Hủy
+                </a>
+
+                <button type="submit"
+                        class="personal-form-button primary">
+                    + Tạo bộ từ
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</section>
+
+{% endblock %}

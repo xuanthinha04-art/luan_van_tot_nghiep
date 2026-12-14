@@ -1,0 +1,213 @@
+<div class="demo-payment-page">
+
+    <a
+        href="{{ url_for('learner.ai_packages') }}"
+        class="ai-payment-back"
+    >
+        ← Quay lại danh sách gói
+    </a>
+
+    <section class="demo-payment-card">
+
+        <div class="momo-demo-brand">
+            <div class="momo-demo-logo">M</div>
+
+            <div>
+                <strong>MoMo Demo</strong>
+                <span>FLASHCARD LMS PAYMENT</span>
+            </div>
+        </div>
+
+        <div class="demo-payment-notice">
+            MÔ PHỎNG THANH TOÁN – KHÔNG PHẢI GIAO DỊCH THẬT
+        </div>
+
+        <h1>Thông tin thanh toán</h1>
+
+        <div class="demo-payment-information">
+
+            <div>
+                <span>Mã giao dịch</span>
+                <strong>#{{ payment.payment_id }}</strong>
+            </div>
+
+            <div>
+                <span>Gói AI</span>
+                <strong>{{ payment.package_name }}</strong>
+            </div>
+
+            <div>
+                <span>Thời hạn</span>
+                <strong>{{ payment.duration_months }} tháng</strong>
+            </div>
+
+            <div>
+                <span>Phương thức</span>
+                <strong>{{ payment.payment_method }}</strong>
+            </div>
+
+            <div>
+                <span>Ngày tạo</span>
+                <strong>
+                    {{ payment.created_at.strftime('%d/%m/%Y %H:%M:%S') }}
+                </strong>
+            </div>
+
+            <div>
+                <span>Trạng thái thanh toán</span>
+
+                {% if payment.payment_status == 'PENDING' %}
+                    <strong class="demo-status pending">Đang chờ thanh toán</strong>
+                {% elif payment.payment_status == 'SUCCESS' %}
+                    <strong class="demo-status success">Thành công</strong>
+                {% elif payment.payment_status == 'FAILED' %}
+                    <strong class="demo-status failed">Thất bại</strong>
+                {% elif payment.payment_status == 'CANCELLED' %}
+                    <strong class="demo-status cancelled">Đã hủy</strong>
+                {% else %}
+                    <strong>{{ payment.payment_status }}</strong>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <div class="demo-payment-total">
+            <span>Tổng thanh toán</span>
+
+            <strong>
+                {{ "{:,.0f}".format(payment.amount) }}
+                {{ payment.currency_code }}
+            </strong>
+        </div>
+
+        {% if payment.payment_status == 'PENDING' %}
+
+            <div class="demo-payment-actions">
+
+                <h2>Mô phỏng kết quả giao dịch</h2>
+
+                <p>
+                    Chọn một kết quả để kiểm thử quy trình thanh toán.
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'learner.simulate_momo_payment',
+                        payment_id=payment.payment_id
+                    ) }}"
+                    data-confirm="Xác nhận mô phỏng thanh toán thành công?"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input type="hidden" name="result" value="SUCCESS">
+
+                    <button
+                        type="submit"
+                        class="demo-button success"
+                    >
+                        ✓ Mô phỏng thanh toán thành công
+                    </button>
+                </form>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'learner.simulate_momo_payment',
+                        payment_id=payment.payment_id
+                    ) }}"
+                    data-confirm="Xác nhận mô phỏng thanh toán thất bại?"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input type="hidden" name="result" value="FAILED">
+
+                    <button
+                        type="submit"
+                        class="demo-button failed"
+                    >
+                        ✕ Mô phỏng thanh toán thất bại
+                    </button>
+                </form>
+
+                <form
+                    method="POST"
+                    action="{{ url_for(
+                        'learner.simulate_momo_payment',
+                        payment_id=payment.payment_id
+                    ) }}"
+                    data-confirm="Bạn chắc chắn muốn hủy giao dịch?"
+                >
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <input type="hidden" name="result" value="CANCELLED">
+
+                    <button
+                        type="submit"
+                        class="demo-button cancelled"
+                    >
+                        Hủy giao dịch
+                    </button>
+                </form>
+
+            </div>
+
+        {% elif payment.payment_status == 'SUCCESS' %}
+
+            <div class="demo-payment-result success">
+                <strong>Thanh toán thành công!</strong>
+
+                <p>
+                    {% if payment.subscription_status == 'ACTIVE' %}
+                        Gói AI đã được kích hoạt.
+                    {% elif payment.subscription_status == 'SCHEDULED' %}
+                        Gói AI đã được xếp lịch sau gói hiện tại.
+                    {% else %}
+                        Trạng thái gói: {{ payment.subscription_status }}
+                    {% endif %}
+                </p>
+
+                <p>
+                    Thời gian bắt đầu:
+                    {{ payment.starts_at.strftime('%d/%m/%Y %H:%M')
+                       if payment.starts_at else 'Chưa xác định' }}
+                </p>
+
+                <p>
+                    Thời gian kết thúc:
+                    {{ payment.ends_at.strftime('%d/%m/%Y %H:%M')
+                       if payment.ends_at else 'Chưa xác định' }}
+                </p>
+            </div>
+
+        {% else %}
+
+            <div class="demo-payment-result failed">
+                <strong>Giao dịch đã kết thúc.</strong>
+
+                <p>
+                    Không có quyền AI nào được cấp từ giao dịch này.
+                </p>
+
+                <a href="{{ url_for('learner.ai_packages') }}">
+                    Chọn gói khác
+                </a>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>

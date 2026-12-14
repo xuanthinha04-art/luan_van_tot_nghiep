@@ -65,8 +65,8 @@
     <div class="learner-section-heading">
         <div>
             <span class="learner-eyebrow">YOUR FLASHCARDS</span>
-            <h2>Thư viện Flashcard</h2>
-            <p>Các bộ từ cá nhân, từ vựng chung và nội dung khóa học bạn đã được duyệt tham gia.</p>
+            <h2>Thư viện Flashcard Chung</h2>
+            <p>Các bộ từ vựng chung và nội dung khóa học bạn đã được duyệt tham gia.</p>
         </div>
 
         <!-- TÌM KIẾM BỘ FLASHCARD -->
@@ -136,10 +136,13 @@
                     <!-- CHUYỂN ĐẾN GIAO DIỆN HỌC FLASHCARD -->
                     <div class="learner-set-footer">
                         <span>
-                            <strong>{{ set.card_count }}</strong> thẻ hợp lệ
+                            <strong>
+                                {{ set.card_count }}
+                            </strong> thẻ hợp lệ
                         </span>
                         <a href="{{ url_for('learner.study_flashcards', set_id=set.set_id) }}">
-                            Bắt đầu học <span aria-hidden="true">→</span>
+                            Bắt đầu học
+                            <span aria-hidden="true">→</span>
                         </a>
                     </div>
                 </article>
@@ -166,4 +169,203 @@
         </div>
     {% endif %}
 </section>
+
+
+<!-- =====================================
+     KHÁM PHÁ KHÓA HỌC
+====================================== -->
+
+<section
+    class="learner-library"
+    id="course-discovery"
+>
+
+    <div class="learner-section-heading">
+
+        <div>
+            <span class="learner-eyebrow">
+                EXPLORE COURSES
+            </span>
+
+            <h2>Khám phá khóa học</h2>
+
+            <p>
+                Khám phá các khóa học đã được xuất bản
+                và gửi yêu cầu tham gia.
+            </p>
+        </div>
+
+        <!-- Tìm kiếm khóa học riêng -->
+        <form
+            class="learner-search"
+            method="GET"
+            action="{{ url_for('learner.dashboard') }}"
+        >
+
+            <label
+                class="sr-only"
+                for="learnerCourseSearch"
+            >
+                Tìm kiếm khóa học
+            </label>
+
+            <span aria-hidden="true">⌕</span>
+
+            <input
+                id="learnerCourseSearch"
+                type="search"
+                name="course_q"
+                value="{{ course_q }}"
+                placeholder="Tìm kiếm khóa học..."
+            >
+
+            {% if course_q %}
+            <a
+                href="{{ url_for('learner.dashboard') }}#course-discovery"
+                aria-label="Xóa tìm kiếm"
+            >
+                ×
+            </a>
+            {% endif %}
+
+            <button type="submit">
+                Tìm
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- DANH SÁCH KHÓA HỌC -->
+    {% if courses %}
+
+    <div class="learner-set-grid">
+
+        {% for course in courses %}
+
+        <article class="learner-set-card">
+
+            <div class="learner-set-card-top">
+
+                <span class="learner-set-icon">
+                    ▣
+                </span>
+
+                <span class="learner-source-tag source-lecturer">
+                    Khóa học
+                </span>
+
+            </div>
+
+            <h3>
+                {{ course.course_name }}
+            </h3>
+
+            <p class="learner-set-description">
+                {{ course.description
+                    or 'Khóa học chưa có mô tả.' }}
+            </p>
+
+            <div class="learner-set-meta">
+                <span>{{ course.language_name }}</span>
+
+                {% if course.topic_name %}
+                    <span>· {{ course.topic_name }}</span>
+                {% endif %}
+            </div>
+
+            <p class="learner-course-name">
+                Giảng viên: {{ course.lecturer_name }}
+            </p>
+
+            <div class="learner-set-meta">
+                {{ course.lesson_count }} bài học
+            </div>
+
+            <div class="learner-set-footer">
+
+                {% if course.enrollment_status == 'APPROVED' %}
+
+                    <span class="course-enrollment-approved">
+                        Đã tham gia
+                    </span>
+
+                {% elif course.enrollment_status == 'PENDING' %}
+
+                    <span class="course-enrollment-pending">
+                        Chờ duyệt
+                    </span>
+
+                {% elif course.enrollment_status == 'REJECTED' %}
+
+                    <span class="course-enrollment-rejected">
+                        Đã từ chối
+                    </span>
+
+                {% else %}
+
+                    <span>
+                        Khóa học đang mở
+                    </span>
+
+                {% endif %}
+
+                <a href="{{ url_for(
+                    'learner.discover_courses'
+                ) }}">
+                    Xem danh sách
+                    <span aria-hidden="true">→</span>
+                </a>
+
+            </div>
+
+        </article>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="learner-course-view-all">
+
+        <a
+            class="learner-outline-button"
+            href="{{ url_for('learner.discover_courses') }}"
+        >
+            Xem tất cả khóa học →
+        </a>
+
+    </div>
+
+    {% else %}
+
+    <div class="learner-empty-state">
+
+        <span class="learner-empty-icon">▣</span>
+
+        <h3>Chưa tìm thấy khóa học phù hợp</h3>
+
+        <p>
+            {% if course_q %}
+                Không có khóa học phù hợp với từ khóa tìm kiếm.
+            {% else %}
+                Hiện chưa có khóa học nào được xuất bản.
+                Hãy quay lại sau.
+            {% endif %}
+        </p>
+
+        {% if course_q %}
+        <a
+            class="learner-outline-button"
+            href="{{ url_for('learner.dashboard') }}#course-discovery"
+        >
+            Xóa tìm kiếm
+        </a>
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</section>
+
 {% endblock %}

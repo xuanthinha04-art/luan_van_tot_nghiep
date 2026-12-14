@@ -62,8 +62,9 @@
 
 <div class="admin-stats-grid">
 
+    <!-- Tổng tài khoản -->
     <a href="{{ url_for('admin.accounts') }}"
-    class="admin-dashboard-card-link">
+       class="admin-dashboard-card-link">
         <article class="admin-stat-card">
             <div class="admin-stat-icon green">♙</div>
             <span>TỔNG TÀI KHOẢN</span>
@@ -72,8 +73,9 @@
         </article>
     </a>
 
+    <!-- Tổng giảng viên -->
     <a href="{{ url_for('admin.accounts') }}"
-    class="admin-dashboard-card-link">
+       class="admin-dashboard-card-link">
         <article class="admin-stat-card">
             <div class="admin-stat-icon blue">♧</div>
             <span>GIẢNG VIÊN</span>
@@ -82,8 +84,9 @@
         </article>
     </a>
 
+    <!-- Tổng người học -->
     <a href="{{ url_for('admin.accounts') }}"
-    class="admin-dashboard-card-link">
+       class="admin-dashboard-card-link">
         <article class="admin-stat-card">
             <div class="admin-stat-icon violet">♙</div>
             <span>NGƯỜI HỌC</span>
@@ -92,15 +95,50 @@
         </article>
     </a>
 
-    <a href="{{ url_for('admin.accounts') }}"
-    class="admin-dashboard-card-link">
-        <article class="admin-stat-card">
-            <div class="admin-stat-icon orange">⚑</div>
-            <span>TÀI KHOẢN BỊ KHÓA</span>
-            <strong>{{ stats.locked_count or 0 }}</strong>
-            <small>Không thể đăng nhập</small>
-        </article>
-    </a>
+    <!-- Doanh thu AI -->
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon green">₫</div>
+        <span>DOANH THU</span>
+        <strong class="admin-stat-revenue">
+            {{ "{:,.0f}".format(stats.total_revenue_vnd or 0) }} đ
+        </strong>
+        <small>Giao dịch AI đã thanh toán thành công</small>
+    </article>
+
+    <!-- Tổng số bài học -->
+    <article class="admin-stat-card">
+        <div class="admin-stat-icon blue">▤</div>
+        <span>TỔNG SỐ BÀI HỌC</span>
+        <strong>{{ stats.total_lessons or 0 }}</strong>
+        <small>Bài học trong hệ thống</small>
+    </article>
+
+</div>
+
+<!-- CONTENT SUMMARY -->
+<div class="admin-section-heading">
+    <div>
+        <h2>Quản lý nội dung</h2>
+        <p>Tình trạng dữ liệu ngôn ngữ và chủ đề.</p>
+    </div>
+</div>
+
+<div class="admin-content-summary">
+
+    <div class="admin-summary-item">
+        <span>Ngôn ngữ đang hoạt động</span>
+        <strong>{{ stats.active_languages or 0 }}</strong>
+    </div>
+
+    <div class="admin-summary-item">
+        <span>Chủ đề đang hoạt động</span>
+        <strong>{{ stats.active_topics or 0 }}</strong>
+    </div>
+
+    <div class="admin-summary-item">
+        <span>Tài khoản quản trị</span>
+        <strong>{{ stats.admin_count or 0 }}</strong>
+    </div>
 
 </div>
 
@@ -141,6 +179,60 @@
     </article>
 
 </div>
+
+<!-- PENDING LECTURER REQUESTS -->
+<section class="admin-panel">
+
+    <div class="admin-panel-heading">
+        <div>
+            <h2>Yêu cầu Lecturer mới nhất</h2>
+            <p>Danh sách hồ sơ đang chờ xét duyệt.</p>
+        </div>
+    </div>
+
+    {% if pending_requests %}
+
+    <div class="admin-request-list">
+
+        {% for item in pending_requests %}
+
+        <div class="admin-request-item">
+
+            <div class="admin-avatar">
+                {{ item.full_name[:1]|upper }}
+            </div>
+
+            <div class="admin-request-info">
+
+                <strong>{{ item.full_name }}</strong>
+
+                <span>{{ item.email }}</span>
+
+                <small>
+                    Chuyên môn: {{ item.specialization }}
+                </small>
+
+            </div>
+
+            <span class="admin-pending-label">
+                Chờ duyệt
+            </span>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+        <div class="admin-empty">
+            Không có yêu cầu Lecturer đang chờ duyệt.
+        </div>
+
+    {% endif %}
+
+</section>
 
 <!-- RECENT USERS -->
 <section class="admin-panel">
@@ -218,86 +310,5 @@
     {% endif %}
 
 </section>
-
-<!-- PENDING LECTURER REQUESTS -->
-<section class="admin-panel">
-
-    <div class="admin-panel-heading">
-        <div>
-            <h2>Yêu cầu Lecturer mới nhất</h2>
-            <p>Danh sách hồ sơ đang chờ xét duyệt.</p>
-        </div>
-    </div>
-
-    {% if pending_requests %}
-
-    <div class="admin-request-list">
-
-        {% for item in pending_requests %}
-
-        <div class="admin-request-item">
-
-            <div class="admin-avatar">
-                {{ item.full_name[:1]|upper }}
-            </div>
-
-            <div class="admin-request-info">
-
-                <strong>{{ item.full_name }}</strong>
-
-                <span>{{ item.email }}</span>
-
-                <small>
-                    Chuyên môn: {{ item.specialization }}
-                </small>
-
-            </div>
-
-            <span class="admin-pending-label">
-                Chờ duyệt
-            </span>
-
-        </div>
-
-        {% endfor %}
-
-    </div>
-
-    {% else %}
-
-        <div class="admin-empty">
-            Không có yêu cầu Lecturer đang chờ duyệt.
-        </div>
-
-    {% endif %}
-
-</section>
-
-<!-- CONTENT SUMMARY -->
-<div class="admin-section-heading">
-    <div>
-        <h2>Quản lý nội dung</h2>
-        <p>Tình trạng dữ liệu ngôn ngữ và chủ đề.</p>
-    </div>
-</div>
-
-<div class="admin-content-summary">
-
-    <div class="admin-summary-item">
-        <span>Ngôn ngữ đang hoạt động</span>
-        <strong>{{ stats.active_languages or 0 }}</strong>
-    </div>
-
-    <div class="admin-summary-item">
-        <span>Chủ đề đang hoạt động</span>
-        <strong>{{ stats.active_topics or 0 }}</strong>
-    </div>
-
-    <div class="admin-summary-item">
-        <span>Tài khoản quản trị</span>
-        <strong>{{ stats.admin_count or 0 }}</strong>
-    </div>
-
-</div>
 
 {% endblock %}

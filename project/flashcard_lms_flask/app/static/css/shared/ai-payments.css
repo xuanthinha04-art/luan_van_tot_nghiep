@@ -1,0 +1,436 @@
+
+/* =========================================
+   TRANG GÓI AI VÀ THANH TOÁN DEMO
+========================================= */
+
+.ai-packages-page,
+.demo-payment-page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 25px 0 45px;
+}
+
+.ai-packages-heading {
+    margin-bottom: 28px;
+}
+
+.ai-eyebrow {
+    color: #31865b;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.ai-packages-heading h1 {
+    margin: 8px 0;
+    font-size: 29px;
+    color: #204936;
+}
+
+.ai-packages-heading p {
+    color: #829087;
+    font-size: 14px;
+}
+
+.ai-package-benefits {
+    padding: 22px;
+    margin-bottom: 25px;
+    border: 1px solid #dcece1;
+    border-radius: 14px;
+    background: #f0f8f2;
+}
+
+.ai-package-benefits h2 {
+    margin: 0 0 15px;
+    font-size: 16px;
+    color: #28553c;
+}
+
+.ai-benefit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    color: #567263;
+    font-size: 13px;
+}
+
+.ai-benefit-grid > div::before {
+    content: "✓";
+    margin-right: 8px;
+    color: #278653;
+    font-weight: 800;
+}
+
+.ai-package-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.ai-package-card {
+    display: flex;
+    flex-direction: column;
+    padding: 23px;
+    border: 1px solid #e2eae4;
+    border-radius: 15px;
+    background: #ffffff;
+    box-shadow: 0 5px 20px rgba(26, 65, 43, 0.04);
+}
+
+.ai-package-card-heading h2 {
+    margin: 13px 0 8px;
+    color: #254a35;
+    font-size: 19px;
+}
+
+.ai-package-card-heading p {
+    color: #839087;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.ai-package-duration {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 20px;
+    background: #eaf5ed;
+    color: #27804e;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ai-package-price {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 0;
+    margin-top: 8px;
+    border-top: 1px solid #edf1ed;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.ai-package-price strong {
+    color: #287d50;
+    font-size: 25px;
+}
+
+.ai-package-price span {
+    color: #8c9991;
+    font-size: 11px;
+}
+
+.ai-package-limits {
+    flex: 1;
+    padding: 17px 0;
+}
+
+.ai-package-limits h3 {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: #365d46;
+}
+
+.ai-limit-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f2f0;
+    font-size: 11px;
+}
+
+.ai-limit-item span {
+    color: #738278;
+}
+
+.ai-limit-item strong {
+    color: #335c42;
+    text-align: right;
+}
+
+.ai-package-buy-button {
+    width: 100%;
+    min-height: 44px;
+    border: none;
+    border-radius: 9px;
+    background: #278457;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.ai-package-buy-button:hover {
+    background: #1b6843;
+}
+
+.ai-demo-notice {
+    margin-top: 24px;
+    padding: 16px;
+    border: 1px solid #f0dfb7;
+    border-radius: 10px;
+    background: #fff8e9;
+}
+
+.ai-demo-notice strong {
+    color: #89621e;
+    font-size: 13px;
+}
+
+.ai-demo-notice p {
+    margin: 6px 0 0;
+    color: #8e7954;
+    font-size: 11px;
+    line-height: 1.6;
+}
+
+.ai-package-empty {
+    grid-column: 1 / -1;
+    padding: 35px;
+    text-align: center;
+    color: #859188;
+}
+
+/* =========================================
+   TRANG THANH TOÁN MOMO DEMO
+========================================= */
+
+.ai-payment-back {
+    display: inline-block;
+    margin-bottom: 18px;
+    color: #368057;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.ai-payment-back:hover {
+    text-decoration: underline;
+}
+
+.demo-payment-card {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 28px;
+    border: 1px solid #e2eae4;
+    border-radius: 16px;
+    background: #ffffff;
+    box-shadow: 0 7px 25px rgba(26, 65, 43, 0.06);
+}
+
+.momo-demo-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.momo-demo-logo {
+    width: 43px;
+    height: 43px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: #d92f89;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.momo-demo-brand strong,
+.momo-demo-brand span {
+    display: block;
+}
+
+.momo-demo-brand strong {
+    color: #293d32;
+    font-size: 15px;
+}
+
+.momo-demo-brand span {
+    margin-top: 4px;
+    color: #89958d;
+    font-size: 9px;
+}
+
+.demo-payment-notice {
+    padding: 11px;
+    border-radius: 8px;
+    background: #fff4df;
+    color: #966c29;
+    font-size: 10px;
+    font-weight: 800;
+    text-align: center;
+}
+
+.demo-payment-card h1 {
+    margin: 22px 0;
+    font-size: 22px;
+    color: #234a35;
+}
+
+.demo-payment-information {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.demo-payment-information > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    font-size: 12px;
+}
+
+.demo-payment-information span {
+    color: #859188;
+}
+
+.demo-payment-information strong {
+    color: #345643;
+    text-align: right;
+}
+
+.demo-payment-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 23px 0;
+    padding: 17px;
+    border-radius: 10px;
+    background: #f0f7f2;
+}
+
+.demo-payment-total span {
+    color: #61766a;
+    font-size: 13px;
+}
+
+.demo-payment-total strong {
+    color: #247e4f;
+    font-size: 23px;
+}
+
+.demo-status.pending {
+    color: #a87929;
+}
+
+.demo-status.success {
+    color: #258452;
+}
+
+.demo-status.failed,
+.demo-status.cancelled {
+    color: #c45454;
+}
+
+.demo-payment-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.demo-payment-actions h2 {
+    margin: 0;
+    font-size: 15px;
+    color: #31563f;
+}
+
+.demo-payment-actions p {
+    margin: 0 0 5px;
+    color: #87948c;
+    font-size: 12px;
+}
+
+.demo-payment-actions form {
+    margin: 0;
+}
+
+.demo-button {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: .2s ease;
+}
+
+.demo-button.success {
+    background: #278457;
+    color: #ffffff;
+}
+
+.demo-button.success:hover {
+    background: #1a6842;
+}
+
+.demo-button.failed {
+    background: #fff0f0;
+    border-color: #f0cdcd;
+    color: #bd4a4a;
+}
+
+.demo-button.cancelled {
+    background: #f4f5f4;
+    border-color: #e2e6e2;
+    color: #66766b;
+}
+
+.demo-payment-result {
+    padding: 18px;
+    border-radius: 10px;
+}
+
+.demo-payment-result.success {
+    background: #edf8f0;
+    border: 1px solid #d0e9d6;
+}
+
+.demo-payment-result.failed {
+    background: #fff3f1;
+    border: 1px solid #f0d9d6;
+}
+
+.demo-payment-result strong {
+    font-size: 15px;
+}
+
+.demo-payment-result p {
+    color: #718279;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.demo-payment-result a {
+    color: #277d4f;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 760px) {
+    .ai-package-grid,
+    .ai-benefit-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .demo-payment-card {
+        padding: 20px;
+    }
+
+    .ai-packages-heading h1 {
+        font-size: 24px;
+    }
+
+    .ai-package-price {
+        flex-direction: column;
+        gap: 5px;
+    }
+}

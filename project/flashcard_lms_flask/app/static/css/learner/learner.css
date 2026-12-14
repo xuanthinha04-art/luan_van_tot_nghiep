@@ -10,23 +10,11 @@
     display: flex;
     flex-direction: column;
 }
-.learner-topbar {
-    min-height: 76px;
-    display: flex;
-    align-items: center;
-    gap: 34px;
-    padding: 0 clamp(18px, 5vw, 76px);
-    background: #fff;
-    border-bottom: 1px solid #e8eee9;
-}
-.learner-brand {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    color: #294d36;
-    text-decoration: none;
-    min-width: 205px;
-}
+/* =========================================
+   THANH ĐIỀU HƯỚNG LEARNER
+   Cố định phía trên khi cuộn trang
+========================================= */
+
 .learner-brand-mark {
     display: grid;
     place-items: center;
@@ -50,12 +38,7 @@
     font-weight: 700;
     letter-spacing: 1px;
 }
-.learner-main-nav {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    flex: 1;
-}
+
 .learner-main-nav a {
     color: #738278;
     font-size: 12px;
@@ -535,4 +518,108 @@
 .learner-stat-link:focus-visible {
     outline: 3px solid rgba(67, 139, 90, 0.25);
     outline-offset: 3px;
+}
+/* =========================================
+   KHÁM PHÁ KHÓA HỌC
+========================================= */
+
+#course-discovery {
+    margin-top: 42px;
+    scroll-margin-top: 100px;
+}
+
+#course-discovery .learner-section-heading {
+    align-items: center;
+}
+
+#course-discovery .learner-set-card {
+    min-width: 0;
+}
+
+.course-enrollment-approved {
+    color: #27845a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.course-enrollment-pending {
+    color: #a97925;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.course-enrollment-rejected {
+    color: #b34f4f;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.learner-course-view-all {
+    display: flex;
+    justify-content: center;
+    margin-top: 25px;
+}
+
+.learner-course-result-count {
+    margin: 18px 0;
+    color: #819087;
+    font-size: 12px;
+}
+/* =========================================
+   KHÓA HỌC CỦA TÔI
+========================================= */
+
+.my-courses-page {
+    padding-bottom: 35px;
+}
+
+.my-courses-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 22px 0;
+
+    color: #78877d;
+    font-size: 13px;
+}
+
+.my-courses-summary strong {
+    color: #267b54;
+    font-size: 25px;
+    font-weight: 750;
+}
+
+.my-course-status {
+    padding: 6px 10px;
+    border-radius: 20px;
+
+    background: #e6f7ed;
+    color: #268054;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.my-course-statistics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+
+    margin-top: 17px;
+    padding-top: 14px;
+
+    border-top: 1px solid #edf1ed;
+
+    color: #7d8b82;
+    font-size: 12px;
+}
+
+.my-course-statistics strong {
+    color: #315c43;
+    font-weight: 700;
+}
+
+.my-course-card {
+    display: flex;
+    flex-direction: column;
 }

@@ -11,6 +11,27 @@ from .models import AuthUser
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 
 
+def learner_has_current_language(user_id: str) -> bool:
+    """Kiểm tra người học đã có ngôn ngữ hiện tại đang hoạt động hay chưa."""
+
+    row = db.session.execute(
+        text(
+            """
+            SELECT 1
+            FROM user_learning_languages AS ull
+            JOIN languages AS l
+              ON l.language_id = ull.language_id
+            WHERE ull.user_id = :user_id
+              AND ull.is_current = 1
+              AND l.status = 'ACTIVE'
+            LIMIT 1
+            """
+        ),
+        {"user_id": user_id},
+    ).first()
+
+    return row is not None
+
 
 def load_auth_user(user_id: str):
     """Tải thông tin tài khoản từ Database để Flask-Login kiểm tra phiên đăng nhập."""
@@ -83,10 +104,20 @@ def load_auth_user(user_id: str):
 @auth_bp.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
+
         if current_user.role_name == "LECTURER":
             return redirect(url_for("lecturer.dashboard"))
+
         if current_user.role_name == "LEARNER":
-            return redirect(url_for("learner.dashboard"))
+
+            if not learner_has_current_language(current_user.user_id):
+                return redirect(
+                    url_for("learner.learning_languages")
+                )
+
+            return redirect(
+                url_for("learner.dashboard")
+            )
         logout_user()
         flash("Khu vực Admin sẽ được triển khai trong giai đoạn tiếp theo.", "info")
         return redirect(url_for("auth.login"))
@@ -135,6 +166,15 @@ def login():
             account_status=row["account_status"],
         )
         login_user(user, remember=bool(request.form.get("remember")))
+
+        # Người học chưa chọn ngôn ngữ phải chọn trước khi vào hệ thống.
+        if user.role_name == "LEARNER":
+
+            if not learner_has_current_language(user.user_id):
+                return redirect(
+                    url_for("learner.learning_languages")
+                )
+
         next_url = request.args.get("next")
         if next_url and next_url.startswith("/") and not next_url.startswith("//"):
             return redirect(next_url)

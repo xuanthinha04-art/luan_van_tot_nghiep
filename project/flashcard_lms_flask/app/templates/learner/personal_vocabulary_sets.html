@@ -1,0 +1,213 @@
+
+{% extends "learner/base.html" %}
+
+{% block title %}
+    Thư viện của tôi | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/learner/personal-library.css') }}">
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="personal-library-page">
+
+    <!-- TIÊU ĐỀ TRANG -->
+    <header class="personal-library-header">
+
+        <div>
+
+            <span class="learner-eyebrow">
+                MY PERSONAL VOCABULARY
+            </span>
+
+            <h1>
+                Thư viện của tôi
+            </h1>
+
+            <p>
+                Quản lý và lưu trữ các bộ từ vựng cá nhân
+                của bạn.
+            </p>
+
+        </div>
+
+        <div class="personal-library-language">
+
+            <span>Ngôn ngữ hiện tại</span>
+
+            <strong>
+                {{ current_language.language_name }}
+            </strong>
+
+        </div>
+
+    </header>
+
+    <!-- TIÊU ĐỀ DANH SÁCH -->
+    <section class="personal-library-section">
+
+        <div class="personal-library-section-heading">
+
+            <div>
+
+                <span class="learner-eyebrow">
+                    YOUR COLLECTION
+                </span>
+
+                <h2>
+                    Các bộ từ vựng của tôi
+                </h2>
+
+                <p>
+                    Những bộ từ do bạn tạo và quản lý.
+                </p>
+
+            </div>
+
+            <span class="personal-library-count">
+                {{ personal_sets|length }} bộ từ
+            </span>
+
+            <a href="{{ url_for('learner.create_personal_vocabulary_set') }}"
+                class="personal-library-create-button">
+                + Tạo bộ từ mới
+            </a>
+
+        </div>
+
+        <!-- TÌM KIẾM BỘ TỪ -->
+        <form
+            method="GET"
+            action="{{ url_for('learner.personal_vocabulary_sets') }}"
+            class="personal-library-search">
+
+            <input
+                type="search"
+                name="q"
+                value="{{ keyword }}"
+                placeholder="Tìm tên bộ từ hoặc chủ đề..."
+            >
+
+            <button type="submit">
+                Tìm kiếm
+            </button>
+
+        </form>
+
+        <!-- DANH SÁCH BỘ TỪ -->
+        {% if personal_sets %}
+
+            <div class="personal-set-grid">
+
+                {% for vocabulary_set in personal_sets %}
+
+                    <article class="personal-set-card">
+
+                        <div class="personal-set-card-header">
+
+                            <span class="personal-set-icon">
+                                <i>✎</i>
+                            </span>
+
+                            <span class="personal-set-type">
+                                Bộ từ cá nhân
+                            </span>
+
+                        </div>
+
+                        <h3>
+                            <a href="{{ url_for(
+                                'learner.personal_vocabulary_set_detail',
+                                set_id=vocabulary_set.set_id
+                            ) }}">
+                                {{ vocabulary_set.set_name }}
+                            </a>
+                        </h3>
+
+                        <p class="personal-set-description">
+
+                            {% if vocabulary_set.description %}
+
+                                {{ vocabulary_set.description }}
+
+                            {% else %}
+
+                                Chưa có mô tả cho bộ từ này.
+
+                            {% endif %}
+
+                        </p>
+
+                        <div class="personal-set-meta">
+
+                            <span>
+                                {{ vocabulary_set.language_name }}
+                            </span>
+
+                            {% if vocabulary_set.topic_name %}
+
+                                <span>·</span>
+
+                                <span>
+                                    {{ vocabulary_set.topic_name }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <div class="personal-set-card-footer">
+
+                            <span>
+                                <strong>
+                                    {{ vocabulary_set.item_count }}
+                                </strong>
+                                từ vựng
+                            </span>
+
+                        </div>
+
+                    </article>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <!-- TRẠNG THÁI CHƯA CÓ BỘ TỪ -->
+            <div class="personal-library-empty">
+
+                <div class="personal-library-empty-icon">
+                    ✎
+                </div>
+
+                <h3>
+                    {% if keyword %}
+                        Không tìm thấy bộ từ phù hợp
+                    {% else %}
+                        Bạn chưa có bộ từ vựng cá nhân
+                    {% endif %}
+                </h3>
+
+                <p>
+                    {% if keyword %}
+                        Hãy thử tìm kiếm bằng từ khóa khác.
+                    {% else %}
+                        Hãy tạo bộ từ đầu tiên để bắt đầu xây dựng
+                        thư viện từ vựng của riêng bạn.
+                    {% endif %}
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Tạo bộ Flashcard | Flashcard LMS{% endblock %}
+
+{% block head %}
+    {{ super() }}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lecturer/lecturer-flashcards.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/lecturer/flashcard-set-form.css') }}">
+    <link rel="stylesheet" href="{{ url_for( 'static', filename='css/shared/flashcard-editor.css' ) }}">
+    <link
+        rel="stylesheet"
+        href="{{ url_for(
+            'static',
+            filename='css/shared/ai-vocabulary-button.css'
+        ) }}"
+    >
+
+    <script
+        src="{{ url_for(
+            'static',
+            filename='js/shared/ai-vocabulary-button.js'
+        ) }}"
+        defer
+    ></script>
+{% endblock %}
+
+{% block breadcrumb %}
+    <a href="{{ url_for('lecturer.flashcard_sets') }}">Quản lý bộ Flashcard</a>
+    <span>›</span>
+    <span>Tạo bộ mới</span>
+{% endblock %}
+
+{% block content %}
+<div class="set-form-page">
+    <section class="set-form-card">
+        <h1 class="set-form-title">Tạo bộ Flashcard mới</h1>
+        <p class="set-form-hint">
+            {% if lesson %}
+                Bộ Flashcard này sẽ được liên kết trực tiếp với bài học: <strong>{{ lesson.lesson_name }}</strong>.
+            {% else %}
+                Bộ Flashcard này sẽ được tạo độc lập, chưa thuộc bài học nào.
+            {% endif %}
+        </p>
+
+        {% include "shared/ai_vocabulary_button.html" %}
+
+        <form  method="POST" enctype="multipart/form-data" action="{{ url_for(
+            'lecturer.create_vocabulary_set', lesson_id=lesson.lesson_id if lesson else None ) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <!-- =====================================
+                THÔNG TIN BỘ FLASHCARD
+            ====================================== -->
+
+            <section class="set-form-info-panel">
+
+                <div class="set-form-info-heading">
+                    <h2>Thông tin bộ Flashcard</h2>
+                    <p>Các trường có dấu * là bắt buộc.</p>
+                </div>
+
+                <!-- Tên bộ Flashcard -->
+                <div class="set-form-info-field">
+                    <label for="set_name">
+                        Tên bộ Flashcard <span>*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        id="set_name"
+                        name="set_name"
+                        maxlength="200"
+                        required
+                        value="{{ form_data.set_name or '' }}"
+                        placeholder="Ví dụ: Tiếng Anh giao tiếp hằng ngày"
+                    >
+
+                    <small>
+                        Tên bộ Flashcard tối đa 200 ký tự.
+                        Hãy đặt tên dễ nhận biết và quản lý.
+                    </small>
+                </div>
+
+                <!-- Ngôn ngữ và chủ đề -->
+                {% if lesson %}
+
+                <div class="set-form-info-field">
+                    <label>Ngôn ngữ học tập</label>
+
+                    <div class="set-form-info-readonly">
+                        {% if course.language_name is defined %}
+                            {{ course.language_name }}
+                        {% else %}
+                            {% for language in languages %}
+                                {% if language.language_id|string == course.language_id|string %}
+                                    {{ language.language_name }}
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <small>
+                        Ngôn ngữ được lấy tự động theo khóa học.
+                    </small>
+                </div>
+
+                <div class="set-form-info-field">
+                    <label>Chủ đề</label>
+
+                    <div class="set-form-info-readonly">
+                        {% if course.topic_name is defined and course.topic_name %}
+                            {{ course.topic_name }}
+                        {% else %}
+                            {% for topic in topics %}
+                                {% if topic.topic_id|string == course.topic_id|string %}
+                                    {{ topic.topic_name }}
+                                {% endif %}
+                            {% else %}
+                                Không thuộc chủ đề cụ thể
+                            {% endfor %}
+                        {% endif %}
+                    </div>
+
+                    <small>
+                        Chủ đề được lấy tự động theo khóa học.
+                    </small>
+                </div>
+
+                {% else %}
+
+                <div class="set-form-info-grid">
+
+                    <div class="set-form-info-field">
+                        <label for="language_id">
+                            Ngôn ngữ <span>*</span>
+                        </label>
+
+                        <select
+                            id="language_id"
+                            name="language_id"
+                            required
+                        >
+                            <option value="">-- Chọn ngôn ngữ --</option>
+
+                            {% for language in languages %}
+                            <option
+                                value="{{ language.language_id }}"
+                                data-language-id="{{ language.language_id }}"
+                                {% if form_data.language_id|string == language.language_id|string %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ language.language_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <small>Chọn ngôn ngữ của bộ Flashcard.</small>
+                    </div>
+
+                    <div class="set-form-info-field">
+                        <label for="topic_id">Chủ đề</label>
+
+                        <select id="topic_id" name="topic_id">
+                            <option value="">Không thuộc chủ đề cụ thể</option>
+
+                            {% for topic in topics %}
+                            <option
+                                value="{{ topic.topic_id }}"
+                                data-language-id="{{ topic.language_id }}"
+                                {% if form_data.topic_id|string == topic.topic_id|string %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ topic.topic_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <small>
+                            Chỉ chọn chủ đề thuộc ngôn ngữ đã chọn.
+                        </small>
+                    </div>
+
+                </div>
+
+                {% endif %}
+
+                <!-- Mô tả -->
+                <div class="set-form-info-field">
+                    <label for="description">Mô tả bộ Flashcard</label>
+
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="5"
+                        placeholder="Mô tả mục đích hoặc nội dung của bộ từ..."
+                    >{{ form_data.description or '' }}</textarea>
+
+                    <small>
+                        Không bắt buộc. Bạn có thể bổ sung hoặc chỉnh sửa sau.
+                    </small>
+                </div>
+
+            </section>
+
+
+            <div class="set-form-grid">
+                <div class="set-form-field full">
+                    {% include "shared/flashcard_editor.html" %}
+                </div>
+            </div>
+
+            <div class="set-form-actions">
+                {% if lesson %}
+                <a class="set-form-button" href="{{ url_for('lecturer.view_lesson', lesson_id=lesson.lesson_id) }}">Hủy</a>
+                {% else %}
+                <a class="set-form-button" href="{{ url_for('lecturer.flashcard_sets') }}">Hủy</a>
+                {% endif %}
+                <button class="set-form-button primary" type="submit">Lưu bộ Flashcard</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+
+<script
+    src="{{ url_for(
+        'static',
+        filename='js/shared/flashcard-editor.js'
+    ) }}"
+    defer
+></script>
+
+<script
+    src="{{ url_for(
+        'static',
+        filename='js/lecturer/flashcard-set-form.js'
+    ) }}"
+    defer
+></script>
+
+{% endblock %}

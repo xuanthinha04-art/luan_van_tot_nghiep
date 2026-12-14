@@ -1,0 +1,1366 @@
+/* =========================================
+   NGƯỜI HỌC - QUẢN LÝ NGÔN NGỮ HỌC TẬP
+   1. BỐ CỤC TRANG VÀ CÁC THÀNH PHẦN CHUNG
+========================================= */
+
+.learning-languages-page {
+    --ll-green-dark: #294d36;
+    --ll-green: #438b5a;
+    --ll-green-light: #eaf5ec;
+    --ll-text: #294536;
+    --ll-muted: #7b8c80;
+    --ll-border: #e5eee7;
+    --ll-white: #ffffff;
+
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    color: var(--ll-text);
+}
+
+/* =========================================
+   2. TIÊU ĐỀ TRANG
+========================================= */
+
+.learning-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+
+    padding: 30px 34px;
+    border: 1px solid #e0eee2;
+    border-radius: 20px;
+
+    background: linear-gradient(
+        110deg,
+        #edf7ef 0%,
+        #f8fcf8 65%,
+        #e8f4ea 100%
+    );
+}
+
+.learning-page-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Đường dẫn điều hướng */
+
+.learning-breadcrumb {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    margin-bottom: 16px;
+
+    color: var(--ll-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.learning-breadcrumb a {
+    color: var(--ll-green);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.learning-breadcrumb a:hover {
+    color: var(--ll-green-dark);
+}
+
+/* Tiêu đề trang */
+
+.learning-page-heading .learner-eyebrow {
+    color: var(--ll-green);
+    font-size: 9px;
+    letter-spacing: 1.6px;
+    font-weight: 800;
+}
+
+.learning-page-heading h1 {
+    margin: 10px 0 9px;
+
+    color: #234b31;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    line-height: 1.3;
+}
+
+.learning-page-heading p {
+    max-width: 650px;
+    margin: 0;
+
+    color: #718276;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* Trạng thái đồng bộ */
+
+.learning-sync-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+
+    flex-shrink: 0;
+    padding: 10px 14px;
+
+    border: 1px solid #d8eadb;
+    border-radius: 30px;
+
+    background: rgba(255, 255, 255, 0.85);
+    color: #47845a;
+
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.learning-sync-icon {
+    display: grid;
+    place-items: center;
+
+    width: 21px;
+    height: 21px;
+    border-radius: 50%;
+
+    background: #e5f4e8;
+    color: #438b5a;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+/* =========================================
+   3. KHUNG THÔNG TIN
+========================================= */
+
+.learning-info-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 16px 19px;
+
+    border: 1px solid #dcecdf;
+    border-radius: 13px;
+
+    background: #f0f8f1;
+    color: #536e59;
+
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.learning-info-icon {
+    display: grid;
+    place-items: center;
+
+    flex-shrink: 0;
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+
+    background: #dcefe0;
+    color: #438b5a;
+
+    font-size: 13px;
+    font-weight: 800;
+}
+
+/* =========================================
+   4. KHU VỰC NỘI DUNG CHUNG
+========================================= */
+
+.learning-section {
+    padding: 26px;
+
+    border: 1px solid var(--ll-border);
+    border-radius: 18px;
+
+    background: var(--ll-white);
+    box-shadow: 0 5px 20px rgba(41, 77, 54, 0.035);
+}
+
+.learning-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+
+    margin-bottom: 23px;
+}
+
+.learning-section-heading .learner-eyebrow {
+    color: var(--ll-green);
+    font-size: 9px;
+    letter-spacing: 1.4px;
+    font-weight: 800;
+}
+
+.learning-section-heading h2 {
+    margin: 7px 0;
+
+    color: #294d36;
+    font-size: 19px;
+    font-weight: 800;
+    line-height: 1.4;
+}
+
+.learning-section-heading p {
+    margin: 0;
+
+    color: var(--ll-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Số lượng chủ đề khả dụng */
+
+.learning-topic-count {
+    flex-shrink: 0;
+    padding: 8px 12px;
+
+    border: 1px solid #e1eee3;
+    border-radius: 20px;
+
+    background: #f2f8f3;
+    color: #52845e;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+/* =========================================
+   5. TRẠNG THÁI CHƯA CÓ DỮ LIỆU
+========================================= */
+
+.learning-empty-state {
+    padding: 34px 20px;
+
+    border: 1px dashed #dce9df;
+    border-radius: 14px;
+
+    background: #fbfdfb;
+    text-align: center;
+}
+
+.learning-empty-state h3 {
+    margin: 0 0 8px;
+
+    color: #42634a;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.learning-empty-state p {
+    max-width: 480px;
+    margin: 0 auto;
+
+    color: var(--ll-muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* =========================================
+   6. DANH SÁCH NGÔN NGỮ CỦA TÔI
+========================================= */
+
+/* Bố cục danh sách thẻ ngôn ngữ */
+
+.learning-language-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(240px, 1fr)
+    );
+    gap: 18px;
+}
+
+/* Thẻ thông tin ngôn ngữ */
+
+.learning-language-card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+
+    min-width: 0;
+    padding: 20px;
+
+    border: 1px solid #e5eee7;
+    border-radius: 15px;
+
+    background: #ffffff;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.learning-language-card:hover {
+    border-color: #c7dfcc;
+    box-shadow: 0 8px 22px rgba(41, 77, 54, 0.07);
+    transform: translateY(-2px);
+}
+
+/* Ngôn ngữ hiện tại được chọn */
+
+.learning-language-card.is-current {
+    border-color: #a9d2b1;
+    background: linear-gradient(
+        145deg,
+        #f2faf3 0%,
+        #ffffff 75%
+    );
+    box-shadow: 0 4px 16px rgba(67, 139, 90, 0.07);
+}
+
+/* Phần đầu thẻ */
+
+.learning-language-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Biểu tượng ngôn ngữ */
+
+.learning-language-symbol {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    border-radius: 14px;
+
+    background: #e8f4ea;
+    color: #438b5a;
+
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+/* Trạng thái ngôn ngữ */
+
+.learning-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 10px;
+    border-radius: 20px;
+
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.learning-status.current {
+    background: #e5f4e8;
+    color: #39804c;
+}
+
+.learning-status.registered {
+    background: #eff3f0;
+    color: #68796d;
+}
+
+.learning-status.inactive {
+    background: #fff0ed;
+    color: #b75e50;
+}
+
+/* -----------------------------------------
+   DẤU HIỆU NHẬN BIẾT TRẠNG THÁI NGÔN NGỮ
+----------------------------------------- */
+
+/* Tạo dấu chấm tròn trước nội dung trạng thái */
+
+.learning-status::before {
+    content: "";
+
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+    background: currentColor;
+}
+
+/* Nhãn ngôn ngữ hiện tại */
+
+.learning-status.current {
+    background: #e5f4e8;
+    color: #39804c;
+}
+
+/* Nhãn ngôn ngữ đã đăng ký nhưng chưa được chọn */
+
+.learning-status.registered {
+    background: #eff3f0;
+    color: #68796d;
+}
+
+/* Nhãn ngôn ngữ đã bị ngừng hoạt động */
+
+.learning-status.inactive {
+    background: #fff0ed;
+    color: #b75e50;
+}
+
+
+/* Mô tả ngôn ngữ */
+
+.learning-language-description {
+    margin: 0;
+
+    color: #829087;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* Thông tin chủ đề đã chọn */
+
+.learning-selected-topic {
+    padding: 12px 13px;
+
+    border: 1px solid #e8f0e9;
+    border-radius: 10px;
+
+    background: #f7faf7;
+
+    color: #637568;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.learning-selected-topic strong {
+    color: #3e6949;
+    font-weight: 700;
+}
+
+/* -----------------------------------------
+   THÔNG BÁO CẢNH BÁO
+----------------------------------------- */
+
+/* Cảnh báo nhỏ trong thẻ ngôn ngữ */
+
+.learning-warning {
+    display: block;
+
+    margin-top: 7px;
+    padding: 8px 10px;
+
+    border-left: 3px solid #e0a45e;
+    border-radius: 5px;
+
+    background: #fff9f0;
+    color: #a56b35;
+
+    font-size: 10px;
+    line-height: 1.7;
+}
+
+/* Khung cảnh báo trong khu vực chọn chủ đề */
+
+.learning-warning-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    padding: 13px 16px;
+
+    border: 1px solid #f0dfc8;
+    border-radius: 10px;
+
+    background: #fff9f0;
+    color: #a56b35;
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Biểu tượng cảnh báo */
+
+.learning-warning-banner::before {
+    content: "!";
+
+    display: grid;
+    place-items: center;
+
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+
+    border-radius: 50%;
+
+    background: #f5e4cb;
+    color: #a56b35;
+
+    font-size: 12px;
+    font-weight: 800;
+}
+
+
+/* Phần cuối thẻ */
+
+.learning-language-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    margin-top: auto;
+    padding-top: 14px;
+
+    border-top: 1px solid #edf2ee;
+}
+
+/* -----------------------------------------
+   NHÃN TRẠNG THÁI TRONG THẺ NGÔN NGỮ
+----------------------------------------- */
+
+/* Nhãn xác nhận ngôn ngữ hiện tại */
+
+.learning-current-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    color: #438b5a;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* Dấu xác nhận ngôn ngữ hiện tại */
+
+.learning-current-label::before {
+    content: "✓";
+
+    display: grid;
+    place-items: center;
+
+    width: 18px;
+    height: 18px;
+
+    border-radius: 50%;
+
+    background: #e5f4e8;
+    color: #438b5a;
+
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* Nhãn ngôn ngữ không khả dụng */
+
+.learning-disabled-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: #a3ada6;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Nút phụ */
+
+.learning-button.secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 37px;
+    padding: 9px 15px;
+
+    border: 1px solid #cfe3d3;
+    border-radius: 9px;
+
+    background: #f0f8f1;
+    color: #438b5a;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.learning-button.secondary:hover {
+    border-color: #438b5a;
+    background: #438b5a;
+    color: #ffffff;
+}
+
+/* =========================================
+   7. DANH SÁCH VÀ LỰA CHỌN CHỦ ĐỀ HỌC TẬP
+========================================= */
+
+/* Biểu mẫu chọn chủ đề */
+
+.learning-topic-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Bố cục danh sách thẻ chủ đề */
+
+.learning-topic-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(210px, 1fr)
+    );
+    gap: 16px;
+}
+
+/* Thẻ thông tin chủ đề */
+
+.learning-topic-card {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+
+    min-width: 0;
+    min-height: 175px;
+    padding: 21px;
+
+    border: 1px solid #e4ece5;
+    border-radius: 14px;
+
+    background: #ffffff;
+
+    cursor: pointer;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Hiệu ứng khi di chuột vào thẻ */
+
+.learning-topic-card:hover {
+    border-color: #a9cfb0;
+    background: #fbfefb;
+    box-shadow: 0 6px 18px rgba(41, 77, 54, 0.06);
+    transform: translateY(-2px);
+}
+
+/* Thẻ chủ đề đang được chọn */
+
+.learning-topic-card:has(input[type="radio"]:checked) {
+    border: 1.5px solid #63a675;
+    background: linear-gradient(
+        145deg,
+        #f0f8f1 0%,
+        #ffffff 100%
+    );
+    box-shadow: 0 5px 17px rgba(67, 139, 90, 0.09);
+}
+
+/* Ẩn nút radio mặc định nhưng vẫn hỗ trợ thao tác bằng bàn phím */
+
+.learning-topic-card input[type="radio"] {
+    position: absolute;
+
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    padding: 0;
+
+    opacity: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Dấu đánh dấu tùy chỉnh */
+
+.learning-topic-check {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+
+    display: grid;
+    place-items: center;
+
+    width: 23px;
+    height: 23px;
+
+    border: 1px solid #dce8de;
+    border-radius: 50%;
+
+    background: #ffffff;
+    color: transparent;
+
+    font-size: 12px;
+    font-weight: 800;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        color 0.2s ease;
+}
+
+/* Dấu đánh dấu khi chủ đề được chọn */
+
+.learning-topic-card input[type="radio"]:checked
+    ~ .learning-topic-check {
+    border-color: #438b5a;
+    background: #438b5a;
+    color: #ffffff;
+}
+
+/* Trạng thái nhận diện khi sử dụng bàn phím */
+
+.learning-topic-card input[type="radio"]:focus-visible
+    ~ .learning-topic-check {
+    outline: 3px solid rgba(67, 139, 90, 0.22);
+    outline-offset: 3px;
+}
+
+/* Biểu tượng chủ đề */
+
+.learning-topic-icon {
+    display: grid;
+    place-items: center;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 12px;
+
+    background: #edf6ee;
+    color: #438b5a;
+
+    font-size: 19px;
+    font-weight: 700;
+}
+
+/* Biểu tượng khi chủ đề được chọn */
+
+.learning-topic-card:has(input[type="radio"]:checked)
+.learning-topic-icon {
+    background: #dcefe0;
+    color: #397c4d;
+}
+
+/* Tên chủ đề */
+
+.learning-topic-name {
+    max-width: calc(100% - 5px);
+
+    color: #345a3e;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+/* Cấp độ chủ đề */
+
+.learning-topic-level {
+    display: inline-flex;
+    align-items: center;
+
+    margin-top: auto;
+    padding: 5px 9px;
+
+    border-radius: 20px;
+
+    background: #f1f4f1;
+    color: #718176;
+
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.learning-topic-card:has(input[type="radio"]:checked)
+.learning-topic-level {
+    background: #e2f1e5;
+    color: #438b5a;
+}
+
+/* Khung thông báo cảnh báo */
+
+.learning-warning-banner {
+    padding: 13px 16px;
+
+    border: 1px solid #f0dfc8;
+    border-radius: 10px;
+
+    background: #fff9f0;
+    color: #a56b35;
+
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Phần cuối khu vực chọn chủ đề */
+
+.learning-topic-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+
+    padding-top: 18px;
+    border-top: 1px solid #edf2ee;
+}
+
+/* Thông tin tóm tắt chủ đề hiện tại */
+
+.learning-topic-summary {
+    color: #758379;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.learning-topic-summary strong {
+    margin-right: 5px;
+    color: #45664d;
+    font-weight: 700;
+}
+
+/* Nút thao tác chính */
+.learning-button.primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-height: 40px;
+    padding: 10px 19px;
+
+    border: 1px solid #438b5a;
+    border-radius: 9px;
+
+    background: #438b5a;
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+.learning-button.primary:hover {
+    border-color: #326e45;
+    background: #326e45;
+    box-shadow: 0 4px 12px rgba(67, 139, 90, 0.2);
+    transform: translateY(-1px);
+}
+
+.learning-button.primary:focus-visible {
+    outline: 3px solid rgba(67, 139, 90, 0.22);
+    outline-offset: 3px;
+}
+
+.learning-button.primary:active {
+    transform: translateY(0);
+}
+
+/* =========================================
+   8. DANH SÁCH NGÔN NGỮ CÓ THỂ THÊM
+========================================= */
+
+/* Bố cục danh sách ngôn ngữ */
+
+.available-language-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(230px, 1fr)
+    );
+    gap: 18px;
+}
+
+/* Thẻ của từng ngôn ngữ */
+
+.available-language-card {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+
+    min-width: 0;
+    padding: 20px;
+
+    border: 1px solid #e5eee7;
+    border-radius: 15px;
+
+    background: #ffffff;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        transform 0.2s ease;
+}
+
+/* Hiệu ứng khi đưa chuột vào thẻ */
+
+.available-language-card:hover {
+    border-color: #b8d8be;
+    box-shadow: 0 8px 22px rgba(41, 77, 54, 0.07);
+    transform: translateY(-2px);
+}
+
+/* Phần đầu thẻ ngôn ngữ */
+
+.available-language-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+/* Biểu tượng mã ngôn ngữ */
+
+.available-language-symbol {
+    display: grid;
+    place-items: center;
+
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+
+    border-radius: 14px;
+
+    background: #e8f4ea;
+    color: #438b5a;
+
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+/* Nhãn trạng thái có thể thêm */
+
+.available-language-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 6px 10px;
+
+    border: 1px solid #dcecdf;
+    border-radius: 20px;
+
+    background: #f0f8f1;
+    color: #438b5a;
+
+    font-size: 10px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Khu vực thông tin ngôn ngữ */
+
+.available-language-info {
+    flex: 1;
+}
+
+/* Tên ngôn ngữ */
+
+.available-language-info h3 {
+    margin: 0 0 8px;
+
+    color: #345a3e;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.5;
+}
+
+/* Mô tả ngôn ngữ */
+
+.available-language-info p {
+    margin: 0;
+
+    color: #829087;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+/* Đường phân cách và biểu mẫu thêm ngôn ngữ */
+
+.available-language-form {
+    margin-top: auto;
+    padding-top: 15px;
+
+    border-top: 1px solid #edf2ee;
+}
+
+/* Nút thêm ngôn ngữ */
+
+.available-language-form .learning-button.primary {
+    width: 100%;
+    min-height: 42px;
+}
+
+/* Hiệu ứng khi đưa chuột vào nút */
+
+.available-language-form .learning-button.primary:hover {
+    box-shadow: 0 5px 13px rgba(67, 139, 90, 0.18);
+}
+
+/* Trạng thái khi nhấn nút */
+
+.available-language-form .learning-button.primary:active {
+    transform: translateY(0);
+}
+
+/* =========================================
+   9. HOÀN THIỆN NÚT BẤM VÀ TRẠNG THÁI
+========================================= */
+
+/* Quy tắc chung cho các nút trong trang */
+
+.learning-languages-page .learning-button {
+    line-height: 1.5;
+    text-decoration: none;
+    user-select: none;
+}
+
+/* Hiệu ứng khi nhấn nút chính và nút phụ */
+
+.learning-languages-page .learning-button:active {
+    transform: translateY(0);
+}
+
+/* Trạng thái nút bị vô hiệu hóa */
+
+.learning-languages-page .learning-button:disabled {
+    opacity: 0.55;
+
+    background: #e6ebe7;
+    border-color: #d9e1da;
+    color: #87938a;
+
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Không hiển thị hiệu ứng di chuột khi nút bị vô hiệu hóa */
+
+.learning-languages-page .learning-button:disabled:hover {
+    background: #e6ebe7;
+    border-color: #d9e1da;
+    color: #87938a;
+
+    box-shadow: none;
+    transform: none;
+}
+
+/* Hiển thị đường viền khi di chuyển bằng bàn phím */
+
+.learning-languages-page .learning-button:focus-visible {
+    outline: 3px solid rgba(67, 139, 90, 0.22);
+    outline-offset: 3px;
+}
+
+/* Không cho nút bị co nhỏ trong khu vực cuối trang chủ đề */
+
+.learning-topic-footer .learning-button {
+    flex-shrink: 0;
+}
+
+/* Không để biểu mẫu tạo khoảng cách mặc định */
+
+.learning-language-card-footer form,
+.available-language-form {
+    margin-bottom: 0;
+}
+
+/* -----------------------------------------
+   TRẠNG THÁI DANH SÁCH CHƯA CÓ DỮ LIỆU
+----------------------------------------- */
+
+/* Biểu tượng minh họa trạng thái rỗng */
+
+.learning-empty-state::before {
+    content: "i";
+
+    display: grid;
+    place-items: center;
+
+    width: 36px;
+    height: 36px;
+
+    margin: 0 auto 13px;
+
+    border-radius: 50%;
+
+    background: #edf6ee;
+    color: #438b5a;
+
+    font-size: 17px;
+    font-weight: 800;
+}
+
+/* Tiêu đề trạng thái rỗng */
+
+.learning-empty-state h3 {
+    color: #42634a;
+}
+
+/* Nội dung giải thích trạng thái rỗng */
+
+.learning-empty-state p {
+    color: #7b8c80;
+}
+
+/* =========================================
+   10. GIAO DIỆN MÁY TÍNH BẢNG
+   Áp dụng cho màn hình có chiều rộng tối đa 900px
+========================================= */
+
+@media (max-width: 900px) {
+
+    /* Thu gọn phần tiêu đề trang */
+
+    .learning-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 18px;
+        padding: 26px;
+    }
+
+    /* Trạng thái đồng bộ */
+
+    .learning-sync-status {
+        align-self: flex-start;
+    }
+
+    /* Thu gọn khoảng cách bên trong các khu vực */
+
+    .learning-section {
+        padding: 22px;
+    }
+
+    /* Danh sách ngôn ngữ của tôi */
+
+    .learning-language-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Danh sách chủ đề học tập */
+
+    .learning-topic-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Danh sách ngôn ngữ có thể thêm */
+
+    .available-language-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+/* =========================================
+   11. GIAO DIỆN ĐIỆN THOẠI
+   Áp dụng cho màn hình có chiều rộng tối đa 620px
+========================================= */
+
+@media (max-width: 620px) {
+
+    /* Thu gọn bố cục trang */
+
+    .learning-languages-page {
+        gap: 18px;
+    }
+
+    /* Tiêu đề trang */
+
+    .learning-page-header {
+        gap: 15px;
+        padding: 21px;
+        border-radius: 16px;
+    }
+
+    .learning-breadcrumb {
+        gap: 6px;
+        margin-bottom: 12px;
+        font-size: 10px;
+    }
+
+    .learning-page-heading h1 {
+        font-size: 24px;
+        line-height: 1.35;
+    }
+
+    .learning-page-heading p {
+        font-size: 11px;
+        line-height: 1.7;
+    }
+
+    /* Trạng thái đồng bộ */
+
+    .learning-sync-status {
+        max-width: 100%;
+        padding: 8px 11px;
+        font-size: 10px;
+        line-height: 1.6;
+        white-space: normal;
+    }
+
+    /* Khung thông báo */
+
+    .learning-info-banner {
+        gap: 9px;
+        padding: 13px;
+        font-size: 11px;
+    }
+
+    /* Các khu vực nội dung */
+
+    .learning-section {
+        padding: 18px;
+        border-radius: 15px;
+    }
+
+    /* Tiêu đề các khu vực */
+
+    .learning-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 19px;
+    }
+
+    .learning-section-heading h2 {
+        font-size: 17px;
+    }
+
+    .learning-section-heading p {
+        font-size: 11px;
+    }
+
+    /* Nhãn số lượng chủ đề hoặc ngôn ngữ */
+
+    .learning-topic-count {
+        align-self: flex-start;
+        font-size: 9px;
+    }
+
+    /* Chỉ hiển thị một cột ngôn ngữ */
+
+    .learning-language-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .learning-language-card {
+        padding: 17px;
+        gap: 13px;
+    }
+
+    .learning-language-symbol,
+    .available-language-symbol {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+    }
+
+    /* Phần cuối thẻ ngôn ngữ */
+
+    .learning-language-card-footer {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .learning-language-card-footer form {
+        width: 100%;
+    }
+
+    .learning-language-card-footer .learning-button {
+        width: 100%;
+    }
+
+    /* Chỉ hiển thị một cột chủ đề */
+
+    .learning-topic-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .learning-topic-card {
+        min-height: 145px;
+        padding: 18px;
+    }
+
+    /* Phần cuối biểu mẫu chọn chủ đề */
+
+    .learning-topic-footer {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .learning-topic-summary {
+        width: 100%;
+    }
+
+    .learning-topic-footer .learning-button {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    /* Chỉ hiển thị một cột ngôn ngữ có thể thêm */
+
+    .available-language-grid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .available-language-card {
+        padding: 17px;
+        gap: 14px;
+    }
+
+    .available-language-form .learning-button {
+        min-height: 44px;
+    }
+
+    /* Trạng thái chưa có dữ liệu */
+
+    .learning-empty-state {
+        padding: 27px 15px;
+    }
+
+    .learning-empty-state h3 {
+        font-size: 14px;
+    }
+
+    .learning-empty-state p {
+        font-size: 11px;
+    }
+
+}

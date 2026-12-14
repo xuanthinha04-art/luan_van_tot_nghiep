@@ -1,0 +1,36 @@
+.lesson-detail-page { max-width: 1280px; margin: 0 auto; padding: 24px; }
+        .lesson-detail-header, .lesson-detail-card {
+            background: #fff; border: 1px solid #e5e9e7; border-radius: 16px;
+            padding: 22px; margin-bottom: 18px;
+        }
+        .lesson-detail-header { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; }
+        .lesson-detail-kicker { color:#688b79; font-size:12px; font-weight:800; letter-spacing:.12em; }
+        .lesson-detail-title { margin:7px 0; color:#193d30; font-size:28px; }
+        .lesson-detail-muted { color:#718078; margin:0; }
+        .lesson-detail-actions { display:flex; gap:10px; flex-wrap:wrap; }
+        .lesson-detail-button {
+            display:inline-flex; align-items:center; justify-content:center; gap:7px;
+            border:1px solid #dce5df; border-radius:9px; padding:10px 14px;
+            text-decoration:none; color:#294c3c; background:#fff; font-weight:700;
+        }
+        .lesson-detail-button.primary { background:#2f805d; color:white; border-color:#2f805d; }
+        .lesson-detail-button:focus-visible { outline:3px solid #9ad6b7; outline-offset:2px; }
+        .lesson-detail-section-title { margin:0 0 14px; color:#234535; font-size:19px; }
+        .lesson-content { line-height:1.75; color:#37483f; white-space:pre-wrap; overflow-wrap:anywhere; }
+        .lesson-flashcard-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:14px; }
+        .lesson-flashcard-card { border:1px solid #e6ece8; border-radius:13px; padding:16px; }
+        .lesson-flashcard-card h3 { margin:0 0 8px; color:#244b38; font-size:16px; }
+        .lesson-flashcard-meta { color:#7a8981; font-size:13px; margin-bottom:13px; }
+        .lesson-flashcard-actions { display:flex; gap:8px; flex-wrap:wrap; }
+        .lesson-empty-state { border:1px dashed #d4dfd8; border-radius:12px; padding:24px; text-align:center; color:#75847c; }
+        .lesson-detail-status { display:inline-block; border-radius:999px; background:#e9f5ed; color:#29754f; padding:5px 10px; font-size:12px; font-weight:700; }
+        @media(max-width:700px) {
+            .lesson-detail-page { padding:14px; }
+            .lesson-detail-header { display:block; }
+            .lesson-detail-actions { margin-top:15px; }
+            .lesson-detail-title { font-size:22px; }
+        }
+
+.lesson-detail-status-row { margin-top: 12px; }
+.lesson-detail-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.lesson-detail-create-action { margin-top:16px; }

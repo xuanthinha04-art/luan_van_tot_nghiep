@@ -5,7 +5,10 @@
 
 {% block head %}
     {{ super() }}
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin/admin-topic-detail.css') }}">
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin/admin-topic-detail.css') }}">
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='css/admin/admin-vocabulary-sets.css') }}">
 {% endblock %}
 
 {% block breadcrumb %}Chi tiết chủ đề{% endblock %}
@@ -218,6 +221,7 @@
                     <th>ĐANG HOẠT ĐỘNG</th>
                     <th>NGÀY TẠO</th>
                     <th>TRẠNG THÁI</th>
+                    <th>THAO TÁC</th>
                 </tr>
             </thead>
             <tbody>
@@ -236,6 +240,14 @@
                         {% else %}
                             <span class="topic-status inactive"><i></i> Ngừng hoạt động</span>
                         {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for( 'admin.vocabulary',
+                                set_id=item_set.set_id ) }}"
+                            class="vocabulary-action-button view"
+                        >
+                            Xem Flashcard
+                        </a>
                     </td>
                 </tr>
                 {% endfor %}
