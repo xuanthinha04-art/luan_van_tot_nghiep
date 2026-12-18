@@ -98,6 +98,17 @@
                 <small>Sau</small>
             </span>
 
+            <p class="admin-nav-heading">TÀI KHOẢN</p>
+
+            <a href="{{ url_for('profile.my_profile') }}"
+            class="admin-nav-link
+            {% if request.endpoint == 'profile.my_profile' %}active{% endif %}">
+
+                <span>◎</span>
+                Thông tin cá nhân
+
+            </a>
+            
         </nav>
 
         <!-- THÔNG TIN ADMIN -->

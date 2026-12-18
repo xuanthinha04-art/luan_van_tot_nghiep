@@ -1,0 +1,237 @@
+{% extends "learner/base.html" %}
+
+{% block title %}
+    Đăng ký trở thành Giảng viên | Flashcard LMS
+{% endblock %}
+
+{% block head %}
+<link rel="stylesheet"
+      href="{{ url_for(
+          'static',
+          filename='css/learner/lecturer-application.css'
+      ) }}">
+{% endblock %}
+
+{% block learner_content %}
+
+<section class="lecturer-application-page">
+
+    <header class="application-header">
+
+        <div>
+            <span class="learner-eyebrow">
+                BECOME A LECTURER
+            </span>
+
+            <h1>Đăng ký trở thành Giảng viên</h1>
+
+            <p>
+                Hoàn thành thông tin bên dưới để gửi
+                yêu cầu xét duyệt đến Quản trị viên.
+            </p>
+        </div>
+
+    </header>
+
+
+    {% if latest_request and latest_request.status == 'PENDING' %}
+
+        <section class="application-status-card pending">
+
+            <h2>Yêu cầu đang chờ xét duyệt</h2>
+
+            <p>
+                Bạn đã gửi yêu cầu trở thành Giảng viên.
+                Vui lòng chờ Quản trị viên xem xét.
+            </p>
+
+            <div class="application-status-info">
+                <span>Chuyên môn</span>
+                <strong>
+                    {{ latest_request.specialization }}
+                </strong>
+            </div>
+
+            <div class="application-status-info">
+                <span>Ngày gửi</span>
+                <strong>
+                    {{ latest_request.submitted_at }}
+                </strong>
+            </div>
+
+            <span class="application-badge pending">
+                Đang chờ duyệt
+            </span>
+
+        </section>
+
+    {% elif latest_request and latest_request.status == 'APPROVED' %}
+
+        <section class="application-status-card approved">
+
+            <h2>Yêu cầu đã được chấp thuận</h2>
+
+            <p>
+                Yêu cầu trở thành Giảng viên của bạn
+                đã được Admin phê duyệt.
+            </p>
+
+            <span class="application-badge approved">
+                Đã chấp thuận
+            </span>
+
+        </section>
+
+    {% else %}
+
+        {% if latest_request and latest_request.status == 'REJECTED' %}
+
+            <section class="application-status-card rejected">
+
+                <h2>Yêu cầu trước đó chưa được chấp thuận</h2>
+
+                <p>
+                    Bạn có thể chỉnh sửa hồ sơ và gửi yêu cầu mới.
+                </p>
+
+                {% if latest_request.review_note %}
+                    <div class="application-review-note">
+                        **Lý do từ chối:** 
+                        {{ latest_request.review_note }}
+                    </div>
+                {% endif %}
+
+            </section>
+
+        {% endif %}
+
+
+        <section class="application-form-card">
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+                action="{{ url_for('learner.lecturer_application') }}"
+            >
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <div class="application-form-heading">
+                    <h2>Thông tin đăng ký</h2>
+                    <p>
+                        Các thông tin có dấu * là bắt buộc.
+                    </p>
+                </div>
+
+
+                <div class="application-form-group">
+
+                    <label for="specialization">
+                        Chuyên môn giảng dạy *
+                    </label>
+
+                    <input
+                        type="text"
+                        id="specialization"
+                        name="specialization"
+                        maxlength="150"
+                        required
+                        placeholder="Ví dụ: Tiếng Anh giao tiếp"
+                    >
+
+                </div>
+
+
+                <div class="application-form-group">
+
+                    <label for="experience_years">
+                        Số năm kinh nghiệm
+                    </label>
+
+                    <input
+                        type="number"
+                        id="experience_years"
+                        name="experience_years"
+                        min="0"
+                        max="60"
+                        placeholder="Ví dụ: 3"
+                    >
+
+                </div>
+
+
+                <div class="application-form-group">
+
+                    <label for="professional_info">
+                        Thông tin nghề nghiệp / chứng chỉ
+                    </label>
+
+                    <textarea
+                        id="professional_info"
+                        name="professional_info"
+                        rows="4"
+                        placeholder="Mô tả bằng cấp, chứng chỉ hoặc kinh nghiệm chuyên môn..."
+                    ></textarea>
+
+                </div>
+
+
+                <div class="application-form-group">
+
+                    <label for="introduction">
+                        Giới thiệu bản thân
+                    </label>
+
+                    <textarea
+                        id="introduction"
+                        name="introduction"
+                        rows="5"
+                        placeholder="Giới thiệu kinh nghiệm và định hướng giảng dạy của bạn..."
+                    ></textarea>
+
+                </div>
+
+
+                <div class="application-form-group">
+
+                    <label for="documents">
+                        Tài liệu minh chứng
+                    </label>
+
+                    <input
+                        type="file"
+                        id="documents"
+                        name="documents"
+                        multiple
+                        accept=".pdf,.png,.jpg,.jpeg"
+                    >
+
+                    <small>
+                        Chấp nhận PDF, PNG, JPG.
+                        Tối đa 5 tệp, mỗi tệp không quá 5 MB.
+                    </small>
+
+                </div>
+
+
+                <div class="application-form-actions">
+
+                    <button type="submit" class="application-submit">
+                        Gửi yêu cầu xét duyệt
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

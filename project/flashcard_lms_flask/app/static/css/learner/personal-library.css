@@ -1025,3 +1025,51 @@
         width: 100%;
     }
 }
+/* =========================================
+   PERSONAL FLASHCARD STUDY BUTTON
+========================================= */
+
+.personal-study-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin: 18px 0 24px;
+}
+
+.personal-study-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    min-height: 42px;
+    padding: 0 20px;
+}
+
+.personal-study-button:hover {
+    text-decoration: none;
+    filter: brightness(0.95);
+}
+
+.personal-study-empty {
+    color: #829188;
+    font-size: 13px;
+}
+/* =========================================
+   TOGGLE PERSONAL FLASHCARD FORM
+========================================= */
+
+.personal-item-form-toggle-row {
+    display: flex;
+    justify-content: flex-end;
+    margin: 20px 0;
+}
+
+.personal-item-form-panel[hidden] {
+    display: none !important;
+}
+
+.personal-item-form-toggle-row button {
+    min-height: 42px;
+    padding: 0 20px;
+    cursor: pointer;
+}

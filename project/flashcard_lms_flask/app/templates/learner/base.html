@@ -163,12 +163,28 @@
                 <a
                     href="{{ url_for('learner.learning_languages') }}"
                     class="learner-sidebar-link
-                    {% if request.endpoint == 'learner.learning_languages' %}
-                        active
-                    {% endif %}"
-                >
+                    {% if request.endpoint == 'learner.learning_languages' %} active {% endif %}">
+
                     <span class="learner-nav-icon">◎</span>
                     <span class="learner-nav-label">Ngôn ngữ và chủ đề</span>
+                </a>
+     
+                <a href="{{ url_for('profile.my_profile') }}"
+                    class="learner-sidebar-link 
+                    {% if request.endpoint == 'profile.my_profile' %}active{% endif %}">
+
+                    <span class="learner-nav-icon">◎</span>
+                    <span>Thông tin cá nhân</span>
+
+                </a>
+
+                <a href="{{ url_for('learner.lecturer_application') }}"
+                    class="learner-sidebar-link 
+                    {% if request.endpoint == 'learner.lecturer_application' %}active{% endif %}">
+
+                    <span class="learner-nav-icon">♧</span>
+                    <span>Đăng ký trở thành Giảng viên</span>
+
                 </a>
 
             </div>

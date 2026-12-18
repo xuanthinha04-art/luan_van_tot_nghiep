@@ -65,76 +65,115 @@
 
     </header>
 
-    <!-- TẠO BÀI LUYỆN TẬP TỪ BỘ FLASHCARD NÀY -->
-    <div class="personal-set-practice-actions">
-
-        {% if active_item_count > 0 %}
-
-            <a
-                href="{{ url_for(
-                    'learner.practice_index',
-                    set_id=flashcard_set.set_id
-                ) }}"
-                class="personal-set-practice-button"
-            >
-                ✎ Tạo bài luyện tập từ bộ này →
-            </a>
-
-        {% else %}
-
-            <button
-                type="button"
-                class="personal-set-practice-button"
-                disabled
-            >
-                Hãy thêm Flashcard trước khi luyện tập
-            </button>
-
-        {% endif %}
-
-    </div>
-
-    <!-- BIỂU MẪU THÊM FLASHCARD -->
-    <section class="personal-item-form-panel">
-
-
-        <form
-            method="POST"
-            enctype="multipart/form-data"
-            action="{{ url_for(
-                'learner.create_personal_vocabulary_item',
-                set_id=flashcard_set.set_id
-            ) }}"
-            class="personal-item-form">
-
-            <!-- CSRF bảo vệ biểu mẫu -->
-            <input
-                type="hidden"
-                name="csrf_token"
-                value="{{ csrf_token() }}"
-            >
-
-            <!-- Giao diện nhập Flashcard dùng chung -->
-            {% include "shared/flashcard_editor.html" %}
-
-            <!-- Nút gửi dữ liệu -->
-            <div class="personal-item-form-actions">
-
-                <button
-                    type="submit"
-                    class="personal-form-button primary"
-                >
-                    Lưu Flashcard
-                </button>
-
-            </div>
-
-        </form>
-
-    </section>
 
     <!-- DANH SÁCH FLASHCARD -->
     <section class="personal-items-section">
+
+        <!-- NÚT HIỂN THỊ FORM THÊM TỪ VỰNG -->
+        <div class="personal-item-form-toggle-row">
+            <button
+                type="button"
+                id="togglePersonalItemForm"
+                class="personal-form-button primary"
+                aria-expanded="false"
+                aria-controls="personalItemFormPanel"
+            >
+                + Thêm từ vựng
+            </button>
+        </div>
+
+        <!-- FORM THÊM FLASHCARD: MẶC ĐỊNH ẨN -->
+        <section class="personal-item-form-panel"
+            id="personalItemFormPanel"  hidden >
+
+            <form
+                method="POST"
+                enctype="multipart/form-data"
+                action="{{ url_for(
+                    'learner.create_personal_vocabulary_item',
+                    set_id=flashcard_set.set_id
+                ) }}"
+                class="personal-item-form">
+
+                <!-- CSRF bảo vệ biểu mẫu -->
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <!-- Giao diện nhập Flashcard dùng chung -->
+                {% include "shared/flashcard_editor.html" %}
+
+                <!-- Nút gửi dữ liệu -->
+                <div class="personal-item-form-actions">
+
+                    <button
+                        type="submit"
+                        class="personal-form-button primary"
+                    >
+                        Lưu Flashcard
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- NÚT BẮT ĐẦU HỌC FLASHCARD -->
+        <div class="personal-study-actions">
+
+            {% if active_item_count > 0 %}
+
+                <a
+                    href="{{ url_for(
+                        'learner.study_flashcards',
+                        set_id=flashcard_set.set_id
+                    ) }}"
+                    class="personal-form-button primary personal-study-button"
+                >
+                    ▶ Bắt đầu học Flashcard
+                </a>
+
+            {% else %}
+
+                <span class="personal-study-empty">
+                    Chưa có Flashcard đang hoạt động để học.
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        <!-- TẠO BÀI LUYỆN TẬP TỪ BỘ FLASHCARD NÀY -->
+        <div class="personal-set-practice-actions">
+
+            {% if active_item_count > 0 %}
+
+                <a
+                    href="{{ url_for(
+                        'learner.practice_index',
+                        set_id=flashcard_set.set_id
+                    ) }}"
+                    class="personal-set-practice-button"
+                >
+                    ✎ Tạo bài luyện tập từ bộ này →
+                </a>
+
+            {% else %}
+
+                <button
+                    type="button"
+                    class="personal-set-practice-button"
+                    disabled
+                >
+                    Hãy thêm Flashcard trước khi luyện tập
+                </button>
+
+            {% endif %}
+
+        </div>
 
         <div class="personal-items-heading">
 
@@ -252,5 +291,43 @@
 <!-- JavaScript dùng chung cho giao diện tạo Flashcard -->
 <script
     src="{{ url_for( 'static',  filename='js/shared/flashcard-editor.js' ) }}" defer>
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const toggleButton = document.getElementById(
+        "togglePersonalItemForm"
+    );
+
+    const formPanel = document.getElementById(
+        "personalItemFormPanel"
+    );
+
+    if (!toggleButton || !formPanel) return;
+
+    toggleButton.addEventListener("click", function () {
+
+        const isOpening = formPanel.hidden;
+
+        formPanel.hidden = !isOpening;
+
+        toggleButton.textContent = isOpening
+            ? "× Đóng biểu mẫu"
+            : "+ Thêm từ vựng";
+
+        toggleButton.setAttribute(
+            "aria-expanded",
+            String(isOpening)
+        );
+
+        if (isOpening) {
+            formPanel.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+    });
+
+});
 </script>
 {% endblock %}

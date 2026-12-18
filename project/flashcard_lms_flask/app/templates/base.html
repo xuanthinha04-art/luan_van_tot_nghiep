@@ -44,6 +44,7 @@
 
         <!-- MAIN NAVIGATION -->
         <nav class="nav-menu lecturer-nav">
+
             <a class="nav-link {% if request.endpoint == 'lecturer.dashboard' %}active{% endif %}"
                href="{{ url_for('lecturer.dashboard') }}">
                 <span class="nav-icon">▦</span>
@@ -107,6 +108,15 @@
                 <span class="nav-icon">✦</span>
                 <span>Gói AI</span>
             </a>
+            
+            <a class="nav-link
+                {% if request.endpoint == 'profile.my_profile' %}active{% endif %}"
+                href="{{ url_for('profile.my_profile') }}">
+
+                <span class="nav-icon">◎</span>
+                <span>Thông tin cá nhân</span>
+
+            </a>
 
             <!-- Các chức năng sẽ triển khai ở những bước sau -->
             <span class="nav-link nav-link-disabled"
@@ -132,14 +142,7 @@
                 <span>Quản lý kết quả</span>
                 <small class="nav-coming">Sau</small>
             </span>
-
-            <span class="nav-link nav-link-disabled"
-                  aria-disabled="true"
-                  title="Chức năng đang được phát triển">
-                <span class="nav-icon">♙</span>
-                <span>Thông tin cá nhân</span>
-                <small class="nav-coming">Sau</small>
-            </span>
+            
         </nav>
 
         <!-- SIDEBAR BOTTOM -->

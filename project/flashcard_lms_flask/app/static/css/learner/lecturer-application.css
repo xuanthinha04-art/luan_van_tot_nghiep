@@ -1,0 +1,176 @@
+.lecturer-application-page {
+    max-width: 1050px;
+    margin: 0 auto;
+    padding: 24px 0 40px;
+}
+
+.application-header {
+    margin-bottom: 28px;
+}
+
+.application-header h1 {
+    color: #234b39;
+    font-size: 28px;
+    margin: 12px 0;
+}
+
+.application-header p {
+    color: #718078;
+    font-size: 14px;
+}
+
+.application-form-card,
+.application-status-card {
+    background: #ffffff;
+    border: 1px solid #e3eae5;
+    border-radius: 18px;
+    padding: 28px;
+    box-shadow: 0 5px 20px rgba(30, 70, 50, 0.04);
+}
+
+.application-form-heading {
+    margin-bottom: 25px;
+}
+
+.application-form-heading h2 {
+    color: #234b39;
+    margin-bottom: 8px;
+}
+
+.application-form-heading p {
+    color: #839087;
+    font-size: 13px;
+}
+
+.application-form-group {
+    margin-bottom: 22px;
+}
+
+.application-form-group label {
+    display: block;
+    color: #304b3c;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 9px;
+}
+
+.application-form-group input,
+.application-form-group textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #dce5de;
+    border-radius: 10px;
+    padding: 13px 15px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    background: #ffffff;
+}
+
+.application-form-group input:focus,
+.application-form-group textarea:focus {
+    border-color: #438d65;
+    box-shadow: 0 0 0 3px rgba(67, 141, 101, 0.10);
+}
+
+.application-form-group textarea {
+    resize: vertical;
+}
+
+.application-form-group small {
+    display: block;
+    margin-top: 8px;
+    color: #86928a;
+    font-size: 12px;
+}
+
+.application-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #edf1ed;
+    padding-top: 22px;
+}
+
+.application-submit {
+    border: none;
+    border-radius: 10px;
+    padding: 13px 23px;
+    background: #438d65;
+    color: #ffffff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.application-submit:hover {
+    background: #347651;
+}
+
+.application-status-card {
+    margin-bottom: 24px;
+}
+
+.application-status-card h2 {
+    color: #284c3a;
+    margin-bottom: 12px;
+}
+
+.application-status-card p {
+    color: #728078;
+    line-height: 1.7;
+}
+
+.application-status-info {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    border-top: 1px solid #edf1ed;
+    padding: 13px 0;
+    font-size: 14px;
+}
+
+.application-badge {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.application-badge.pending {
+    background: #fff5dc;
+    color: #967124;
+}
+
+.application-badge.approved {
+    background: #e8f5ec;
+    color: #33774d;
+}
+
+.application-review-note {
+    background: #fff7f3;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 16px;
+    color: #8b5545;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .lecturer-application-page {
+        padding: 18px 12px;
+    }
+
+    .application-form-card,
+    .application-status-card {
+        padding: 20px 16px;
+    }
+
+    .application-header h1 {
+        font-size: 23px;
+    }
+
+    .application-status-info {
+        flex-direction: column;
+        gap: 5px;
+    }
+}

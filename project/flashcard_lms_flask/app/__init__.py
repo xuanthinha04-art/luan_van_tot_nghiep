@@ -14,6 +14,7 @@ from .lecturer.routes import lecturer_bp
 from .learner.routes import learner_bp
 # Nạp các route thanh toán AI vào Learner Blueprint.
 from .learner import payments as learner_payments
+from .learner import lecturer_application as learner_lecturer_application
 from app.admin import admin_bp
 
 from .profile import profile_bp
